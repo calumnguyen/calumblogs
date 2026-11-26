@@ -1,5 +1,6 @@
 import { defineDocumentType, makeSource } from "contentlayer/source-files";
 import remarkGfm from "remark-gfm";
+import remarkBreaks from "remark-breaks";
 import rehypePrettyCode from "rehype-pretty-code";
 import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
@@ -42,6 +43,33 @@ export const Project = defineDocumentType(() => ({
 		repository: {
 			type: "string",
 		},
+		kind: {
+			type: "string",
+		},
+		lang: {
+			type: "string",
+		},
+		location: {
+			type: "string",
+		},
+		excerpt: {
+			type: "string",
+		},
+		align: {
+			type: "string",
+		},
+		series: {
+			type: "string",
+		},
+		audio: {
+			type: "string",
+		},
+		featured: {
+			type: "boolean",
+		},
+		coverTone: {
+			type: "string",
+		},
 	},
 	computedFields,
 }));
@@ -67,7 +95,7 @@ export default makeSource({
 	documentTypes: [Page, Project],
 	disableImportAliasWarning: true,
 	mdx: {
-		remarkPlugins: [remarkGfm],
+		remarkPlugins: [remarkGfm, remarkBreaks],
 		rehypePlugins: [
 			rehypeSlug,
 			[
