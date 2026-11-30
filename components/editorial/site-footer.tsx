@@ -37,12 +37,6 @@ export function SiteFooter(): React.JSX.Element {
           <Link href="/contact" className="px-2 py-2 sm:p-0 hover:text-[var(--ink)] transition-colors">
             Contact
           </Link>
-          <Link
-            href="/write"
-            className="px-2 py-2 sm:p-0 hover:text-[var(--ink)] transition-colors opacity-75"
-          >
-            Author
-          </Link>
         </div>
       </div>
     </footer>

@@ -643,7 +643,9 @@ export function DraftEditor({
         <div className="mx-auto flex max-w-3xl items-center gap-2 sm:bg-transparent backdrop-blur-md sm:backdrop-blur-none">
           {confirmDelete ? (
             <div className="flex flex-1 items-center gap-2 text-sm" style={ui}>
-              <span style={{ color: 'var(--ink-soft)' }}>Delete this draft?</span>
+              <span style={{ color: 'var(--ink-soft)' }}>
+                {draft.editingSlug ? 'Discard this draft? The live piece stays.' : 'Delete this draft?'}
+              </span>
               <button
                 type="button"
                 onClick={() => {
@@ -675,21 +677,10 @@ export function DraftEditor({
                 disabled={isBlank(draft)}
                 className="inline-flex size-11 sm:size-10 shrink-0 items-center justify-center rounded-full border transition-colors enabled:hover:border-[var(--border-strong)] disabled:opacity-40 cursor-pointer"
                 style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
-                aria-label="Delete draft"
-                title="Delete draft"
+                aria-label={draft.editingSlug ? 'Discard draft' : 'Delete draft'}
+                title={draft.editingSlug ? 'Discard draft (the live piece stays)' : 'Delete draft'}
               >
                 <Trash2 className="size-4" />
-              </button>
-              <button
-                type="button"
-                onClick={download}
-                disabled={isBlank(draft)}
-                className="inline-flex h-11 sm:h-10 items-center justify-center gap-1.5 rounded-full border px-4 text-[13px] font-medium transition-colors enabled:hover:border-[var(--border-strong)] disabled:opacity-40 cursor-pointer"
-                style={{ ...ui, borderColor: 'var(--border)', color: 'var(--ink-soft)' }}
-                title="Download the .mdx file"
-              >
-                <Download className="size-4" />
-                <span className="hidden min-[400px]:inline">.mdx</span>
               </button>
               <button
                 type="button"

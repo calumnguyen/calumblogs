@@ -2,12 +2,10 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import {
   ArrowUpRight,
   EyeOff,
   FileText,
-  Lock,
   PenLine,
   Plus,
   Search,
@@ -27,8 +25,10 @@ import {
 import { piecePath } from '@/lib/case-study-links';
 import { DraftEditor, type PublishInfo } from './draft-editor';
 import { useDrafts } from './use-drafts';
+import { InboxPanel, useInbox } from './inbox-panel';
 
-type Tab = 'write' | 'drafts' | 'library';
+type Tab = 'write' | 'inbox' | 'drafts' | 'library';
+const TABS: Tab[] = ['write', 'inbox', 'drafts', 'library'];
 type LibraryFilter = 'all' | 'note' | 'poem' | 'case-study' | 'archive' | 'hidden';
 
 interface AuthorRoomProps {
@@ -46,11 +46,6 @@ function greeting(): string {
   return 'Good evening, Calum.';
 }
 
-/** 14200 → "14.2k" so it fits a phone-width stat. */
-function compact(n: number): string {
-  return n >= 10_000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k` : n.toLocaleString();
-}
-
 function shortDate(iso?: string): string {
   if (!iso) return 'Undated';
   return new Intl.DateTimeFormat('en-US', {
@@ -61,11 +56,28 @@ function shortDate(iso?: string): string {
   }).format(new Date(iso));
 }
 
-function Stat({ value, label }: { value: string; label: string }): React.JSX.Element {
+function Stat({
+  value,
+  label,
+  onClick,
+  highlight = false,
+}: {
+  value: string;
+  label: string;
+  onClick: () => void;
+  highlight?: boolean;
+}): React.JSX.Element {
   return (
-    <div
-      className="min-w-0 rounded-xl border px-2.5 py-2 sm:px-3.5 sm:py-3"
-      style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
+    <button
+      type="button"
+      onClick={onClick}
+      className="min-w-0 rounded-xl border px-3 py-2.5 sm:px-4 sm:py-3 text-left transition-colors hover:border-[var(--border-strong)] cursor-pointer"
+      style={{
+        borderColor: highlight ? 'var(--accent-rose)' : 'var(--border)',
+        backgroundColor: highlight
+          ? 'color-mix(in srgb, var(--accent-rose) 8%, var(--surface))'
+          : 'var(--surface)',
+      }}
     >
       <p
         className="truncate text-lg sm:text-2xl tabular-nums tracking-tight"
@@ -76,14 +88,14 @@ function Stat({ value, label }: { value: string; label: string }): React.JSX.Ele
       <p className="mt-0.5 truncate text-[11px] sm:text-[12px]" style={{ ...ui, color: 'var(--muted)' }}>
         {label}
       </p>
-    </div>
+    </button>
   );
 }
 
 export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.Element {
-  const router = useRouter();
-  const { refresh, notify } = useAccount();
+  const { notify } = useAccount();
   const { drafts, ready, save, remove } = useDrafts();
+  const inbox = useInbox(notify);
   const [tab, setTab] = useState<Tab>('write');
   /** The draft open in the editor. Null until the store has loaded. */
   const [current, setCurrent] = useState<AuthorDraft | null>(null);
@@ -93,8 +105,12 @@ export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.El
   const [loadingSlug, setLoadingSlug] = useState<string | null>(null);
 
   // Greeting depends on the visitor's clock, so set it after hydration.
+  // A link like /write?tab=inbox opens straight on that tab.
   useEffect(() => {
     setHello(greeting());
+    const wanted = new URLSearchParams(window.location.search).get('tab');
+    const match = TABS.find((t) => t === wanted);
+    if (match) setTab(match);
   }, []);
 
   // Open the most recent draft (or a fresh page) once drafts have loaded.
@@ -107,14 +123,9 @@ export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.El
 
   const stats = useMemo(() => {
     const live = posts.filter((p) => p.visible);
-    const words = posts.reduce((sum, p) => sum + p.words, 0);
-    return {
-      live: live.length,
-      poems: live.filter((p) => p.kind === 'poem').length,
-      words,
-      latest: live.find((p) => p.date)?.date,
-    };
+    return { live: live.length, latest: live.find((p) => p.date)?.date };
   }, [posts]);
+  const unread = inbox.messages.filter((m) => !m.read && !m.archived).length;
 
   const library = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -136,9 +147,10 @@ export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.El
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  // A blank page is already open? Just go back to it.
   const startNew = useCallback((): void => {
-    openDraft(emptyDraft());
-  }, [openDraft]);
+    openDraft(current && isBlank(current) ? current : emptyDraft());
+  }, [openDraft, current]);
 
   const editPost = async (slug: string): Promise<void> => {
     const existing = drafts.find((d) => d.editingSlug === slug);
@@ -178,18 +190,13 @@ export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.El
     [remove, notify],
   );
 
-  const lock = async (): Promise<void> => {
-    await fetch('/api/admin/auth', { method: 'DELETE' });
-    await refresh();
-    router.refresh();
-  };
-
   const savedDrafts = drafts.filter((d) => !isBlank(d));
 
-  const tabs: { id: Tab; label: string; count?: number }[] = [
+  const tabs: { id: Tab; label: string; count?: number; alert?: boolean }[] = [
     { id: 'write', label: 'Write' },
+    { id: 'inbox', label: 'Inbox', count: unread, alert: unread > 0 },
     { id: 'drafts', label: 'Drafts', count: savedDrafts.length },
-    { id: 'library', label: 'On the site', count: posts.length },
+    { id: 'library', label: 'Pieces', count: posts.length },
   ];
 
   return (
@@ -211,34 +218,39 @@ export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.El
           <button
             type="button"
             onClick={startNew}
-            aria-label="New piece"
-            className="inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13px] font-medium transition-opacity hover:opacity-90 cursor-pointer"
+            className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-opacity hover:opacity-90 cursor-pointer"
             style={{ ...ui, backgroundColor: 'var(--ink)', color: 'var(--bg)' }}
           >
             <Plus className="size-4" />
-            <span className="hidden min-[400px]:inline">New piece</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              void lock();
-            }}
-            className="inline-flex size-10 items-center justify-center rounded-full border transition-colors hover:border-[var(--border-strong)] cursor-pointer"
-            style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
-            aria-label="Lock the writing room"
-            title="Lock the writing room"
-          >
-            <Lock className="size-4" />
+            New piece
           </button>
         </div>
       </div>
 
       {/* At a glance */}
-      <div className="mb-5 sm:mb-6 grid grid-cols-4 gap-1.5 sm:gap-2">
-        <Stat value={String(stats.live)} label="live" />
-        <Stat value={String(stats.poems)} label="poems" />
-        <Stat value={compact(stats.words)} label="words" />
-        <Stat value={String(savedDrafts.length)} label="drafts" />
+      <div className="mb-5 sm:mb-6 grid grid-cols-3 gap-2">
+        <Stat
+          value={String(unread)}
+          label={unread === 1 ? 'new message' : 'new messages'}
+          highlight={unread > 0}
+          onClick={() => {
+            setTab('inbox');
+          }}
+        />
+        <Stat
+          value={String(savedDrafts.length)}
+          label={savedDrafts.length === 1 ? 'draft' : 'drafts'}
+          onClick={() => {
+            setTab('drafts');
+          }}
+        />
+        <Stat
+          value={String(stats.live)}
+          label="pieces live"
+          onClick={() => {
+            setTab('library');
+          }}
+        />
       </div>
 
       {/* Tabs */}
@@ -259,7 +271,7 @@ export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.El
               onClick={() => {
                 setTab(t.id);
               }}
-              className="relative -mb-px inline-flex items-center gap-1.5 border-b-2 px-3 py-3 text-sm font-medium transition-colors cursor-pointer"
+              className="relative -mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-3 text-sm font-medium transition-colors cursor-pointer"
               style={{
                 ...ui,
                 borderColor: active ? 'var(--accent-rose)' : 'transparent',
@@ -267,8 +279,19 @@ export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.El
               }}
             >
               {t.label}
-              {t.count !== undefined ? (
-                <span className="tabular-nums text-[12px]" style={{ color: 'var(--muted)' }}>
+              {t.count !== undefined && (t.count > 0 || t.id !== 'inbox') ? (
+                <span
+                  className={
+                    t.alert
+                      ? 'min-w-5 rounded-full px-1.5 text-center text-[11px] leading-5 tabular-nums'
+                      : 'tabular-nums text-[12px]'
+                  }
+                  style={
+                    t.alert
+                      ? { backgroundColor: 'var(--accent-rose)', color: 'var(--bg)' }
+                      : { color: 'var(--muted)' }
+                  }
+                >
                   {t.count}
                 </span>
               ) : null}
@@ -294,6 +317,8 @@ export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.El
           </p>
         )
       ) : null}
+
+      {tab === 'inbox' ? <InboxPanel inbox={inbox} /> : null}
 
       {tab === 'drafts' ? (
         <section aria-label="Drafts">

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getVisitorEmail } from "@/lib/visitor-auth";
 import { escapeHtml, isMailConfigured, sendMail } from "@/lib/mailer";
+import { addMessage } from "@/lib/inbox-store";
 
 const TOPICS: Partial<Record<string, string>> = {
   work: "Work / opportunity",
@@ -42,16 +43,26 @@ export async function POST(request: Request): Promise<NextResponse> {
   const inbox = process.env.CONTACT_INBOX ?? "calumengee@gmail.com";
   const from = name ? `${name} <${email}>` : email;
 
-  if (!isMailConfigured()) {
-    console.warn("[contact] email not configured — message not delivered", {
-      from,
-      topic,
-      length: message.length,
-    });
-    return NextResponse.json({ ok: true, delivered: false });
+  // Every message lands in the author's inbox in the writing room…
+  let stored = false;
+  try {
+    await addMessage({ email, name, topic, message });
+    stored = true;
+  } catch (error) {
+    console.error("[contact] couldn't store message", error);
   }
 
-  const delivered = await sendMail({
+  // …and is also emailed to Calum when delivery is set up.
+  if (!isMailConfigured()) {
+    return stored
+      ? NextResponse.json({ ok: true, stored, emailed: false })
+      : NextResponse.json(
+          { error: "Couldn't deliver right now. Try again, or email directly." },
+          { status: 502 },
+        );
+  }
+
+  const emailed = await sendMail({
     to: inbox,
     replyTo: email,
     subject: `[memento-mori] ${topic} — ${name || email}`,
@@ -59,11 +70,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     html: `<p><strong>From:</strong> ${escapeHtml(from)}<br/><strong>Topic:</strong> ${escapeHtml(topic)}</p><p style="white-space:pre-wrap">${escapeHtml(message)}</p>`,
   });
 
-  if (!delivered) {
+  if (!emailed && !stored) {
     return NextResponse.json(
       { error: "Couldn't deliver right now. Try again, or email directly." },
       { status: 502 },
     );
   }
-  return NextResponse.json({ ok: true, delivered: true });
+  return NextResponse.json({ ok: true, stored, emailed });
 }

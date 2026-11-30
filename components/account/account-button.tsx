@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { KeyRound, LogOut, PenLine } from 'lucide-react';
+import { Inbox, KeyRound, LogOut, PenLine } from 'lucide-react';
 import { useAccount } from './account-provider';
 
 export function AccountButton(): React.JSX.Element | null {
@@ -102,6 +102,20 @@ export function AccountButton(): React.JSX.Element | null {
                 />
                 Writing room
               </Link>
+              <Link
+                href="/write?tab=inbox"
+                onClick={() => {
+                  setOpen(false);
+                }}
+                className="flex items-center gap-2 rounded px-1 py-1 -mx-1 text-[14px] hover:bg-[var(--surface-elevated)]"
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  color: 'var(--ink)',
+                }}
+              >
+                <Inbox className="size-3.5" style={{ color: 'var(--muted)' }} />
+                Inbox
+              </Link>
             </div>
           ) : null}
 
@@ -158,7 +172,7 @@ export function AccountButton(): React.JSX.Element | null {
             className="mt-3 flex items-center justify-between border-t pt-3 text-[13px]"
             style={{ borderColor: 'var(--border)' }}
           >
-            {email ? (
+            {email && !author ? (
               <Link
                 href="/contact"
                 onClick={() => {
