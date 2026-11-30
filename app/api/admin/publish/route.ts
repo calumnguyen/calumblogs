@@ -1,0 +1,77 @@
+import { NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { SLUG_PATTERN } from "@/lib/author-draft";
+import {
+  commitFile,
+  contentPath,
+  existingSha,
+  publishTarget,
+} from "@/lib/github-publish";
+
+export const dynamic = "force-dynamic";
+
+const MAX_BYTES = 200_000;
+
+/**
+ * POST { slug, mdx, overwrite } — commits the piece to the repo. Author only.
+ * Refuses to replace an existing file unless `overwrite` (an edit) is set.
+ */
+export async function POST(request: Request): Promise<NextResponse> {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Author only." }, { status: 401 });
+  }
+
+  const target = publishTarget();
+  if (!target.configured) {
+    return NextResponse.json(
+      { error: "Publishing isn’t connected on this deployment yet." },
+      { status: 503 },
+    );
+  }
+
+  let body: { slug?: unknown; mdx?: unknown; overwrite?: unknown };
+  try {
+    body = (await request.json()) as typeof body;
+  } catch {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+
+  const slug = typeof body.slug === "string" ? body.slug : "";
+  const mdx = typeof body.mdx === "string" ? body.mdx : "";
+  const overwrite = body.overwrite === true;
+
+  if (!SLUG_PATTERN.test(slug) || slug.length > 80) {
+    return NextResponse.json(
+      { error: "The URL name can only use a–z, 0–9 and dashes." },
+      { status: 400 },
+    );
+  }
+  if (!mdx.startsWith("---\n") || Buffer.byteLength(mdx, "utf8") > MAX_BYTES) {
+    return NextResponse.json({ error: "That piece can’t be published as is." }, { status: 400 });
+  }
+
+  const path = contentPath(slug);
+  try {
+    const sha = await existingSha(target, path);
+    if (sha && !overwrite) {
+      return NextResponse.json(
+        { error: `“${slug}” already exists. Pick another URL name, or edit that piece from the library.` },
+        { status: 409 },
+      );
+    }
+    const { commitUrl } = await commitFile(
+      target,
+      path,
+      mdx,
+      `${sha ? "content: update" : "content: publish"} ${slug}`,
+      sha,
+    );
+    return NextResponse.json({ ok: true, path, commitUrl, updated: Boolean(sha) });
+  } catch (error) {
+    console.error("[publish]", error);
+    return NextResponse.json(
+      { error: "GitHub didn’t accept that. Try again in a moment." },
+      { status: 502 },
+    );
+  }
+}

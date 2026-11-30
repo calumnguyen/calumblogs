@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "@fontsource/spectral/300.css";
 import "@fontsource/spectral/400.css";
 import "@fontsource/spectral/500.css";
@@ -27,6 +27,14 @@ import {
   HumanCheck,
   HUMAN_CHECK_BOOT_SCRIPT,
 } from "@/components/gate/human-check";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Lets the floating switcher sit above the iPhone home indicator.
+  viewportFit: "cover",
+  themeColor: "#12110f",
+};
 
 export const metadata: Metadata = {
   metadataBase: generateMetadata.metadataBase,

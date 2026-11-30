@@ -99,6 +99,141 @@ const QUESTIONS: { prompt: string; choices: Choice[] }[] = [
   },
 ];
 
+interface DeniedCopy {
+  lang: string;
+  name: string;
+  code: string;
+  title: string;
+  reason: string;
+  aside: string;
+}
+
+/** Shown in this order, one language every few seconds. */
+const DENIED: DeniedCopy[] = [
+  {
+    lang: 'en',
+    name: 'English',
+    code: 'Error 403 · Access denied',
+    title: 'You can’t access this site.',
+    reason: 'We suspect you’re a bot.',
+    aside: 'And if you’re not, we have nothing to talk about.',
+  },
+  {
+    lang: 'es',
+    name: 'Español',
+    code: 'Error 403 · Acceso denegado',
+    title: 'No puedes acceder a este sitio.',
+    reason: 'Sospechamos que eres un bot.',
+    aside: 'Y si no lo eres, no tenemos nada de qué hablar.',
+  },
+  {
+    lang: 'fr',
+    name: 'Français',
+    code: 'Erreur 403 · Accès refusé',
+    title: 'Vous ne pouvez pas accéder à ce site.',
+    reason: 'Nous pensons que vous êtes un robot.',
+    aside: 'Et si vous n’en êtes pas un, nous n’avons rien à nous dire.',
+  },
+  {
+    lang: 'vi',
+    name: 'Tiếng Việt',
+    code: 'Lỗi 403 · Truy cập bị từ chối',
+    title: 'Bạn không thể truy cập trang này.',
+    reason: 'Chúng tôi nghi ngờ bạn là bot.',
+    aside: 'Còn nếu không phải, thì chúng ta chẳng có gì để nói với nhau.',
+  },
+];
+
+const DENIED_ROTATE_MS = 4500;
+
+/**
+ * The 403 screen. Cycles English → Spanish → French → Vietnamese. Every
+ * language sits in the same grid cell so the box never jumps in height.
+ */
+function DeniedNotice(): React.JSX.Element {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setIndex((i) => (i + 1) % DENIED.length);
+    }, DENIED_ROTATE_MS);
+    return () => {
+      window.clearInterval(id);
+    };
+  }, []);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="w-full max-w-md text-center"
+    >
+      <div className="grid">
+        {DENIED.map((copy, i) => {
+          const active = i === index;
+          return (
+            <div
+              key={copy.lang}
+              lang={copy.lang}
+              aria-hidden={!active}
+              className="space-y-5 [grid-area:1/1] transition-opacity ease-out"
+              style={{
+                opacity: active ? 1 : 0,
+                // Old language fades out first, then the new one fades in.
+                transitionDuration: active ? '500ms' : '300ms',
+                transitionDelay: active ? '300ms' : '0ms',
+              }}
+            >
+              <p
+                className="text-[13px] font-medium tracking-wide uppercase"
+                style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent-rose)' }}
+              >
+                {copy.code}
+              </p>
+              <h1
+                id={active ? 'human-check-title' : undefined}
+                className="text-3xl sm:text-4xl font-normal tracking-tight leading-tight"
+                style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+              >
+                {copy.title}
+              </h1>
+              <p
+                className="text-base sm:text-lg leading-relaxed"
+                style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}
+              >
+                {copy.reason}
+              </p>
+              <p
+                className="text-base sm:text-lg italic leading-relaxed"
+                style={{ fontFamily: 'var(--font-body)', color: 'var(--muted)' }}
+              >
+                {copy.aside}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+
+      <div
+        className="mt-10 flex items-center justify-center gap-3 text-[11px] uppercase tracking-wider"
+        style={{ fontFamily: 'var(--font-ui)' }}
+        aria-hidden="true"
+      >
+        {DENIED.map((copy, i) => (
+          <span
+            key={copy.lang}
+            className="transition-colors duration-500"
+            style={{ color: i === index ? 'var(--ink)' : 'var(--muted)' }}
+            title={copy.name}
+          >
+            {copy.lang}
+          </span>
+        ))}
+      </div>
+    </motion.div>
+  );
+}
+
 function shuffle<T>(list: T[]): T[] {
   return [...list].sort(() => Math.random() - 0.5);
 }
@@ -175,40 +310,7 @@ export function HumanCheck(): React.JSX.Element | null {
       aria-modal="true"
       aria-labelledby="human-check-title"
     >
-      {state === 'denied' ? (
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="max-w-md text-center space-y-5"
-        >
-          <p
-            className="text-[13px] font-medium tracking-wide uppercase"
-            style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent-rose)' }}
-          >
-            Error 403 · Access denied
-          </p>
-          <h1
-            id="human-check-title"
-            className="text-3xl sm:text-4xl font-normal tracking-tight leading-tight"
-            style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
-          >
-            You can&apos;t access this site.
-          </h1>
-          <p
-            className="text-base sm:text-lg leading-relaxed"
-            style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}
-          >
-            We suspect you&apos;re a bot.
-          </p>
-          <p
-            className="text-base sm:text-lg italic leading-relaxed"
-            style={{ fontFamily: 'var(--font-body)', color: 'var(--muted)' }}
-          >
-            And if you&apos;re not a bot — I don&apos;t want to have anything to do
-            with you. Thank you.
-          </p>
-        </motion.div>
-      ) : (
+      {state === 'denied' ? <DeniedNotice /> : (
         <div
           className="w-full max-w-xl rounded-2xl border shadow-2xl overflow-hidden"
           style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border-strong)' }}

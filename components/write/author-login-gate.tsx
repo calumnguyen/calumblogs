@@ -3,9 +3,11 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock, ArrowRight } from 'lucide-react';
+import { useAccount } from '@/components/account/account-provider';
 
 export function AuthorLoginGate(): React.JSX.Element {
   const router = useRouter();
+  const { refresh } = useAccount();
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -31,6 +33,7 @@ export function AuthorLoginGate(): React.JSX.Element {
         return;
       }
 
+      await refresh();
       router.refresh();
     } catch {
       setError('Could not verify passcode. Please try again.');
@@ -90,7 +93,7 @@ export function AuthorLoginGate(): React.JSX.Element {
               placeholder="Passcode"
               autoFocus
               required
-              className="w-full rounded-xl border px-4 py-2.5 text-sm outline-none transition-colors focus:border-[var(--border-strong)]"
+              className="w-full rounded-xl border px-4 py-2.5 text-base sm:text-sm outline-none transition-colors focus:border-[var(--border-strong)]"
               style={{
                 fontFamily: 'var(--font-ui)',
                 backgroundColor: 'var(--bg)',
@@ -120,7 +123,7 @@ export function AuthorLoginGate(): React.JSX.Element {
               color: 'var(--bg)',
             }}
           >
-            <span>{submitting ? 'Unlocking...' : 'Enter writing room'}</span>
+            <span>{submitting ? 'Unlocking…' : 'Enter writing room'}</span>
             <ArrowRight className="size-3.5" />
           </button>
         </form>

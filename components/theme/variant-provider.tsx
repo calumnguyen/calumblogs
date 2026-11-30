@@ -75,6 +75,10 @@ export function VariantProvider({
 
   useEffect(() => {
     document.documentElement.dataset.variant = variant;
+    // Match the phone's browser bar to the page.
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', variant === 'paper' ? '#f5efe4' : '#12110f');
   }, [variant]);
 
   const setVariant = useCallback((next: DemoVariant): void => {

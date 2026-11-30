@@ -182,7 +182,7 @@ export function ContactForm({
         }}
         placeholder="Your name (optional)"
         autoComplete="name"
-        className="w-full rounded-md border px-4 py-2.5 text-sm outline-none"
+        className="w-full rounded-md border px-4 py-2.5 text-base sm:text-sm outline-none"
         style={fieldStyle}
         aria-label="Your name"
       />
