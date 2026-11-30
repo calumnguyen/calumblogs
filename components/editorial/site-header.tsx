@@ -3,7 +3,10 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { VariantSwitcher } from '@/components/theme/variant-switcher';
+import { useAudience } from '@/components/audience/audience-provider';
+import { AudienceSwitch } from '@/components/audience/audience-switch';
+import { AccountButton } from '@/components/account/account-button';
+import type { Audience } from '@/lib/audience';
 import { MementoLogo } from './memento-logo';
 
 interface NavItem {
@@ -12,30 +15,51 @@ interface NavItem {
   match: (pathname: string) => boolean;
 }
 
-const NAV_ITEMS: NavItem[] = [
-  {
-    label: 'Blog',
-    href: '/',
-    match: (p) => p === '/' || p.startsWith('/blogs'),
-  },
-  {
-    label: 'Work',
-    href: '/about',
-    match: (p) =>
-      p.startsWith('/about') ||
-      p.startsWith('/edu') ||
-      p.startsWith('/professional') ||
-      p.startsWith('/webdev'),
-  },
-  {
-    label: 'Contact',
-    href: '/contact',
-    match: (p) => p.startsWith('/contact'),
-  },
-];
+const WRITING: NavItem = {
+  label: 'Writing',
+  href: '/blogs',
+  match: (p) => p.startsWith('/blogs'),
+};
+const WORK: NavItem = {
+  label: 'Work',
+  href: '/about',
+  match: (p) =>
+    p.startsWith('/about') ||
+    p.startsWith('/edu') ||
+    p.startsWith('/professional') ||
+    p.startsWith('/webdev'),
+};
+const CONTACT: NavItem = {
+  label: 'Contact',
+  href: '/contact',
+  match: (p) => p.startsWith('/contact'),
+};
+
+/** Each path gets only the doors it needs. */
+function navFor(audience: Audience | null | undefined, pathname: string): NavItem[] {
+  switch (audience) {
+    case 'reader':
+      return [{ ...WRITING, label: 'Reading room' }, CONTACT];
+    case 'recruiter':
+      return [
+        { label: 'Overview', href: '/work', match: (p) => p.startsWith('/work') },
+        { ...WORK, label: 'Background' },
+        CONTACT,
+      ];
+    case 'contact':
+      return [];
+    case 'all':
+      return [WRITING, WORK, CONTACT];
+    default:
+      // First visit: the welcome screen stands alone.
+      return pathname === '/' ? [] : [WRITING, WORK, CONTACT];
+  }
+}
 
 export function SiteHeader(): React.JSX.Element {
   const pathname = usePathname();
+  const { audience } = useAudience();
+  const items = navFor(audience, pathname);
 
   return (
     <header
@@ -45,7 +69,7 @@ export function SiteHeader(): React.JSX.Element {
         borderColor: 'var(--border)',
       }}
     >
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 sm:px-10 lg:px-12 py-4">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 sm:px-10 lg:px-12 py-4">
         <Link
           href="/"
           className="flex items-center gap-2.5 shrink-0 transition-opacity hover:opacity-75"
@@ -61,26 +85,28 @@ export function SiteHeader(): React.JSX.Element {
         </Link>
 
         <div className="flex items-center gap-4 sm:gap-6">
-          <VariantSwitcher />
-
-          <nav className="flex items-center gap-4 sm:gap-6" aria-label="Primary">
-            {NAV_ITEMS.map((item) => {
-              const active = item.match(pathname);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="py-1 text-sm font-medium whitespace-nowrap transition-colors duration-200 hover:text-[var(--ink)]"
-                  style={{
-                    fontFamily: 'var(--font-ui)',
-                    color: active ? 'var(--ink)' : 'var(--muted)',
-                  }}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
+          {items.length > 0 ? (
+            <nav className="flex items-center gap-4 sm:gap-6" aria-label="Primary">
+              {items.map((item) => {
+                const active = item.match(pathname);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="py-1 text-sm font-medium whitespace-nowrap transition-colors duration-200 hover:text-[var(--ink)]"
+                    style={{
+                      fontFamily: 'var(--font-ui)',
+                      color: active ? 'var(--ink)' : 'var(--muted)',
+                    }}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          ) : null}
+          <AudienceSwitch />
+          <AccountButton />
         </div>
       </div>
     </header>

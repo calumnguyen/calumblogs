@@ -1,7 +1,8 @@
 import { allProjects } from "contentlayer/generated";
 import { SiteHeader } from "@/components/editorial/site-header";
 import { SiteFooter } from "@/components/editorial/site-footer";
-import { HomeClient } from "@/components/home/home-client";
+import { ReaderView } from "@/components/home/reader-view";
+import { ClaimAudience } from "@/components/audience/audience-provider";
 import { sortWritings, toWritingSummary } from "@/lib/writings";
 
 export const revalidate = 60;
@@ -13,9 +14,10 @@ export default function BlogsPage(): React.JSX.Element {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <ClaimAudience audience="reader" />
       <SiteHeader />
       <div className="flex-1">
-        <HomeClient writings={writings} />
+        <ReaderView writings={writings} />
       </div>
       <SiteFooter />
     </div>

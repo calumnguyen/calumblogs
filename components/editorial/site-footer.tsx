@@ -28,6 +28,9 @@ export function SiteFooter(): React.JSX.Element {
           className="flex items-center gap-6 text-[13px] font-medium"
           style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
         >
+          <Link href="/blogs" className="hover:text-[var(--ink)] transition-colors">
+            Writing
+          </Link>
           <Link href="/about" className="hover:text-[var(--ink)] transition-colors">
             Work
           </Link>

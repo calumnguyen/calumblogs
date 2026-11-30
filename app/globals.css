@@ -112,3 +112,24 @@
 .font-ui-sans {
   font-family: var(--font-ui);
 }
+
+/* Returning visitors: hide the server-rendered welcome until their chosen
+   view hydrates (data-audience is set by an inline head script). */
+html[data-audience] .audience-gate {
+  visibility: hidden;
+}
+
+/* First-time visitors: keep the site hidden until the human check passes. */
+html[data-gate="pending"] body > *:not(.human-check) {
+  visibility: hidden;
+}
+
+/* Welcome cards: tinted border + arrow on hover / keyboard focus. */
+.welcome-card { border-color: var(--border); }
+.welcome-card:hover,
+.welcome-card:focus-visible { border-color: var(--tint-line); }
+.welcome-card:hover .welcome-arrow,
+.welcome-card:focus-visible .welcome-arrow {
+  background-color: var(--tint);
+  color: var(--bg);
+}
