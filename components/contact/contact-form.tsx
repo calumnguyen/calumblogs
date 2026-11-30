@@ -38,7 +38,7 @@ export function ContactForm({
     message: '',
   });
   const [status, setStatus] = useState<
-    'idle' | 'sending' | 'sent' | 'demo' | 'error'
+    'idle' | 'sending' | 'sent' | 'error'
   >('idle');
   const [error, setError] = useState('');
 
@@ -83,13 +83,13 @@ export function ContactForm({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(draft),
       });
-      const data = (await res.json()) as { error?: string; delivered?: boolean };
+      const data = (await res.json()) as { error?: string };
       if (!res.ok) {
         setError(data.error ?? 'Could not send. Try again.');
         setStatus('error');
         return;
       }
-      setStatus(data.delivered ? 'sent' : 'demo');
+      setStatus('sent');
       setDraft((d) => ({ ...d, message: '' }));
       try {
         window.localStorage.removeItem(DRAFT_KEY);
@@ -102,7 +102,7 @@ export function ContactForm({
     }
   };
 
-  if (status === 'sent' || status === 'demo') {
+  if (status === 'sent') {
     return (
       <div
         className="rounded-md border p-7 space-y-3"
@@ -115,12 +115,6 @@ export function ContactForm({
         >
           Sent. Calum will write back to {email}.
         </p>
-        {status === 'demo' ? (
-          <p className="text-[12px]" style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}>
-            Demo mode: email delivery isn’t connected yet, so this message was
-            received by the server but not forwarded.
-          </p>
-        ) : null}
         <button
           type="button"
           onClick={() => {
