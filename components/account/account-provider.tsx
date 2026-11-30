@@ -9,6 +9,7 @@ import React, {
   useState,
   useSyncExternalStore,
 } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { SignInDialog } from './sign-in-dialog';
 
 export interface SavedPost {
@@ -25,10 +26,14 @@ interface PostRef {
 interface AccountContextValue {
   /** undefined while loading, null when signed out. */
   email: string | null | undefined;
+  /** True when Calum is signed in with the author passcode. */
+  author: boolean;
   saved: SavedPost[];
   isSaved: (slug: string) => boolean;
   toggleSave: (post: PostRef) => void;
   openSignIn: (reason?: string) => void;
+  /** Opens the sign-in dialog straight on the author passcode step. */
+  openAuthorSignIn: () => void;
   signOut: () => Promise<void>;
   refresh: () => Promise<string | null>;
   notify: (message: string) => void;
@@ -108,13 +113,18 @@ function applyPendingSave(email: string): string | null {
   }
 }
 
-async function fetchSessionEmail(): Promise<string | null> {
+interface SessionState {
+  email: string | null;
+  author: boolean;
+}
+
+async function fetchSession(): Promise<SessionState> {
   try {
     const res = await fetch('/api/auth/session', { cache: 'no-store' });
-    const data = (await res.json()) as { email?: string | null };
-    return data.email ?? null;
+    const data = (await res.json()) as { email?: string | null; author?: boolean };
+    return { email: data.email ?? null, author: data.author === true };
   } catch {
-    return null;
+    return { email: null, author: false };
   }
 }
 
@@ -124,7 +134,14 @@ export function AccountProvider({
   children: React.ReactNode;
 }): React.JSX.Element {
   const [email, setEmail] = useState<string | null | undefined>(undefined);
-  const [dialog, setDialog] = useState<{ open: boolean; reason?: string }>({
+  const [author, setAuthor] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  const [dialog, setDialog] = useState<{
+    open: boolean;
+    reason?: string;
+    mode?: 'visitor' | 'author';
+  }>({
     open: false,
   });
   const [toast, setToast] = useState<string | null>(null);
@@ -144,23 +161,26 @@ export function AccountProvider({
   }, [toast]);
 
   /** Adopt a session result; finish any save that was waiting on sign-in. */
-  const adopt = useCallback((next: string | null): void => {
+  const adopt = useCallback((session: SessionState): void => {
+    const next = session.email;
     setEmail(next);
+    setAuthor(session.author);
     if (!next) return;
     const title = applyPendingSave(next);
     if (title) setToast(`Saved “${title}”`);
   }, []);
 
   const refresh = useCallback(async (): Promise<string | null> => {
-    const next = await fetchSessionEmail();
-    adopt(next);
-    return next;
+    const session = await fetchSession();
+    adopt(session);
+    return session.email;
   }, [adopt]);
 
   // Initial session + handle return from the emailed magic link.
   useEffect(() => {
-    void fetchSessionEmail().then((current) => {
-      adopt(current);
+    void fetchSession().then((session) => {
+      adopt(session);
+      const current = session.email;
       const url = new URL(window.location.href);
       const flag = url.searchParams.get('signin');
       if (!flag) return;
@@ -175,7 +195,7 @@ export function AccountProvider({
     });
 
     const recheck = (): void => {
-      void fetchSessionEmail().then(adopt);
+      void fetchSession().then(adopt);
     };
     const onStorage = (e: StorageEvent): void => {
       if (e.key === AUTH_PING_KEY) recheck();
@@ -202,7 +222,11 @@ export function AccountProvider({
   );
 
   const openSignIn = useCallback((reason?: string): void => {
-    setDialog({ open: true, reason });
+    setDialog({ open: true, reason, mode: 'visitor' });
+  }, []);
+
+  const openAuthorSignIn = useCallback((): void => {
+    setDialog({ open: true, mode: 'author' });
   }, []);
 
   const toggleSave = useCallback(
@@ -233,32 +257,51 @@ export function AccountProvider({
 
   const signOut = useCallback(async (): Promise<void> => {
     setEmail(null);
+    setAuthor(false);
     try {
       window.localStorage.removeItem(PENDING_SAVE_KEY);
     } catch {
       // ignore
     }
     try {
-      await fetch('/api/auth/session', { method: 'DELETE' });
+      await Promise.all([
+        fetch('/api/auth/session', { method: 'DELETE' }),
+        fetch('/api/admin/auth', { method: 'DELETE' }),
+      ]);
     } catch {
       // The cookie is httpOnly; if this failed, the next check restores truth.
     }
     pingOtherTabs();
     setToast('Signed out');
-  }, []);
+    // Server-rendered pages (the writing room) re-check their access.
+    router.refresh();
+  }, [router]);
 
   const value = useMemo<AccountContextValue>(
     () => ({
       email,
+      author,
       saved,
       isSaved,
       toggleSave,
       openSignIn,
+      openAuthorSignIn,
       signOut,
       refresh,
       notify,
     }),
-    [email, saved, isSaved, toggleSave, openSignIn, signOut, refresh, notify],
+    [
+      email,
+      author,
+      saved,
+      isSaved,
+      toggleSave,
+      openSignIn,
+      openAuthorSignIn,
+      signOut,
+      refresh,
+      notify,
+    ],
   );
 
   return (
@@ -267,6 +310,7 @@ export function AccountProvider({
       <SignInDialog
         open={dialog.open}
         reason={dialog.reason}
+        initialMode={dialog.mode ?? 'visitor'}
         onClose={() => {
           setDialog({ open: false });
           try {
@@ -277,10 +321,21 @@ export function AccountProvider({
           }
         }}
         onSignedIn={(signedInEmail) => {
-          adopt(signedInEmail);
+          adopt({ email: signedInEmail, author });
           pingOtherTabs();
           setDialog({ open: false });
           setToast(`You're in — ${signedInEmail}`);
+        }}
+        onAuthorSignedIn={() => {
+          setAuthor(true);
+          pingOtherTabs();
+          setDialog({ open: false });
+          setToast('Welcome back, Calum.');
+          if (pathname.startsWith('/write')) {
+            router.refresh();
+          } else {
+            router.push('/write');
+          }
         }}
         refresh={refresh}
       />

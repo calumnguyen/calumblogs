@@ -11,6 +11,8 @@ export function AudienceSwitch(): React.JSX.Element | null {
   const { audience, setAudience } = useAudience();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  /** On phones the menu docks full-width under the button instead. */
+  const [dock, setDock] = useState<number | null>(null);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -21,13 +23,19 @@ export function AudienceSwitch(): React.JSX.Element | null {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') setOpen(false);
     };
+    // A docked (phone) menu would drift from its button on scroll.
+    const onScroll = (): void => {
+      if (dock !== null) setOpen(false);
+    };
     window.addEventListener('mousedown', onDown);
     window.addEventListener('keydown', onKey);
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       window.removeEventListener('mousedown', onDown);
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('scroll', onScroll);
     };
-  }, [open]);
+  }, [open, dock]);
 
   if (!audience) return null;
 
@@ -37,10 +45,12 @@ export function AudienceSwitch(): React.JSX.Element | null {
     <div ref={ref} className="relative">
       <button
         type="button"
-        onClick={() => {
+        onClick={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          setDock(window.innerWidth < 640 ? rect.bottom + 8 : null);
           setOpen((v) => !v);
         }}
-        className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors hover:border-[var(--border-strong)] cursor-pointer"
+        className="relative inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs before:absolute before:-inset-y-2 before:-inset-x-1 before:content-[''] font-medium transition-colors hover:border-[var(--border-strong)] cursor-pointer"
         style={{
           fontFamily: 'var(--font-ui)',
           borderColor: 'var(--border)',
@@ -60,8 +70,13 @@ export function AudienceSwitch(): React.JSX.Element | null {
       {open ? (
         <div
           role="menu"
-          className="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-72 rounded-md border p-1.5 shadow-xl z-50"
+          className={
+            dock === null
+              ? 'absolute right-0 top-full mt-2 w-72 rounded-md border p-1.5 shadow-xl z-50'
+              : 'fixed inset-x-4 z-50 rounded-xl border p-1.5 shadow-2xl'
+          }
           style={{
+            top: dock ?? undefined,
             backgroundColor: 'var(--surface)',
             borderColor: 'var(--border-strong)',
             fontFamily: 'var(--font-ui)',
@@ -88,7 +103,7 @@ export function AudienceSwitch(): React.JSX.Element | null {
                   if (home === '/') window.location.assign('/');
                   else router.push(home);
                 }}
-                className="flex w-full items-start gap-2.5 rounded px-2.5 py-2 text-left transition-colors hover:bg-[var(--surface-elevated)] cursor-pointer"
+                className="flex w-full items-start gap-2.5 rounded px-2.5 py-2.5 sm:py-2 text-left transition-colors hover:bg-[var(--surface-elevated)] cursor-pointer"
               >
                 <span className="mt-0.5 size-3.5 shrink-0" style={{ color: 'var(--accent-rose)' }}>
                   {active ? <Check className="size-3.5" /> : null}
@@ -111,7 +126,7 @@ export function AudienceSwitch(): React.JSX.Element | null {
               setAudience(null);
               window.location.assign('/');
             }}
-            className="mt-1 w-full border-t px-2.5 pt-2 pb-1 text-left text-[12px] hover:text-[var(--ink)] cursor-pointer"
+            className="mt-1 w-full border-t px-2.5 pt-3 pb-2 sm:pt-2 sm:pb-1 text-left text-[13px] sm:text-[12px] hover:text-[var(--ink)] cursor-pointer"
             style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
           >
             ↺ Show the welcome again

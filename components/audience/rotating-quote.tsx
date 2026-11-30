@@ -52,7 +52,7 @@ export function RotatingQuote({
       }}
     >
       <div
-        className={`flex items-center ${align === 'center' ? 'justify-center' : ''} ${isLarge ? 'min-h-[8rem] sm:min-h-[7.5rem]' : 'min-h-[4rem]'}`}
+        className={`flex items-center ${align === 'center' ? 'justify-center' : ''} ${isLarge ? 'min-h-[6.75rem] sm:min-h-[7.5rem]' : 'min-h-[4rem]'}`}
       >
         <AnimatePresence mode="wait">
           <motion.blockquote
@@ -63,7 +63,7 @@ export function RotatingQuote({
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className={
               isLarge
-                ? 'text-3xl sm:text-4xl lg:text-[2.85rem] italic leading-[1.18] tracking-[-0.015em]'
+                ? 'text-[1.7rem] sm:text-4xl lg:text-[2.85rem] italic leading-[1.18] tracking-[-0.015em]'
                 : 'text-xl sm:text-2xl italic leading-snug'
             }
             style={{ fontFamily: 'var(--font-body)', color: 'var(--ink)' }}

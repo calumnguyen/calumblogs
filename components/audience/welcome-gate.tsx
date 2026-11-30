@@ -78,12 +78,12 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
   }, [onChoose]);
 
   return (
-    <main className="audience-gate mx-auto flex min-h-[calc(100svh-4.5rem)] max-w-3xl flex-col justify-center px-5 sm:px-10 py-12">
+    <main className="audience-gate mx-auto flex min-h-[calc(100svh-4.5rem)] max-w-3xl flex-col justify-center px-5 sm:px-10 py-6 sm:py-12">
       <motion.p
         initial={{ opacity: 0 }}
         animate={{ opacity: clock ? 1 : 0 }}
         transition={{ duration: 0.6 }}
-        className="mb-8 text-center text-[13px]"
+        className="mb-4 sm:mb-8 text-center text-[13px]"
         style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
       >
         {clock ? (
@@ -105,10 +105,10 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        className="mt-12"
+        className="mt-7 sm:mt-12"
         aria-labelledby="who-heading"
       >
-        <div className="mb-5 flex items-center gap-4">
+        <div className="mb-4 sm:mb-5 flex items-center gap-4">
           <span className="h-px flex-1" style={{ backgroundColor: 'var(--border)' }} />
           <h2
             id="who-heading"
@@ -120,7 +120,7 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
           <span className="h-px flex-1" style={{ backgroundColor: 'var(--border)' }} />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4">
           {AUDIENCE_OPTIONS.map((opt, i) => {
             const { icon: Icon, tint } = LOOK[opt.id];
             return (
@@ -137,7 +137,7 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
                 onClick={() => {
                   onChoose(opt.id);
                 }}
-                className="welcome-card group relative flex items-center gap-4 overflow-hidden rounded-2xl border p-4 text-left sm:flex-col sm:items-stretch sm:gap-0 sm:p-5 transition-colors duration-300 cursor-pointer focus-visible:outline-none"
+                className="welcome-card group relative flex items-center gap-3.5 overflow-hidden rounded-2xl border px-4 py-3.5 text-left sm:flex-col sm:items-stretch sm:gap-0 sm:p-5 transition-colors duration-300 cursor-pointer focus-visible:outline-none"
                 style={
                   {
                     '--tint': tint,
@@ -159,7 +159,7 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
 
                 <span className="relative flex shrink-0 items-start justify-between">
                   <span
-                    className="flex size-10 items-center justify-center rounded-xl"
+                    className="flex size-9 sm:size-10 items-center justify-center rounded-xl"
                     style={{ backgroundColor: soft(tint, 14), color: tint }}
                   >
                     <Icon className="size-[18px]" strokeWidth={1.75} />
@@ -178,13 +178,13 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
 
                 <span className="relative min-w-0 flex-1 sm:mt-5 sm:flex-none">
                   <span
-                    className="block text-[1.05rem] sm:text-[1.2rem] leading-snug tracking-tight"
+                    className="block text-[1rem] sm:text-[1.2rem] leading-snug tracking-tight"
                     style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
                   >
                     {opt.answer}
                   </span>
                   <span
-                    className="mt-1 sm:mt-1.5 block text-[12.5px] sm:text-[13px] leading-relaxed"
+                    className="mt-0.5 sm:mt-1.5 block text-[12.5px] sm:text-[13px] leading-snug sm:leading-relaxed"
                     style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
                   >
                     {opt.hint}

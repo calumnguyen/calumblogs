@@ -31,7 +31,7 @@ export function SaveButton({
           e.stopPropagation();
           toggleSave({ slug, title });
         }}
-        className={`p-1.5 rounded-full transition-colors hover:bg-[var(--surface-elevated)] cursor-pointer ${className}`}
+        className={`p-2.5 -m-1 sm:p-1.5 sm:m-0 rounded-full transition-colors hover:bg-[var(--surface-elevated)] cursor-pointer ${className}`}
         style={{ color: saved ? 'var(--accent-rose)' : 'var(--muted)' }}
         aria-pressed={saved}
         aria-label={saved ? `Remove “${title}” from saved` : `Save “${title}”`}
