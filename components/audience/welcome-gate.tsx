@@ -212,10 +212,7 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
                       </span>
                     ))}
                   </span>
-                  <span
-                    className="welcome-arrow flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 group-hover:border-transparent"
-                    style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
-                  >
+                  <span className="welcome-arrow flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-300">
                     <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
                   </span>
                 </span>

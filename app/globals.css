@@ -128,8 +128,13 @@ html[data-gate="pending"] body > *:not(.human-check) {
 .welcome-card { border-color: var(--border); }
 .welcome-card:hover,
 .welcome-card:focus-visible { border-color: var(--tint-line); }
+.welcome-arrow {
+  border-color: var(--border);
+  color: var(--muted);
+}
 .welcome-card:hover .welcome-arrow,
 .welcome-card:focus-visible .welcome-arrow {
   background-color: var(--tint);
+  border-color: var(--tint);
   color: var(--bg);
 }

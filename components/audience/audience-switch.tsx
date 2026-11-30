@@ -81,7 +81,12 @@ export function AudienceSwitch(): React.JSX.Element | null {
                 onClick={() => {
                   setOpen(false);
                   setAudience(opt.id);
-                  router.push(AUDIENCE_HOME[opt.id]);
+                  const home = AUDIENCE_HOME[opt.id];
+                  // `/` decides server-side from the cookie; a client
+                  // navigation could reuse a redirect prefetched under the
+                  // old choice, so load it fresh.
+                  if (home === '/') window.location.assign('/');
+                  else router.push(home);
                 }}
                 className="flex w-full items-start gap-2.5 rounded px-2.5 py-2 text-left transition-colors hover:bg-[var(--surface-elevated)] cursor-pointer"
               >
@@ -104,7 +109,7 @@ export function AudienceSwitch(): React.JSX.Element | null {
             onClick={() => {
               setOpen(false);
               setAudience(null);
-              router.push('/');
+              window.location.assign('/');
             }}
             className="mt-1 w-full border-t px-2.5 pt-2 pb-1 text-left text-[12px] hover:text-[var(--ink)] cursor-pointer"
             style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
