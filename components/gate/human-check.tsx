@@ -1,0 +1,320 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Check, ShieldCheck } from 'lucide-react';
+
+export const HUMAN_CHECK_KEY = 'calum-human-check';
+
+/**
+ * Inline <head> script: first-time visitors get <html data-gate="pending">
+ * so the site stays hidden until they pass (no content flash).
+ */
+export const HUMAN_CHECK_BOOT_SCRIPT = `(function(){try{if(window.localStorage.getItem('${HUMAN_CHECK_KEY}')!=='passed'){document.documentElement.dataset.gate='pending';}}catch(e){document.documentElement.dataset.gate='pending';}})();`;
+
+interface Choice {
+  id: string;
+  ok: boolean;
+  label: string;
+  art: React.ReactNode;
+}
+
+function PalestineFlag(): React.JSX.Element {
+  return (
+    <svg viewBox="0 0 60 40" className="block h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="60" height="13.34" fill="#000" />
+      <rect y="13.33" width="60" height="13.34" fill="#fff" />
+      <rect y="26.66" width="60" height="13.34" fill="#149954" />
+      <path d="M0 0 L26 20 L0 40 Z" fill="#E4312B" />
+    </svg>
+  );
+}
+
+function IsraelFlag(): React.JSX.Element {
+  return (
+    <svg viewBox="0 0 60 40" className="block h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="60" height="40" fill="#fff" />
+      <rect y="4.5" width="60" height="5.5" fill="#0038b8" />
+      <rect y="30" width="60" height="5.5" fill="#0038b8" />
+      <g fill="none" stroke="#0038b8" strokeWidth="1.6">
+        <path d="M30 12.5 L37 24.5 L23 24.5 Z" />
+        <path d="M30 27.5 L23 15.5 L37 15.5 Z" />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * The ICE sticker: official DHS seal (public domain, Wikimedia Commons
+ * "Seal of the United States Department of Homeland Security.svg") above a
+ * bold serif "ICE".
+ */
+function IceBadge({ crossed }: { crossed: boolean }): React.JSX.Element {
+  return (
+    <div className="relative flex h-full w-full flex-col items-center justify-center gap-0.5 bg-white">
+      <Image
+        src="/gate/dhs-seal.svg"
+        alt=""
+        width={247}
+        height={247}
+        className="h-[62%] w-auto"
+        priority
+      />
+      <span
+        className="text-[2.1rem] font-bold leading-none tracking-[0.02em]"
+        style={{ fontFamily: "'Times New Roman', Times, serif", color: '#1a5694' }}
+      >
+        ICE
+      </span>
+      {crossed ? (
+        <svg
+          viewBox="0 0 100 100"
+          className="absolute inset-0 h-full w-full"
+          preserveAspectRatio="xMidYMid meet"
+          aria-hidden="true"
+        >
+          <circle cx="50" cy="50" r="44" fill="none" stroke="#e11d2a" strokeWidth="7" />
+          <path d="M19 19 L81 81" stroke="#e11d2a" strokeWidth="7" strokeLinecap="round" />
+        </svg>
+      ) : null}
+    </div>
+  );
+}
+
+const QUESTIONS: { prompt: string; choices: Choice[] }[] = [
+  {
+    prompt: 'Pick the one you support',
+    choices: [
+      { id: 'ps', ok: true, label: 'Palestine', art: <PalestineFlag /> },
+      { id: 'il', ok: false, label: 'Israel', art: <IsraelFlag /> },
+    ],
+  },
+  {
+    prompt: 'Pick the one you support',
+    choices: [
+      { id: 'ice', ok: false, label: 'ICE', art: <IceBadge crossed={false} /> },
+      { id: 'no-ice', ok: true, label: 'Abolish ICE', art: <IceBadge crossed /> },
+    ],
+  },
+];
+
+function shuffle<T>(list: T[]): T[] {
+  return [...list].sort(() => Math.random() - 0.5);
+}
+
+/**
+ * "Prove you are human." New visitors answer two questions before entering.
+ * A wrong answer shows the denied screen until they refresh and pass.
+ */
+export function HumanCheck(): React.JSX.Element | null {
+  const [state, setState] = useState<'unknown' | 'asking' | 'denied' | 'passed'>(
+    'unknown',
+  );
+  const [step, setStep] = useState(0);
+  const [order, setOrder] = useState<Choice[][]>(() => QUESTIONS.map((q) => q.choices));
+  const [checking, setChecking] = useState<string | null>(null);
+
+  useEffect(() => {
+    let passed = false;
+    try {
+      passed = window.localStorage.getItem(HUMAN_CHECK_KEY) === 'passed';
+    } catch {
+      // storage blocked → ask every time
+    }
+    // Reading localStorage after hydration is the point of this effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setState(passed ? 'passed' : 'asking');
+    setOrder(QUESTIONS.map((q) => shuffle(q.choices)));
+  }, []);
+
+  // Lock page scroll while the check is up.
+  useEffect(() => {
+    if (state !== 'asking' && state !== 'denied') return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [state]);
+
+  if (state === 'unknown' || state === 'passed') return null;
+
+  const pick = (choice: Choice): void => {
+    if (checking) return;
+    setChecking(choice.id);
+    // A beat of fake "verifying…" for the captcha feel.
+    window.setTimeout(() => {
+      setChecking(null);
+      if (!choice.ok) {
+        setState('denied');
+        return;
+      }
+      if (step + 1 < QUESTIONS.length) {
+        setStep(step + 1);
+        return;
+      }
+      try {
+        window.localStorage.setItem(HUMAN_CHECK_KEY, 'passed');
+      } catch {
+        // ignore
+      }
+      delete document.documentElement.dataset.gate;
+      setState('passed');
+    }, 550);
+  };
+
+  const question = QUESTIONS[step];
+  const choices = order[step] ?? question?.choices ?? [];
+
+  return (
+    <div
+      className="human-check fixed inset-0 z-[100] flex items-center justify-center p-5"
+      style={{ backgroundColor: 'var(--bg)' }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="human-check-title"
+    >
+      {state === 'denied' ? (
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="max-w-md text-center space-y-5"
+        >
+          <p
+            className="text-[13px] font-medium tracking-wide uppercase"
+            style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent-rose)' }}
+          >
+            Error 403 · Access denied
+          </p>
+          <h1
+            id="human-check-title"
+            className="text-3xl sm:text-4xl font-normal tracking-tight leading-tight"
+            style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+          >
+            You can&apos;t access this site.
+          </h1>
+          <p
+            className="text-base sm:text-lg leading-relaxed"
+            style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}
+          >
+            We suspect you&apos;re a bot.
+          </p>
+          <p
+            className="text-base sm:text-lg italic leading-relaxed"
+            style={{ fontFamily: 'var(--font-body)', color: 'var(--muted)' }}
+          >
+            And if you&apos;re not a bot — I don&apos;t want to have anything to do
+            with you. Thank you.
+          </p>
+        </motion.div>
+      ) : (
+        <div
+          className="w-full max-w-xl rounded-2xl border shadow-2xl overflow-hidden"
+          style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border-strong)' }}
+        >
+          <div
+            className="flex items-center justify-between border-b px-6 py-4"
+            style={{ borderColor: 'var(--border)' }}
+          >
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck className="size-5" style={{ color: 'var(--accent)' }} />
+              <h1
+                id="human-check-title"
+                className="text-[15px] font-medium"
+                style={{ fontFamily: 'var(--font-ui)', color: 'var(--ink)' }}
+              >
+                Prove you are human
+              </h1>
+            </div>
+            <span
+              className="text-[12px] tabular-nums"
+              style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
+            >
+              {step + 1} / {QUESTIONS.length}
+            </span>
+          </div>
+
+          <div className="px-6 sm:px-8 py-7">
+            <p
+              className="mb-5 text-center text-sm"
+              style={{ fontFamily: 'var(--font-ui)', color: 'var(--ink-soft)' }}
+            >
+              {question?.prompt}
+            </p>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={step}
+                initial={{ opacity: 0, x: 12 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -12 }}
+                transition={{ duration: 0.25 }}
+                className="grid grid-cols-2 gap-6 sm:gap-10"
+              >
+                {choices.map((c) => {
+                  const selected = checking === c.id;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => {
+                        pick(c);
+                      }}
+                      disabled={checking !== null}
+                      aria-label={c.label}
+                      className="flex flex-col overflow-hidden rounded-xl border text-left transition-colors duration-200 enabled:hover:border-[var(--border-strong)] disabled:cursor-wait cursor-pointer"
+                      style={{
+                        backgroundColor: 'var(--surface-elevated)',
+                        borderColor: selected ? 'var(--accent)' : 'var(--border)',
+                        boxShadow: selected ? '0 0 0 3px var(--accent-soft)' : undefined,
+                        opacity: checking && !selected ? 0.45 : 1,
+                      }}
+                    >
+                      <span className="relative block h-36 overflow-hidden">
+                        {c.art}
+                      </span>
+                      <span
+                        className="flex items-center justify-between gap-2 border-t px-3.5 py-2.5"
+                        style={{ borderColor: 'var(--border)' }}
+                      >
+                        <span
+                          className="text-[13px] font-medium"
+                          style={{ fontFamily: 'var(--font-ui)', color: 'var(--ink)' }}
+                        >
+                          {c.label}
+                        </span>
+                        <span
+                          className="flex size-[18px] items-center justify-center rounded-full border transition-colors"
+                          style={{
+                            borderColor: selected ? 'var(--accent)' : 'var(--border-strong)',
+                            backgroundColor: selected ? 'var(--accent)' : 'transparent',
+                            color: 'var(--bg)',
+                          }}
+                          aria-hidden="true"
+                        >
+                          {selected ? <Check className="size-3" strokeWidth={3} /> : null}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <div
+            className="flex items-center justify-between border-t px-6 py-3 text-[12px]"
+            style={{
+              borderColor: 'var(--border)',
+              fontFamily: 'var(--font-ui)',
+              color: 'var(--muted)',
+            }}
+          >
+            <span>{checking ? 'Verifying…' : 'Human verification'}</span>
+            <span>memento-mori</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -19,6 +19,14 @@ import "@fontsource/petrona/500-italic.css";
 import "./globals.css";
 import { siteConfig, generateMetadata } from "@/lib/seo-config";
 import { VariantProvider } from "@/components/theme/variant-provider";
+import { VariantSwitcher } from "@/components/theme/variant-switcher";
+import { AudienceProvider } from "@/components/audience/audience-provider";
+import { AccountProvider } from "@/components/account/account-provider";
+import { AUDIENCE_BOOT_SCRIPT } from "@/lib/audience";
+import {
+  HumanCheck,
+  HUMAN_CHECK_BOOT_SCRIPT,
+} from "@/components/gate/human-check";
 
 export const metadata: Metadata = {
   metadataBase: generateMetadata.metadataBase,
@@ -81,11 +89,19 @@ export default function RootLayout({
             __html: `(function(){try{var p=new URLSearchParams(window.location.search).get('v');var s=window.localStorage.getItem('calum-demo-variant');var v=(p==='2'||p==='paper')?'paper':(p==='1'||p==='midnight')?'midnight':(s==='paper'?'paper':'midnight');document.documentElement.dataset.variant=v;}catch(e){}})();`,
           }}
         />
+        <script dangerouslySetInnerHTML={{ __html: AUDIENCE_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: HUMAN_CHECK_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-screen antialiased">
         <VariantProvider>
-          <div className="paper-grain" aria-hidden="true" />
-          {children}
+          <AudienceProvider>
+            <AccountProvider>
+              <div className="paper-grain" aria-hidden="true" />
+              {children}
+              <VariantSwitcher />
+              <HumanCheck />
+            </AccountProvider>
+          </AudienceProvider>
         </VariantProvider>
       </body>
     </html>

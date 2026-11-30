@@ -8,6 +8,8 @@ import {
   generateOrganizationSchema,
   generateWebSiteSchema,
 } from "@/lib/seo-config";
+import { cookies } from "next/headers";
+import { AUDIENCE_COOKIE, isAudience } from "@/lib/audience";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -36,7 +38,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Home(): React.JSX.Element {
+export default async function Home(): Promise<React.JSX.Element> {
+  // The proxy already sent other paths to their own pages; here it's either
+  // the welcome (no choice yet) or "show me everything".
+  const saved = (await cookies()).get(AUDIENCE_COOKIE)?.value;
+  const initialAudience = isAudience(saved) ? saved : null;
+
   const organizationSchema = generateOrganizationSchema();
   const websiteSchema = generateWebSiteSchema();
 
@@ -60,7 +67,7 @@ export default function Home(): React.JSX.Element {
       />
       <SiteHeader />
       <div className="flex-1">
-        <HomeClient writings={writings} />
+        <HomeClient writings={writings} initialAudience={initialAudience} />
       </div>
       <SiteFooter />
     </div>

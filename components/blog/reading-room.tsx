@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Play, Pause, Volume2 } from 'lucide-react';
 import { useVariant } from '@/components/theme/variant-provider';
+import { SaveButton } from '@/components/account/save-button';
 import {
   formatLangLabel,
   formatShortDate,
@@ -91,15 +92,18 @@ export function ReadingRoom({
       ) : null}
 
       <article className="relative mx-auto max-w-3xl px-6 sm:px-10 pt-10 sm:pt-14 pb-8">
-        <div className="mb-8">
+        <div className="mb-8 flex items-center justify-between gap-4">
           <Link
-            href={post.kind === 'archive' ? '/about' : '/'}
+            href={post.kind === 'archive' ? '/about' : '/blogs'}
             className="inline-flex items-center gap-1.5 text-sm font-medium transition-colors hover:text-[var(--ink)]"
             style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
           >
             <ArrowLeft className="size-3.5" />
             <span>{post.kind === 'archive' ? 'Back to work' : 'All writings'}</span>
           </Link>
+          {post.kind === 'archive' ? null : (
+            <SaveButton slug={post.slug} title={post.title} />
+          )}
         </div>
 
         {/* Single-source clean header */}
@@ -195,6 +199,21 @@ export function ReadingRoom({
         >
           {children}
         </motion.div>
+
+        {post.kind === 'archive' ? null : (
+          <div
+            className={`mt-14 flex flex-wrap items-center gap-4 text-[13px] ${isCenteredPoem ? 'justify-center' : ''}`}
+            style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
+          >
+            <SaveButton slug={post.slug} title={post.title} />
+            <Link
+              href="/contact"
+              className="underline underline-offset-4 hover:text-[var(--ink)]"
+            >
+              Write back to Calum
+            </Link>
+          </div>
+        )}
 
         {/* Optional Archive Links */}
         {post.kind === 'archive' && (externalUrl ?? repository) ? (

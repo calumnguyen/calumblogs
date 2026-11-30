@@ -113,3 +113,19 @@ export function toRomanNumeral(num: number): string {
   }
   return result || 'i';
 }
+
+export function shortLang(lang: WritingLang): string {
+  if (lang === 'vi') return 'VI';
+  if (lang === 'bilingual') return 'VI · EN';
+  return 'EN';
+}
+
+export function formatIndexNumber(index: number): string {
+  return String(index + 1).padStart(2, '0');
+}
+
+export function kindLabel(kind: WritingKind): string {
+  if (kind === 'poem') return 'Poem';
+  if (kind === 'archive') return 'Archive';
+  return 'Note';
+}

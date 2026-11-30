@@ -14,9 +14,9 @@ export function VariantSwitcher(): React.JSX.Element | null {
 
   return (
     <div
-      className="inline-flex items-center rounded-full border p-0.5"
+      className="fixed bottom-4 right-4 z-50 inline-flex items-center rounded-full border p-0.5 shadow-lg opacity-70 transition-opacity hover:opacity-100"
       style={{
-        backgroundColor: 'var(--surface)',
+        backgroundColor: 'var(--switcher-bg)',
         borderColor: 'var(--border)',
       }}
       role="group"
