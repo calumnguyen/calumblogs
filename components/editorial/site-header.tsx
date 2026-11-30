@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useAudience } from '@/components/audience/audience-provider';
 import { AudienceSwitch } from '@/components/audience/audience-switch';
 import { AccountButton } from '@/components/account/account-button';
-import type { Audience } from '@/lib/audience';
+import { AUDIENCE_HOME, type Audience } from '@/lib/audience';
 import { MementoLogo } from './memento-logo';
 
 interface NavItem {
@@ -71,7 +71,9 @@ export function SiteHeader(): React.JSX.Element {
     >
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 sm:px-10 lg:px-12 py-4">
         <Link
-          href="/"
+          // Straight to this visitor's own page: skips the `/` redirect, which
+          // the router may have prefetched under an earlier choice.
+          href={audience ? AUDIENCE_HOME[audience] : '/'}
           className="flex items-center gap-2.5 shrink-0 transition-opacity hover:opacity-75"
           style={{ color: 'var(--ink)' }}
         >
