@@ -30,6 +30,7 @@ import {
   type DraftKind,
   type DraftLang,
 } from '@/lib/author-draft';
+import { piecePath } from '@/lib/case-study-links';
 
 export interface PublishInfo {
   configured: boolean;
@@ -52,6 +53,7 @@ const KIND_LABEL: Record<DraftKind, string> = {
   poem: 'Poem',
   essay: 'Essay',
   archive: 'Archive',
+  'case-study': 'Case study',
 };
 
 const LANG_LABEL: Record<DraftLang, string> = {
@@ -175,20 +177,15 @@ function Label({ children, htmlFor }: { children: React.ReactNode; htmlFor: stri
   );
 }
 
-/** "/blogs/mot-dem-o-pasadena", allowed to wrap only after a dash. */
-function BreakableSlug({ slug }: { slug: string }): React.JSX.Element {
-  const parts = slug.split('-');
+/** "/blogs/mot-dem-o-pasadena", allowed to wrap only after a slash or dash. */
+function BreakablePath({ path }: { path: string }): React.JSX.Element {
+  const parts = path.split(/(?<=[-/])/);
   return (
     <>
-      /blogs/<wbr />
       {parts.map((part, i) => (
         <React.Fragment key={i}>
           {part}
-          {i < parts.length - 1 ? (
-            <>
-              -<wbr />
-            </>
-          ) : null}
+          {i < parts.length - 1 ? <wbr /> : null}
         </React.Fragment>
       ))}
     </>
@@ -286,9 +283,10 @@ export function DraftEditor({
   if (!SLUG_PATTERN.test(slug)) problems.push('The URL name can only use a–z, 0–9 and dashes.');
   if (slugClash) problems.push(`“${slug}” is already on the site. Change the URL name in Details.`);
 
-  const kindOptions = (['note', 'poem'] as DraftKind[]).concat(
-    draft.kind === 'note' || draft.kind === 'poem' ? [] : [draft.kind],
+  const kindOptions = (['note', 'poem', 'case-study'] as DraftKind[]).concat(
+    ['note', 'poem', 'case-study'].includes(draft.kind) ? [] : [draft.kind],
   );
+  const address = piecePath(draft.kind, slug);
 
   const paragraphs = draft.body
     .split(/\n{2,}/)
@@ -449,7 +447,7 @@ export function DraftEditor({
               Details
             </span>
             <span className="block truncate text-[12px]" style={{ ...ui, color: 'var(--muted)' }}>
-              {summary} · /blogs/{slug}
+              {summary} · {address}
             </span>
           </span>
           <ChevronDown
@@ -508,7 +506,7 @@ export function DraftEditor({
               <Label htmlFor="draft-slug">URL name</Label>
               <div className="flex items-center gap-2">
                 <span className="shrink-0 text-sm" style={{ ...ui, color: 'var(--muted)' }}>
-                  /blogs/
+                  {address.slice(0, address.lastIndexOf('/') + 1)}
                 </span>
                 <input
                   id="draft-slug"
@@ -761,7 +759,7 @@ export function DraftEditor({
                 </h2>
                 <p className="text-sm leading-relaxed" style={{ fontFamily: 'var(--font-body)', color: 'var(--muted)' }}>
                   The site rebuilds itself. In a minute or two it’ll be live at{' '}
-                  <span style={{ color: 'var(--ink)' }}>/blogs/{slug}</span>
+                  <span style={{ color: 'var(--ink)' }}>{address}</span>
                   {draft.visible ? '.' : ', kept hidden as you asked.'}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -809,9 +807,16 @@ export function DraftEditor({
                 >
                   {(
                     [
-                    ['Address', <BreakableSlug key="a" slug={slug} />],
+                    ['Address', <BreakablePath key="a" path={address} />],
                     ['Shown as', `${KIND_LABEL[draft.kind]} · ${LANG_LABEL[draft.lang]}`],
-                    ['Visibility', draft.visible ? 'Listed in the reading room' : 'Hidden'],
+                    [
+                      'Visibility',
+                      draft.visible
+                        ? draft.kind === 'case-study'
+                          ? 'Listed with the case studies'
+                          : 'Listed in the reading room'
+                        : 'Hidden',
+                    ],
                     ] as [string, React.ReactNode][]
                   ).map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-4">

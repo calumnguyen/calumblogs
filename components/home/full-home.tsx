@@ -9,6 +9,7 @@ import { useVariant } from '@/components/theme/variant-provider';
 import { StillLifeArtwork } from '@/components/hero/still-life-artwork';
 import {
   formatIndexNumber,
+  isLiterary,
   kindLabel,
   shortLang,
   type WritingSummary,
@@ -30,7 +31,7 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
   const [category, setCategory] = useState<CategoryTab>('all');
 
   const literaryWritings = useMemo(() => {
-    return writings.filter((w) => w.kind !== 'archive');
+    return writings.filter((w) => isLiterary(w.kind));
   }, [writings]);
 
   const counts = useMemo(() => {

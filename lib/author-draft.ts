@@ -4,7 +4,7 @@
  * Pure helpers: safe on the server and in the browser.
  */
 
-export type DraftKind = 'note' | 'poem' | 'essay' | 'archive';
+export type DraftKind = 'note' | 'poem' | 'essay' | 'archive' | 'case-study';
 export type DraftLang = 'vi' | 'en' | 'bilingual';
 
 export interface AuthorDraft {

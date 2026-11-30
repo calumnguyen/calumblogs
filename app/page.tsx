@@ -2,7 +2,7 @@ import { allProjects } from "contentlayer/generated";
 import { SiteHeader } from "@/components/editorial/site-header";
 import { SiteFooter } from "@/components/editorial/site-footer";
 import { HomeClient } from "@/components/home/home-client";
-import { sortWritings, toWritingSummary } from "@/lib/writings";
+import { isLiterary, sortWritings, toWritingSummary } from "@/lib/writings";
 import {
   siteConfig,
   generateOrganizationSchema,
@@ -48,7 +48,11 @@ export default async function Home(): Promise<React.JSX.Element> {
   const websiteSchema = generateWebSiteSchema();
 
   const writings = sortWritings(
-    allProjects.filter((p) => p.published !== false).map(toWritingSummary),
+    allProjects
+      .filter((p) => p.published !== false)
+      .map(toWritingSummary)
+      // Case studies live on /work; the technical archive on /about.
+      .filter((w) => isLiterary(w.kind)),
   );
 
   return (

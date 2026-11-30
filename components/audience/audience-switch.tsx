@@ -50,7 +50,7 @@ export function AudienceSwitch(): React.JSX.Element | null {
           setDock(window.innerWidth < 640 ? rect.bottom + 8 : null);
           setOpen((v) => !v);
         }}
-        className="relative inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs before:absolute before:-inset-y-2 before:-inset-x-1 before:content-[''] font-medium transition-colors hover:border-[var(--border-strong)] cursor-pointer"
+        className="relative inline-flex items-center gap-1 sm:gap-1.5 rounded-full border px-2.5 sm:px-3 py-1 text-xs before:absolute before:-inset-y-2 before:-inset-x-1 before:content-[''] font-medium transition-colors hover:border-[var(--border-strong)] cursor-pointer"
         style={{
           fontFamily: 'var(--font-ui)',
           borderColor: 'var(--border)',

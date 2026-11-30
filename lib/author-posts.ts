@@ -9,7 +9,9 @@ import {
 } from "@/lib/author-draft";
 
 function asKind(raw?: string): DraftKind {
-  return raw === "poem" || raw === "essay" || raw === "archive" ? raw : "note";
+  return raw === "poem" || raw === "essay" || raw === "archive" || raw === "case-study"
+    ? raw
+    : "note";
 }
 
 function asLang(raw?: string): DraftLang {

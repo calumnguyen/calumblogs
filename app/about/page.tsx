@@ -1,6 +1,7 @@
 import { SiteHeader } from "@/components/editorial/site-header";
 import { SiteFooter } from "@/components/editorial/site-footer";
 import { DossierView } from "@/components/about/dossier-view";
+import { allCaseStudies } from "@/lib/case-studies";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -14,7 +15,7 @@ export default function AboutPage(): React.JSX.Element {
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
       <div className="flex-1">
-        <DossierView initialTab="overview" />
+        <DossierView initialTab="overview" caseStudies={allCaseStudies()} />
       </div>
       <SiteFooter />
     </div>

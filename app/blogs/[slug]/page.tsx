@@ -1,10 +1,11 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { allProjects } from "contentlayer/generated";
 import { Mdx } from "@/app/components/mdx";
 import { SiteHeader } from "@/components/editorial/site-header";
 import { SiteFooter } from "@/components/editorial/site-footer";
 import { ReadingRoom } from "@/components/blog/reading-room";
-import { sortWritings, toWritingSummary } from "@/lib/writings";
+import { isLiterary, sortWritings, toWritingSummary } from "@/lib/writings";
+import { caseStudyHref } from "@/lib/case-study-links";
 import type { Metadata } from "next";
 
 export const revalidate = 60;
@@ -17,7 +18,7 @@ interface Props {
 
 export function generateStaticParams(): { slug: string }[] {
   return allProjects
-    .filter((p) => p.published !== false)
+    .filter((p) => p.published !== false && p.kind !== "case-study")
     .map((p) => ({
       slug: p.slug,
     }));
@@ -45,16 +46,21 @@ export default async function PostPage({
     notFound();
   }
 
+  // Case studies belong to the professional pages.
+  if (project.kind === "case-study") {
+    permanentRedirect(caseStudyHref(slug));
+  }
+
   const allSummaries = sortWritings(
     allProjects.filter((p) => p.published !== false).map(toWritingSummary),
   );
   const currentSummary =
     allSummaries.find((w) => w.slug === slug) ?? toWritingSummary(project);
 
-  // Keep literary writings and technical archive strictly separated in Prev/Next
-  const isArchive = currentSummary.kind === "archive";
+  // Keep literary writings and the technical archive apart in Prev/Next.
+  const literary = isLiterary(currentSummary.kind);
   const peerList = allSummaries.filter((w) =>
-    isArchive ? w.kind === "archive" : w.kind !== "archive",
+    literary ? isLiterary(w.kind) : w.kind === currentSummary.kind,
   );
   const currentIndex = peerList.findIndex((w) => w.slug === slug);
 

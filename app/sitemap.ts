@@ -1,5 +1,7 @@
 import { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/seo-config";
+import { allCaseStudies } from "@/lib/case-studies";
+import { CASE_STUDIES_PATH, caseStudyHref } from "@/lib/case-study-links";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteConfig.url;
@@ -38,6 +40,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    {
+      url: `${baseUrl}${CASE_STUDIES_PATH}`,
+      lastModified: currentDate,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    ...allCaseStudies().map((c) => ({
+      url: `${baseUrl}${caseStudyHref(c.slug)}`,
+      lastModified: c.date ? new Date(c.date) : currentDate,
+      changeFrequency: "yearly" as const,
+      priority: 0.7,
+    })),
   ];
 }
-

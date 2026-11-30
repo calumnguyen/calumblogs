@@ -1,6 +1,6 @@
 import type { Project } from 'contentlayer/generated';
 
-export type WritingKind = 'poem' | 'note' | 'essay' | 'archive';
+export type WritingKind = 'poem' | 'note' | 'essay' | 'archive' | 'case-study';
 export type WritingLang = 'vi' | 'en' | 'bilingual';
 
 export interface WritingSummary {
@@ -21,7 +21,13 @@ export interface WritingSummary {
 }
 
 function normalizeKind(raw?: string): WritingKind {
-  if (raw === 'poem' || raw === 'note' || raw === 'essay' || raw === 'archive') {
+  if (
+    raw === 'poem' ||
+    raw === 'note' ||
+    raw === 'essay' ||
+    raw === 'archive' ||
+    raw === 'case-study'
+  ) {
     return raw;
   }
   return 'note';
@@ -127,5 +133,15 @@ export function formatIndexNumber(index: number): string {
 export function kindLabel(kind: WritingKind): string {
   if (kind === 'poem') return 'Poem';
   if (kind === 'archive') return 'Archive';
+  if (kind === 'case-study') return 'Case study';
   return 'Note';
+}
+
+/**
+ * The reading room holds the literary side only. Case studies live with the
+ * professional pages (/work/case-studies); the old technical archive sits on
+ * /about.
+ */
+export function isLiterary(kind: WritingKind): boolean {
+  return kind === 'poem' || kind === 'note' || kind === 'essay';
 }

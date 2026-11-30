@@ -6,6 +6,19 @@ const nextConfig: NextConfig = {
   images: {
     qualities: [75, 90],
   },
+  // Case studies moved from the reading room to the professional pages.
+  redirects: () =>
+    Promise.resolve(
+      [
+        ["caseStudyLees1", "lees-sandwiches-sales-transactions-aca"],
+        ["caseStudyLees2", "lees-sandwiches-labor-overtime"],
+        ["caseStudyLees3", "lees-sandwiches-food-safety"],
+      ].map(([from, to]) => ({
+        source: `/blogs/${from}`,
+        destination: `/work/case-studies/${to}`,
+        permanent: true,
+      })),
+    ),
 };
 
 export default withContentlayer(nextConfig);

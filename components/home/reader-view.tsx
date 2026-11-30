@@ -10,6 +10,7 @@ import { SaveButton } from '@/components/account/save-button';
 import { useAccount } from '@/components/account/account-provider';
 import {
   formatIndexNumber,
+  isLiterary,
   kindLabel,
   shortLang,
   type WritingSummary,
@@ -28,7 +29,7 @@ export function ReaderView({ writings }: ReaderViewProps): React.JSX.Element {
   const [category, setCategory] = useState<CategoryTab>('all');
 
   const literary = useMemo(
-    () => writings.filter((w) => w.kind !== 'archive'),
+    () => writings.filter((w) => isLiterary(w.kind)),
     [writings],
   );
 

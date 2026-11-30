@@ -2,6 +2,7 @@ import { SiteHeader } from '@/components/editorial/site-header';
 import { SiteFooter } from '@/components/editorial/site-footer';
 import { ClaimAudience } from '@/components/audience/audience-provider';
 import { RecruiterView } from '@/components/home/recruiter-view';
+import { allCaseStudies } from '@/lib/case-studies';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -17,7 +18,7 @@ export default function WorkPage(): React.JSX.Element {
       <ClaimAudience audience="recruiter" />
       <SiteHeader />
       <div className="flex-1">
-        <RecruiterView />
+        <RecruiterView caseStudies={allCaseStudies()} />
       </div>
       <SiteFooter />
     </div>
