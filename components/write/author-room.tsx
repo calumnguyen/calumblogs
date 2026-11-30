@@ -24,11 +24,12 @@ import {
   type AuthorDraft,
   type AuthorPost,
 } from '@/lib/author-draft';
+import { piecePath } from '@/lib/case-study-links';
 import { DraftEditor, type PublishInfo } from './draft-editor';
 import { useDrafts } from './use-drafts';
 
 type Tab = 'write' | 'drafts' | 'library';
-type LibraryFilter = 'all' | 'note' | 'poem' | 'archive' | 'hidden';
+type LibraryFilter = 'all' | 'note' | 'poem' | 'case-study' | 'archive' | 'hidden';
 
 interface AuthorRoomProps {
   posts: AuthorPost[];
@@ -342,7 +343,10 @@ export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.El
                           {d.title.trim() || 'Untitled'}
                         </span>
                         <span className="mt-0.5 block text-[12px]" style={{ ...ui, color: 'var(--muted)' }}>
-                          {d.editingSlug ? `Editing /blogs/${d.editingSlug}` : `New · /blogs/${draftSlug(d)}`} ·{' '}
+                          {d.editingSlug
+                            ? `Editing ${piecePath(d.kind, d.editingSlug)}`
+                            : `New · ${piecePath(d.kind, draftSlug(d))}`}{' '}
+                          ·{' '}
                           {words.toLocaleString()} words · {relativeTime(d.updatedAt)}
                         </span>
                       </span>
@@ -378,6 +382,7 @@ export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.El
                 ['all', 'All'],
                 ['note', 'Notes'],
                 ['poem', 'Poems'],
+                ['case-study', 'Case studies'],
                 ['archive', 'Archive'],
                 ['hidden', 'Hidden'],
               ] as [LibraryFilter, string][]
@@ -434,12 +439,12 @@ export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.El
                       )}
                     </p>
                     <p className="mt-0.5 truncate text-[12px]" style={{ ...ui, color: 'var(--muted)' }}>
-                      {shortDate(p.date)} · {p.kind} · {p.lang === 'bilingual' ? 'VI/EN' : p.lang.toUpperCase()} · {p.minutes} min
+                      {shortDate(p.date)} · {p.kind === 'case-study' ? 'case study' : p.kind} · {p.lang === 'bilingual' ? 'VI/EN' : p.lang.toUpperCase()} · {p.minutes} min
                     </p>
                   </div>
                   {p.visible ? (
                     <Link
-                      href={`/blogs/${p.slug}`}
+                      href={piecePath(p.kind, p.slug)}
                       target="_blank"
                       className="inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--surface-elevated)]"
                       style={{ color: 'var(--muted)' }}

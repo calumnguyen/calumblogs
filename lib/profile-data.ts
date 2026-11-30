@@ -153,21 +153,6 @@ export const ARCHIVE_WRITINGS: { title: string; slug: string; year: string }[] =
     year: "2024",
   },
   {
-    title: "Lee's Sandwiches on Sales, Transactions, and ACA",
-    slug: "caseStudyLees1",
-    year: "2024",
-  },
-  {
-    title: "Lee's Sandwiches on Labor Allocation and Overtime",
-    slug: "caseStudyLees2",
-    year: "2024",
-  },
-  {
-    title: "Lee's Sandwiches on Food Safety Assessment",
-    slug: "caseStudyLees3",
-    year: "2024",
-  },
-  {
     title: "Calum's Showcase (QSR Tech Overview)",
     slug: "calumnguyen",
     year: "2024",

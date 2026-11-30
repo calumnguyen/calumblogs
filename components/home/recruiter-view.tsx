@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ContactForm } from '@/components/contact/contact-form';
+import { CaseStudyList } from '@/components/work/case-study-list';
+import { CASE_STUDIES_PATH, type CaseStudySummary } from '@/lib/case-study-links';
 import {
   EDUCATION_DATA,
   EXPERIENCE_DATA,
@@ -28,7 +30,11 @@ const SKILLS = [
 ];
 
 /** "I'm hiring" — the one-page version: who, what he does, proof, how to reach. */
-export function RecruiterView(): React.JSX.Element {
+interface RecruiterViewProps {
+  caseStudies: CaseStudySummary[];
+}
+
+export function RecruiterView({ caseStudies }: RecruiterViewProps): React.JSX.Element {
   const topRoles = EXPERIENCE_DATA.slice(0, 4);
 
   return (
@@ -192,6 +198,29 @@ export function RecruiterView(): React.JSX.Element {
           ))}
         </ol>
       </section>
+
+      {/* Case studies */}
+      {caseStudies.length > 0 ? (
+        <section className="mt-14" aria-labelledby="cases-heading">
+          <div className="mb-2 flex items-baseline justify-between gap-4">
+            <h2
+              id="cases-heading"
+              className="text-[13px] font-medium"
+              style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent-rose)' }}
+            >
+              Case studies
+            </h2>
+            <Link
+              href={CASE_STUDIES_PATH}
+              className="text-[13px] hover:text-[var(--ink)]"
+              style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
+            >
+              All case studies →
+            </Link>
+          </div>
+          <CaseStudyList items={caseStudies} />
+        </section>
+      ) : null}
 
       {/* Selected builds */}
       <section className="mt-14" aria-labelledby="builds-heading">

@@ -1,6 +1,7 @@
 import { SiteHeader } from "@/components/editorial/site-header";
 import { SiteFooter } from "@/components/editorial/site-footer";
 import { DossierView } from "@/components/about/dossier-view";
+import { allCaseStudies } from "@/lib/case-studies";
 import { generateBreadcrumbSchema } from "@/lib/seo-config";
 
 export default function ProfessionalPage(): React.JSX.Element {
@@ -19,7 +20,7 @@ export default function ProfessionalPage(): React.JSX.Element {
       />
       <SiteHeader />
       <div className="flex-1">
-        <DossierView initialTab="experience" />
+        <DossierView initialTab="experience" caseStudies={allCaseStudies()} />
       </div>
       <SiteFooter />
     </div>

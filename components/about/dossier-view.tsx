@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Eye, X, Play } from 'lucide-react';
 import { useVariant } from '@/components/theme/variant-provider';
+import { CaseStudyList } from '@/components/work/case-study-list';
+import { CASE_STUDIES_PATH, type CaseStudySummary } from '@/lib/case-study-links';
 import {
   ARCHIVE_WRITINGS,
   EDUCATION_DATA,
@@ -17,10 +19,12 @@ export type DossierTab = 'overview' | 'education' | 'experience' | 'projects';
 
 interface DossierViewProps {
   initialTab?: DossierTab;
+  caseStudies?: CaseStudySummary[];
 }
 
 export function DossierView({
   initialTab = 'overview',
+  caseStudies = [],
 }: DossierViewProps): React.JSX.Element {
   const { variant } = useVariant();
   const isPaper = variant === 'paper';
@@ -422,12 +426,33 @@ export function DossierView({
               ))}
             </div>
 
+            {caseStudies.length > 0 ? (
+              <div className="pt-4 space-y-3">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3
+                    className="text-xl font-normal"
+                    style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+                  >
+                    Case studies
+                  </h3>
+                  <Link
+                    href={CASE_STUDIES_PATH}
+                    className="text-[13px] hover:text-[var(--ink)]"
+                    style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
+                  >
+                    All →
+                  </Link>
+                </div>
+                <CaseStudyList items={caseStudies} />
+              </div>
+            ) : null}
+
             <div className="pt-4 space-y-3">
               <h3
                 className="text-xl font-normal"
                 style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
               >
-                Earlier Technical &amp; Case Study Notes
+                Earlier technical notes
               </h3>
               <ul className="divide-y" style={{ borderColor: 'var(--border)' }}>
                 {ARCHIVE_WRITINGS.map((note) => (

@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAudience } from '@/components/audience/audience-provider';
@@ -21,14 +21,19 @@ const WRITING: NavItem = {
   href: '/blogs',
   match: (p) => p.startsWith('/blogs'),
 };
-const WORK: NavItem = {
-  label: 'Work',
-  href: '/about',
-  match: (p) =>
+function isBackground(p: string): boolean {
+  return (
     p.startsWith('/about') ||
     p.startsWith('/edu') ||
     p.startsWith('/professional') ||
-    p.startsWith('/webdev'),
+    p.startsWith('/webdev')
+  );
+}
+
+const WORK: NavItem = {
+  label: 'Work',
+  href: '/about',
+  match: (p) => p.startsWith('/work') || isBackground(p),
 };
 const CONTACT: NavItem = {
   label: 'Contact',
@@ -44,7 +49,7 @@ function navFor(audience: Audience | null | undefined, pathname: string): NavIte
     case 'recruiter':
       return [
         { label: 'Overview', href: '/work', match: (p) => p.startsWith('/work') },
-        { ...WORK, label: 'Background' },
+        { ...WORK, label: 'Background', match: isBackground },
         CONTACT,
       ];
     case 'contact':
@@ -63,6 +68,34 @@ export function SiteHeader(): React.JSX.Element {
   const items = navFor(audience, pathname);
   // On phones the header tucks away while reading and returns on scroll up.
   const tucked = useScrollHide();
+  // Fade the nav's edge only when it truly overflows (narrow phones).
+  const navRef = useRef<HTMLElement>(null);
+  const [navOverflows, setNavOverflows] = useState(false);
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    // Measure the links themselves so the fade's own padding can't keep it on.
+    const check = (): void => {
+      const last = el.lastElementChild;
+      if (!last) return;
+      // Where the last link's text ends (its tap padding may hang over).
+      const contentRight =
+        last.getBoundingClientRect().right -
+        parseFloat(getComputedStyle(last).paddingRight) -
+        el.getBoundingClientRect().left +
+        el.scrollLeft;
+      setNavOverflows(contentRight > el.clientWidth + 1);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    for (const child of Array.from(el.children)) ro.observe(child);
+    // Web fonts change the links' widths once they arrive.
+    void document.fonts.ready.then(check);
+    return () => {
+      ro.disconnect();
+    };
+  }, [items.length]);
 
   return (
     <header
@@ -102,7 +135,12 @@ export function SiteHeader(): React.JSX.Element {
         <div className="order-3 flex w-full min-w-0 items-center gap-3 sm:w-auto sm:gap-6">
           {items.length > 0 ? (
             <nav
-              className="flex min-w-0 flex-1 items-center gap-4 overflow-x-auto pr-6 [scrollbar-width:none] [mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] sm:flex-none sm:gap-6 sm:overflow-visible sm:pr-0 sm:[mask-image:none]"
+              ref={navRef}
+              className={`flex min-w-0 flex-1 items-center gap-3.5 overflow-x-auto [scrollbar-width:none] sm:flex-none sm:gap-6 sm:overflow-visible ${
+                navOverflows
+                  ? 'pr-5 [mask-image:linear-gradient(to_right,#000_calc(100%-1.25rem),transparent)] sm:pr-0 sm:[mask-image:none]'
+                  : ''
+              }`}
               aria-label="Primary"
             >
               {items.map((item) => {
@@ -112,7 +150,7 @@ export function SiteHeader(): React.JSX.Element {
                     key={item.href}
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
-                    className="-mx-1.5 px-1.5 py-2.5 sm:mx-0 sm:px-0 sm:py-1 text-sm font-medium whitespace-nowrap transition-colors duration-200 hover:text-[var(--ink)]"
+                    className="-mx-1.5 px-1.5 py-2.5 sm:mx-0 sm:px-0 sm:py-1 text-[13.5px] sm:text-sm font-medium whitespace-nowrap transition-colors duration-200 hover:text-[var(--ink)]"
                     style={{
                       fontFamily: 'var(--font-ui)',
                       color: active ? 'var(--ink)' : 'var(--muted)',
