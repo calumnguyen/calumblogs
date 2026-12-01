@@ -20,8 +20,11 @@ import "./globals.css";
 import { siteConfig, generateMetadata } from "@/lib/seo-config";
 import { VariantProvider } from "@/components/theme/variant-provider";
 import { VariantSwitcher } from "@/components/theme/variant-switcher";
+import { SkipLink } from "@/components/a11y/skip-link";
+import { MotionPreference } from "@/components/a11y/motion-preference";
 import { AudienceProvider } from "@/components/audience/audience-provider";
 import { AccountProvider } from "@/components/account/account-provider";
+import { BotanicalAtmosphere } from "@/components/botanical/botanical-atmosphere";
 import { AUDIENCE_BOOT_SCRIPT } from "@/lib/audience";
 import {
   HumanCheck,
@@ -101,16 +104,20 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: HUMAN_CHECK_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-screen antialiased">
+        <SkipLink />
+        <MotionPreference>
         <VariantProvider>
           <AudienceProvider>
             <AccountProvider>
               <div className="paper-grain" aria-hidden="true" />
+              <BotanicalAtmosphere />
               {children}
               <VariantSwitcher />
               <HumanCheck />
             </AccountProvider>
           </AudienceProvider>
         </VariantProvider>
+        </MotionPreference>
       </body>
     </html>
   );

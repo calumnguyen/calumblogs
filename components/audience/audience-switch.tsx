@@ -14,6 +14,7 @@ export function AudienceSwitch(): React.JSX.Element | null {
   /** On phones the menu docks full-width under the button instead. */
   const [dock, setDock] = useState<number | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -21,7 +22,10 @@ export function AudienceSwitch(): React.JSX.Element | null {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     // A docked (phone) menu would drift from its button on scroll.
     const onScroll = (): void => {
@@ -44,6 +48,7 @@ export function AudienceSwitch(): React.JSX.Element | null {
   return (
     <div ref={ref} className="relative">
       <button
+        ref={triggerRef}
         type="button"
         onClick={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
@@ -57,19 +62,21 @@ export function AudienceSwitch(): React.JSX.Element | null {
           color: 'var(--ink-soft)',
         }}
         aria-expanded={open}
-        aria-haspopup="menu"
-        title="Change what you see"
+        aria-controls="audience-panel"
+        aria-label={`Here as ${current.short}. Change what you see`}
       >
-        <span style={{ color: 'var(--muted)' }} className="hidden sm:inline">
+        <span style={{ color: 'var(--muted)' }} className="hidden sm:inline" aria-hidden="true">
           Here as
         </span>
         <span>{current.short}</span>
-        <ChevronDown className="size-3" />
+        <ChevronDown className="size-3" aria-hidden="true" />
       </button>
 
       {open ? (
         <div
-          role="menu"
+          id="audience-panel"
+          role="group"
+          aria-label="What brings you here?"
           className={
             dock === null
               ? 'absolute right-0 top-full mt-2 w-72 rounded-md border p-1.5 shadow-xl z-50'
@@ -82,7 +89,7 @@ export function AudienceSwitch(): React.JSX.Element | null {
             fontFamily: 'var(--font-ui)',
           }}
         >
-          <p className="px-2.5 pt-1.5 pb-2 text-[12px]" style={{ color: 'var(--muted)' }}>
+          <p className="px-2.5 pt-1.5 pb-2 text-[12px]" style={{ color: 'var(--muted)' }} aria-hidden="true">
             What brings you here?
           </p>
           {AUDIENCE_OPTIONS.map((opt) => {
@@ -91,8 +98,7 @@ export function AudienceSwitch(): React.JSX.Element | null {
               <button
                 key={opt.id}
                 type="button"
-                role="menuitemradio"
-                aria-checked={active}
+                aria-pressed={active}
                 onClick={() => {
                   setOpen(false);
                   setAudience(opt.id);
@@ -105,7 +111,7 @@ export function AudienceSwitch(): React.JSX.Element | null {
                 }}
                 className="flex w-full items-start gap-2.5 rounded px-2.5 py-2.5 sm:py-2 text-left transition-colors hover:bg-[var(--surface-elevated)] cursor-pointer"
               >
-                <span className="mt-0.5 size-3.5 shrink-0" style={{ color: 'var(--accent-rose)' }}>
+                <span className="mt-0.5 size-3.5 shrink-0" style={{ color: 'var(--accent-rose)' }} aria-hidden="true">
                   {active ? <Check className="size-3.5" /> : null}
                 </span>
                 <span>

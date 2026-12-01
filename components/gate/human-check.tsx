@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ShieldCheck } from 'lucide-react';
+import { Check, Pause, Play, ShieldCheck } from 'lucide-react';
+import { useDialogFocus } from '@/lib/use-dialog-focus';
 
 export const HUMAN_CHECK_KEY = 'calum-human-check';
 
@@ -152,15 +153,26 @@ const DENIED_ROTATE_MS = 4500;
  */
 function DeniedNotice(): React.JSX.Element {
   const [index, setIndex] = useState(0);
+  // Auto-rotation can be paused (WCAG 2.2.2) and starts paused for
+  // visitors who asked their device to reduce motion.
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPaused(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (paused) return;
     const id = window.setInterval(() => {
       setIndex((i) => (i + 1) % DENIED.length);
     }, DENIED_ROTATE_MS);
     return () => {
       window.clearInterval(id);
     };
-  }, []);
+  }, [paused]);
 
   return (
     <motion.div
@@ -215,20 +227,39 @@ function DeniedNotice(): React.JSX.Element {
       </div>
 
       <div
-        className="mt-10 flex items-center justify-center gap-3 text-[11px] uppercase tracking-wider"
+        className="mt-10 flex items-center justify-center gap-1 text-[12px] uppercase tracking-wider"
         style={{ fontFamily: 'var(--font-ui)' }}
-        aria-hidden="true"
+        role="group"
+        aria-label="Language"
       >
         {DENIED.map((copy, i) => (
-          <span
+          <button
             key={copy.lang}
-            className="transition-colors duration-500"
+            type="button"
+            onClick={() => {
+              setIndex(i);
+              setPaused(true);
+            }}
+            aria-pressed={i === index}
+            aria-label={copy.name}
+            lang={copy.lang}
+            className="rounded px-2 py-1.5 transition-colors duration-500 cursor-pointer"
             style={{ color: i === index ? 'var(--ink)' : 'var(--muted)' }}
-            title={copy.name}
           >
             {copy.lang}
-          </span>
+          </button>
         ))}
+        <button
+          type="button"
+          onClick={() => {
+            setPaused((p) => !p);
+          }}
+          aria-label={paused ? 'Resume changing language' : 'Pause changing language'}
+          className="ml-1 inline-flex size-8 items-center justify-center rounded-full transition-colors hover:text-[var(--ink)] cursor-pointer"
+          style={{ color: 'var(--muted)' }}
+        >
+          {paused ? <Play className="size-3.5" aria-hidden="true" /> : <Pause className="size-3.5" aria-hidden="true" />}
+        </button>
       </div>
     </motion.div>
   );
@@ -249,6 +280,8 @@ export function HumanCheck(): React.JSX.Element | null {
   const [step, setStep] = useState(0);
   const [order, setOrder] = useState<Choice[][]>(() => QUESTIONS.map((q) => q.choices));
   const [checking, setChecking] = useState<string | null>(null);
+  // A gate, not a popup: focus moves in and stays, and Esc doesn't dismiss it.
+  const dialogRef = useDialogFocus<HTMLDivElement>(state === 'asking' || state === 'denied');
 
   useEffect(() => {
     let passed = false;
@@ -304,6 +337,7 @@ export function HumanCheck(): React.JSX.Element | null {
 
   return (
     <div
+      ref={dialogRef}
       className="human-check fixed inset-0 z-[100] flex items-center justify-center p-5"
       style={{ backgroundColor: 'var(--bg)' }}
       role="dialog"

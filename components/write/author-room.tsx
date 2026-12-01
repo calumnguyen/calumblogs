@@ -257,6 +257,24 @@ export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.El
       <div
         role="tablist"
         aria-label="Writing room"
+        onKeyDown={(e) => {
+          // Arrow keys move between tabs (ARIA tabs pattern).
+          const i = TABS.indexOf(tab);
+          const next =
+            e.key === 'ArrowRight'
+              ? TABS[(i + 1) % TABS.length]
+              : e.key === 'ArrowLeft'
+                ? TABS[(i - 1 + TABS.length) % TABS.length]
+                : e.key === 'Home'
+                  ? TABS[0]
+                  : e.key === 'End'
+                    ? TABS[TABS.length - 1]
+                    : undefined;
+          if (!next) return;
+          e.preventDefault();
+          setTab(next);
+          document.getElementById(`room-tab-${next}`)?.focus();
+        }}
         className="mb-5 flex gap-1 overflow-x-auto border-b [scrollbar-width:none]"
         style={{ borderColor: 'var(--border)' }}
       >
@@ -267,7 +285,10 @@ export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.El
               key={t.id}
               type="button"
               role="tab"
+              id={`room-tab-${t.id}`}
               aria-selected={active}
+              aria-controls="room-panel"
+              tabIndex={active ? 0 : -1}
               onClick={() => {
                 setTab(t.id);
               }}
@@ -288,7 +309,10 @@ export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.El
                   }
                   style={
                     t.alert
-                      ? { backgroundColor: 'var(--accent-rose)', color: 'var(--bg)' }
+                      ? {
+                          backgroundColor: 'color-mix(in srgb, var(--accent-rose) 22%, transparent)',
+                          color: 'var(--ink)',
+                        }
                       : { color: 'var(--muted)' }
                   }
                 >
@@ -300,6 +324,7 @@ export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.El
         })}
       </div>
 
+      <div role="tabpanel" id="room-panel" aria-labelledby={`room-tab-${tab}`}>
       {tab === 'write' ? (
         current ? (
           <DraftEditor
@@ -498,6 +523,7 @@ export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.El
           )}
         </section>
       ) : null}
+      </div>
     </main>
   );
 }

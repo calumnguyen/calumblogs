@@ -3,7 +3,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Mail, MapPin } from 'lucide-react';
+import { ArrowUpRight, MapPin } from 'lucide-react';
+import { MailPetalIcon } from '@/components/botanical/botanical-icons';
 import { ContactForm } from './contact-form';
 import { CONTACT_LINKS } from '@/lib/contact-links';
 
@@ -26,10 +27,11 @@ export function ContactPanel({
       >
         <header className="lg:col-span-5 space-y-5">
           <span
-            className="inline-block text-[13px] font-medium"
+            className="inline-flex items-center gap-2 text-[13px] font-medium"
             style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent-rose)' }}
           >
-            Contact
+            <MailPetalIcon className="size-4.5" />
+            <span>Contact</span>
           </span>
           <h1
             className="text-4xl sm:text-5xl font-normal tracking-tight leading-tight"
@@ -79,7 +81,7 @@ export function ContactPanel({
                       </span>
                     </span>
                     {isMail ? (
-                      <Mail className="size-4" style={{ color: 'var(--muted)' }} />
+                      <MailPetalIcon className="size-5 opacity-90" />
                     ) : (
                       <ArrowUpRight className="size-4" style={{ color: 'var(--muted)' }} />
                     )}

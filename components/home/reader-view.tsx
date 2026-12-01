@@ -4,7 +4,14 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Bookmark, Shuffle, Volume2 } from 'lucide-react';
+import {
+  AudioBreezeIcon,
+  CompassMossIcon,
+  PressedFlowerIcon,
+  QuillLeafIcon,
+  ReadingLampIcon,
+  VerseSprigIcon,
+} from '@/components/botanical/botanical-icons';
 import { RotatingQuote } from '@/components/audience/rotating-quote';
 import { SaveButton } from '@/components/account/save-button';
 import { useAccount } from '@/components/account/account-provider';
@@ -67,12 +74,13 @@ export function ReaderView({ writings }: ReaderViewProps): React.JSX.Element {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       >
-        <p
-          className="mb-6 text-[13px] font-medium"
+        <h1
+          className="mb-6 inline-flex items-center gap-2 text-[13px] font-medium"
           style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent)' }}
         >
-          The reading room · notes, unsent letters &amp; poems
-        </p>
+          <ReadingLampIcon className="size-4.5" />
+          <span>The reading room · notes, unsent letters &amp; poems</span>
+        </h1>
         <RotatingQuote size="sm" align="left" />
 
         <div
@@ -94,7 +102,7 @@ export function ReaderView({ writings }: ReaderViewProps): React.JSX.Element {
             className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent-rose)] cursor-pointer"
             style={{ color: 'var(--ink-soft)' }}
           >
-            <Shuffle className="size-3.5" />
+            <CompassMossIcon className="size-3.5" />
             <span>Pick one for me</span>
           </button>
         </div>
@@ -102,19 +110,30 @@ export function ReaderView({ writings }: ReaderViewProps): React.JSX.Element {
 
       {/* Saved for later */}
       {email && saved.length > 0 ? (
-        <section className="mt-12" aria-label="Saved for later">
-          <p
-            className="mb-3 text-[13px] font-medium"
-            style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent-rose)' }}
-          >
-            Saved for later · {saved.length}
-          </p>
+        <section className="mt-12" aria-labelledby="saved-strip">
+          <div className="mb-3 flex items-baseline justify-between gap-4">
+            <h2
+              id="saved-strip"
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium"
+              style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent-rose)' }}
+            >
+              <PressedFlowerIcon className="size-4" />
+              <span>Saved · {saved.length}</span>
+            </h2>
+            <Link
+              href="/account#saved"
+              className="text-[13px] hover:text-[var(--ink)]"
+              style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
+            >
+              See all →
+            </Link>
+          </div>
           <div className="flex flex-wrap gap-2">
-            {saved.map((p) => (
+            {saved.slice(0, 4).map((p) => (
               <Link
                 key={p.slug}
                 href={`/blogs/${p.slug}`}
-                className="rounded-full border px-3.5 py-1 text-sm transition-colors hover:border-[var(--border-strong)] hover:text-[var(--accent-rose)]"
+                className="max-w-full truncate rounded-full border px-3.5 py-1.5 text-sm transition-colors hover:border-[var(--border-strong)] hover:text-[var(--accent-rose)]"
                 style={{
                   fontFamily: 'var(--font-display)',
                   borderColor: 'var(--border)',
@@ -137,27 +156,29 @@ export function ReaderView({ writings }: ReaderViewProps): React.JSX.Element {
           className="mt-10 inline-flex items-center gap-2 text-[13px] transition-colors hover:text-[var(--ink)] cursor-pointer"
           style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
         >
-          <Bookmark className="size-3.5" />
-          <span>
-            Want to keep a piece? Tap the bookmark — sign in with a magic key, no
-            password.
-          </span>
+          <PressedFlowerIcon className="size-3.5" aria-hidden={true} />
+          <span>Sign in to save pieces</span>
         </button>
       ) : null}
 
       {/* Filters */}
       <div
-        className="mt-12 flex items-center gap-6 border-b"
+        className="mt-12 flex items-center gap-4 sm:gap-6 border-b"
         style={{ borderColor: 'var(--border)', fontFamily: 'var(--font-ui)' }}
       >
         {(
           [
-            { id: 'all', label: `All ${String(counts.all)}` },
-            { id: 'note', label: `Notes ${String(counts.note)}` },
-            { id: 'poem', label: `Poems ${String(counts.poem)}` },
-          ] as { id: CategoryTab; label: string }[]
+            { id: 'all', label: `All ${String(counts.all)}`, Icon: CompassMossIcon },
+            { id: 'note', label: `Notes ${String(counts.note)}`, Icon: QuillLeafIcon },
+            { id: 'poem', label: `Poems ${String(counts.poem)}`, Icon: VerseSprigIcon },
+          ] as {
+            id: CategoryTab;
+            label: string;
+            Icon: typeof CompassMossIcon;
+          }[]
         ).map((tab) => {
           const active = category === tab.id;
+          const TabIcon = tab.Icon;
           return (
             <button
               key={tab.id}
@@ -165,10 +186,11 @@ export function ReaderView({ writings }: ReaderViewProps): React.JSX.Element {
               onClick={() => {
                 setCategory(tab.id);
               }}
-              className="relative pb-3 text-sm font-medium transition-colors cursor-pointer"
+              className="relative inline-flex items-center gap-1.5 pb-3 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer"
               style={{ color: active ? 'var(--ink)' : 'var(--muted)' }}
             >
-              {tab.label}
+              <TabIcon className={`size-4 ${active ? 'opacity-100' : 'opacity-65'}`} />
+              <span>{tab.label}</span>
               {active ? (
                 <span
                   className="absolute inset-x-0 -bottom-px h-[1.5px]"
@@ -195,11 +217,12 @@ export function ReaderView({ writings }: ReaderViewProps): React.JSX.Element {
                 <h2
                   className="text-xl sm:text-2xl font-normal truncate transition-colors group-hover:text-[var(--accent-rose)]"
                   style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+                  lang={item.lang === 'vi' ? 'vi' : undefined}
                 >
                   {item.title}
                 </h2>
                 {item.audio ? (
-                  <Volume2
+                  <AudioBreezeIcon
                     className="size-3.5 shrink-0"
                     style={{ color: 'var(--accent)' }}
                     aria-label="Contains audio"
