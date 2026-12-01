@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import { MailPetalIcon } from '@/components/botanical/botanical-icons';
+import { EditorialReveal } from '@/components/botanical/editorial-reveal';
 import { ContactForm } from './contact-form';
 import { CONTACT_LINKS } from '@/lib/contact-links';
 
@@ -26,26 +27,33 @@ export function ContactPanel({
         className="grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10 items-start"
       >
         <header className="lg:col-span-5 space-y-5">
-          <span
-            className="inline-flex items-center gap-2 text-[13px] font-medium"
-            style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent-rose)' }}
-          >
-            <MailPetalIcon className="size-4.5" />
-            <span>Contact</span>
-          </span>
-          <h1
-            className="text-4xl sm:text-5xl font-normal tracking-tight leading-tight"
-            style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
-          >
-            {title}
-          </h1>
-          <p
+          <EditorialReveal delay={0.04} y={10}>
+            <span
+              className="inline-flex items-center gap-2 text-[13px] font-medium"
+              style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent-rose)' }}
+            >
+              <MailPetalIcon className="size-4.5" />
+              <span>Contact</span>
+            </span>
+          </EditorialReveal>
+          <EditorialReveal delay={0.14}>
+            <h1
+              className="text-4xl sm:text-5xl font-normal tracking-tight leading-tight"
+              style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+            >
+              {title}
+            </h1>
+          </EditorialReveal>
+          <EditorialReveal
+            as="p"
+            delay={0.26}
             className="text-base sm:text-lg leading-relaxed"
-            style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}
           >
-            Leave a note right here — it lands in his inbox. Or use whichever
-            door you prefer below.
-          </p>
+            <span style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
+              Leave a note right here — it lands in his inbox. Or use whichever
+              door you prefer below.
+            </span>
+          </EditorialReveal>
 
         </header>
 

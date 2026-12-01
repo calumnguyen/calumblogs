@@ -3,7 +3,6 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
 import {
   AudioBreezeIcon,
   CompassMossIcon,
@@ -12,6 +11,7 @@ import {
   ReadingLampIcon,
   VerseSprigIcon,
 } from '@/components/botanical/botanical-icons';
+import { EditorialReveal } from '@/components/botanical/editorial-reveal';
 import { RotatingQuote } from '@/components/audience/rotating-quote';
 import { SaveButton } from '@/components/account/save-button';
 import { useAccount } from '@/components/account/account-provider';
@@ -69,44 +69,50 @@ export function ReaderView({ writings }: ReaderViewProps): React.JSX.Element {
 
   return (
     <main className="mx-auto max-w-3xl px-6 sm:px-10 pt-12 sm:pt-16 pb-10">
-      <motion.header
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <h1
-          className="mb-6 inline-flex items-center gap-2 text-[13px] font-medium"
-          style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent)' }}
-        >
-          <ReadingLampIcon className="size-4.5" />
-          <span>The reading room · notes, unsent letters &amp; poems</span>
-        </h1>
-        <RotatingQuote size="sm" align="left" />
-
-        <div
-          className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium"
-          style={{ fontFamily: 'var(--font-ui)' }}
-        >
-          {latest ? (
-            <Link
-              href={`/blogs/${latest.slug}`}
-              className="underline underline-offset-4 hover:opacity-75"
-              style={{ color: 'var(--ink)' }}
-            >
-              Read the latest →
-            </Link>
-          ) : null}
-          <button
-            type="button"
-            onClick={randomEntry}
-            className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent-rose)] cursor-pointer"
-            style={{ color: 'var(--ink-soft)' }}
+      <header>
+        <EditorialReveal delay={0.04} y={10}>
+          <h1
+            className="mb-6 inline-flex items-center gap-2 text-[13px] font-medium"
+            style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent)' }}
           >
-            <CompassMossIcon className="size-3.5" />
-            <span>Pick one for me</span>
-          </button>
-        </div>
-      </motion.header>
+            <ReadingLampIcon className="size-4.5" />
+            <span>The reading room · notes, unsent letters &amp; poems</span>
+          </h1>
+        </EditorialReveal>
+        <EditorialReveal delay={0.16}>
+          <RotatingQuote size="sm" align="left" />
+        </EditorialReveal>
+
+        <EditorialReveal
+          delay={0.32}
+          y={10}
+          className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium"
+        >
+          <div
+            className="flex flex-wrap items-center gap-x-6 gap-y-2"
+            style={{ fontFamily: 'var(--font-ui)' }}
+          >
+            {latest ? (
+              <Link
+                href={`/blogs/${latest.slug}`}
+                className="underline underline-offset-4 hover:opacity-75"
+                style={{ color: 'var(--ink)' }}
+              >
+                Read the latest →
+              </Link>
+            ) : null}
+            <button
+              type="button"
+              onClick={randomEntry}
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent-rose)] cursor-pointer"
+              style={{ color: 'var(--ink-soft)' }}
+            >
+              <CompassMossIcon className="size-3.5" />
+              <span>Pick one for me</span>
+            </button>
+          </div>
+        </EditorialReveal>
+      </header>
 
       {/* Saved for later */}
       {email && saved.length > 0 ? (

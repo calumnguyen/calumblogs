@@ -2,12 +2,12 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import {
   BriefcaseFernIcon,
   MailPetalIcon,
 } from '@/components/botanical/botanical-icons';
+import { EditorialReveal } from '@/components/botanical/editorial-reveal';
 import { ContactForm } from '@/components/contact/contact-form';
 import { CaseStudyList } from '@/components/work/case-study-list';
 import { CASE_STUDIES_PATH, type CaseStudySummary } from '@/lib/case-study-links';
@@ -45,67 +45,73 @@ export function RecruiterView({ caseStudies }: RecruiterViewProps): React.JSX.El
 
   return (
     <main className="mx-auto max-w-4xl px-6 sm:px-10 pt-12 sm:pt-16 pb-10">
-      <motion.header
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="space-y-6"
-      >
-        <p
-          className="inline-flex items-center gap-2 text-[13px] font-medium"
-          style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent)' }}
-        >
-          <BriefcaseFernIcon className="size-4.5" />
-          <span>For recruiters &amp; collaborators · Pasadena, CA &amp; Ho Chi Minh City</span>
-        </p>
+      <header className="space-y-6">
+        <EditorialReveal delay={0.04} y={10}>
+          <p
+            className="inline-flex items-center gap-2 text-[13px] font-medium"
+            style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent)' }}
+          >
+            <BriefcaseFernIcon className="size-4.5" />
+            <span>For recruiters &amp; collaborators · Pasadena, CA &amp; Ho Chi Minh City</span>
+          </p>
+        </EditorialReveal>
         <h1
           className="text-4xl sm:text-5xl lg:text-6xl font-normal tracking-[-0.025em] leading-[1.05]"
           style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
         >
-          Calum Nguyen
+          <EditorialReveal as="span" delay={0.14}>
+            Calum Nguyen
+          </EditorialReveal>
           <br />
-          <span className="italic" style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
-            builds the systems small companies run on.
-          </span>
+          <EditorialReveal as="span" delay={0.26} className="italic">
+            <span style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
+              builds the systems small companies run on.
+            </span>
+          </EditorialReveal>
         </h1>
-        <p
+        <EditorialReveal
+          as="p"
+          delay={0.38}
           className="max-w-2xl text-base sm:text-lg leading-relaxed"
-          style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}
         >
-          CTO at Lumina Trading LLC, building and running the digital
-          infrastructure for 8+ companies. Before that, a restaurant general
-          manager who owned the P&amp;L, the hiring and the training — so he
-          builds software for the people who actually use it.
-        </p>
+          <span style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
+            CTO at Lumina Trading LLC, building and running the digital
+            infrastructure for 8+ companies. Before that, a restaurant general
+            manager who owned the P&amp;L, the hiring and the training — so he
+            builds software for the people who actually use it.
+          </span>
+        </EditorialReveal>
 
-        <div className="flex flex-wrap items-center gap-3 pt-2" style={{ fontFamily: 'var(--font-ui)' }}>
-          <Link
-            href="#reach"
-            className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-90"
-            style={{ backgroundColor: 'var(--ink)', color: 'var(--bg)' }}
-          >
-            <MailPetalIcon className="size-4" />
-            <span>Message Calum</span>
-            <ArrowRight className="size-3.5" />
-          </Link>
-          <Link
-            href="/about"
-            className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors hover:border-[var(--border-strong)]"
-            style={{ borderColor: 'var(--border)', color: 'var(--ink)' }}
-          >
-            Full background
-          </Link>
-          <a
-            href="https://linkedin.com/in/calum-nguyen"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 px-2 py-2.5 text-sm font-medium transition-colors hover:text-[var(--ink)]"
-            style={{ color: 'var(--muted)' }}
-          >
-            LinkedIn <ArrowUpRight className="size-3.5" />
-          </a>
-        </div>
-      </motion.header>
+        <EditorialReveal delay={0.48} y={10}>
+          <div className="flex flex-wrap items-center gap-3 pt-2" style={{ fontFamily: 'var(--font-ui)' }}>
+            <Link
+              href="#reach"
+              className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-90"
+              style={{ backgroundColor: 'var(--ink)', color: 'var(--bg)' }}
+            >
+              <MailPetalIcon className="size-4" />
+              <span>Message Calum</span>
+              <ArrowRight className="size-3.5" />
+            </Link>
+            <Link
+              href="/about"
+              className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors hover:border-[var(--border-strong)]"
+              style={{ borderColor: 'var(--border)', color: 'var(--ink)' }}
+            >
+              Full background
+            </Link>
+            <a
+              href="https://linkedin.com/in/calum-nguyen"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 px-2 py-2.5 text-sm font-medium transition-colors hover:text-[var(--ink)]"
+              style={{ color: 'var(--muted)' }}
+            >
+              LinkedIn <ArrowUpRight className="size-3.5" />
+            </a>
+          </div>
+        </EditorialReveal>
+      </header>
 
       {/* Quick facts */}
       <section

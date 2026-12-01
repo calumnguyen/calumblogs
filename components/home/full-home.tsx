@@ -11,6 +11,7 @@ import {
   VerseSprigIcon,
 } from '@/components/botanical/botanical-icons';
 import { BotanicalCorner, VineDivider } from '@/components/botanical/botanical-dividers';
+import { EditorialReveal } from '@/components/botanical/editorial-reveal';
 import { useVariant } from '@/components/theme/variant-provider';
 import { StillLifeArtwork } from '@/components/hero/still-life-artwork';
 import {
@@ -81,53 +82,65 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
     return (
       <main className="mx-auto max-w-6xl px-6 sm:px-10 lg:px-12 pt-8 sm:pt-12 pb-10">
         {/* Hero — Asymmetric Gallery Spread (Painting Left, Typography Right) */}
-        <motion.header
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch"
-        >
-          <div className="lg:col-span-5 flex justify-center lg:justify-start">
+        <header className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5 flex justify-center lg:justify-start"
+          >
             <StillLifeArtwork className="w-full max-w-[360px] sm:max-w-[400px] lg:max-w-[440px]" />
-          </div>
+          </motion.div>
 
           <div className="lg:col-span-7 flex flex-col justify-between py-2 lg:py-4">
-            <div
+            <EditorialReveal
+              delay={0.04}
+              y={10}
               className="flex items-center gap-3 text-[13px] font-medium"
-              style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
             >
-              <span>Gôn. Lùm. · California &amp; Saigon</span>
+              <span style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}>
+                Gôn. Lùm. · California &amp; Saigon
+              </span>
               <span
                 className="h-px w-6"
                 style={{ backgroundColor: 'var(--border-strong)' }}
                 aria-hidden="true"
               />
-              <span className="tabular-nums">11:12 PM</span>
-            </div>
+              <span
+                className="tabular-nums"
+                style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
+              >
+                11:12 PM
+              </span>
+            </EditorialReveal>
 
             <div className="my-10 lg:my-0">
               <h1
                 className="text-4xl sm:text-5xl lg:text-[3.85rem] font-normal tracking-[-0.026em] leading-[1.05]"
                 style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
               >
-                <span className="lg:whitespace-nowrap">Short-lived moments</span>
+                <EditorialReveal as="span" delay={0.14} className="lg:whitespace-nowrap">
+                  Short-lived moments
+                </EditorialReveal>
                 <br />
-                <span
-                  className="italic"
-                  style={{ fontFamily: 'var(--font-body)' }}
-                >
-                  &amp; unsent letters.
-                </span>
+                <EditorialReveal as="span" delay={0.26} className="italic">
+                  <span style={{ fontFamily: 'var(--font-body)' }}>
+                    &amp; unsent letters.
+                  </span>
+                </EditorialReveal>
               </h1>
-              <p
+              <EditorialReveal
+                as="p"
+                delay={0.38}
                 className="mt-6 max-w-md text-base sm:text-lg leading-relaxed"
-                style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}
               >
-                Notes, confessions, and poems by Calum Nguyen.
-              </p>
+                <span style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
+                  Notes, confessions, and poems by Calum Nguyen.
+                </span>
+              </EditorialReveal>
             </div>
 
-            <div className="space-y-3">
+            <EditorialReveal delay={0.48} y={10} className="space-y-3">
               <div
                 className="h-px w-10"
                 style={{ backgroundColor: 'var(--border-strong)' }}
@@ -153,9 +166,9 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
                   Browse {counts.all} writings ↓
                 </a>
               </div>
-            </div>
+            </EditorialReveal>
           </div>
-        </motion.header>
+        </header>
 
         {/* Clean Filter Row */}
         <div
@@ -306,26 +319,29 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
   // Variant 1: After Midnight (Nocturnal Cinema Hero + 12-Col Editorial)
   return (
     <main className="mx-auto max-w-6xl px-6 sm:px-10 lg:px-12 pt-8 sm:pt-12 pb-10">
-      <motion.header
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-stretch"
-      >
+      <header className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-stretch">
         <div className="lg:col-span-6 flex flex-col justify-between py-2 lg:py-4 relative z-10 lg:-mr-10">
           {/* Top Timecode Dateline */}
-          <div
+          <EditorialReveal
+            delay={0.04}
+            y={10}
             className="flex items-center gap-3 text-[13px] font-medium"
-            style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
           >
-            <span>Gôn. Lùm.</span>
+            <span style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}>
+              Gôn. Lùm.
+            </span>
             <span
               className="h-px w-6"
               style={{ backgroundColor: 'var(--border-strong)' }}
               aria-hidden="true"
             />
-            <span className="tabular-nums">11:12 PM · California &amp; Saigon</span>
-          </div>
+            <span
+              className="tabular-nums"
+              style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
+            >
+              11:12 PM · California &amp; Saigon
+            </span>
+          </EditorialReveal>
 
           {/* Center Display Headline */}
           <div className="my-10 lg:my-0">
@@ -333,57 +349,75 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
               className="text-5xl sm:text-6xl lg:text-[4.35rem] font-normal tracking-[-0.028em] leading-[1.03]"
               style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
             >
-              I hear a train
+              <EditorialReveal as="span" delay={0.14}>
+                I hear a train
+              </EditorialReveal>
               <br />
-              <span className="italic">approaching…</span>
+              <EditorialReveal as="span" delay={0.26} className="italic">
+                approaching…
+              </EditorialReveal>
             </h1>
 
-            <p
+            <EditorialReveal
+              as="p"
+              delay={0.38}
               className="mt-6 max-w-md text-base sm:text-lg leading-relaxed"
-              style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}
             >
-              Short lived moments. Late-night notes, confessions, and
-              occasional poems by Calum Nguyen.
-            </p>
+              <span style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
+                Short lived moments. Late-night notes, confessions, and
+                occasional poems by Calum Nguyen.
+              </span>
+            </EditorialReveal>
           </div>
 
           {/* Bottom Quiet Entry Cues */}
-          <div
+          <EditorialReveal
+            delay={0.48}
+            y={10}
             className="flex flex-wrap items-center gap-6 text-sm font-medium"
-            style={{ fontFamily: 'var(--font-ui)' }}
           >
-            {latestEntry ? (
-              <Link
-                href={`/blogs/${latestEntry.slug}`}
-                className="underline underline-offset-4 transition-opacity hover:opacity-75"
-                style={{ color: 'var(--ink)' }}
+            <div
+              className="flex flex-wrap items-center gap-6"
+              style={{ fontFamily: 'var(--font-ui)' }}
+            >
+              {latestEntry ? (
+                <Link
+                  href={`/blogs/${latestEntry.slug}`}
+                  className="underline underline-offset-4 transition-opacity hover:opacity-75"
+                  style={{ color: 'var(--ink)' }}
+                >
+                  Read latest →
+                </Link>
+              ) : null}
+              <button
+                type="button"
+                onClick={handleRandomEntry}
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent-rose)] cursor-pointer"
+                style={{ color: 'var(--ink-soft)' }}
               >
-                Read latest →
-              </Link>
-            ) : null}
-            <button
-              type="button"
-              onClick={handleRandomEntry}
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent-rose)] cursor-pointer"
-              style={{ color: 'var(--ink-soft)' }}
-            >
-              <CompassMossIcon className="size-3.5" />
-              <span>Random entry</span>
-            </button>
-            <a
-              href="#writings"
-              className="transition-colors hover:text-[var(--ink)]"
-              style={{ color: 'var(--muted)' }}
-            >
-              ↓ {counts.all} entries
-            </a>
-          </div>
+                <CompassMossIcon className="size-3.5" />
+                <span>Random entry</span>
+              </button>
+              <a
+                href="#writings"
+                className="transition-colors hover:text-[var(--ink)]"
+                style={{ color: 'var(--muted)' }}
+              >
+                ↓ {counts.all} entries
+              </a>
+            </div>
+          </EditorialReveal>
         </div>
 
-        <div className="lg:col-span-6 flex justify-center lg:justify-end">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:col-span-6 flex justify-center lg:justify-end"
+        >
           <StillLifeArtwork className="w-full max-w-[380px] sm:max-w-[440px] lg:max-w-[490px]" />
-        </div>
-      </motion.header>
+        </motion.div>
+      </header>
 
       {/* 12-Col Writings Section */}
       <section
