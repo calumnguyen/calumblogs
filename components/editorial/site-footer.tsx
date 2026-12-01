@@ -3,7 +3,6 @@
 import React from 'react';
 import Link from 'next/link';
 import { BotanicalLogo } from '@/components/botanical/botanical-logo';
-import { VineDivider } from '@/components/botanical/botanical-dividers';
 import {
   BriefcaseFernIcon,
   MailPetalIcon,
@@ -13,13 +12,9 @@ import {
 export function SiteFooter(): React.JSX.Element {
   return (
     <footer
-      className="border-t mt-16 sm:mt-20 pt-6 pb-24 sm:py-10 transition-colors duration-300"
+      className="border-t mt-16 sm:mt-20 pt-8 pb-24 sm:py-10 transition-colors duration-300"
       style={{ borderColor: 'var(--border)' }}
     >
-      <VineDivider
-        variant="sprig"
-        className="mx-auto max-w-6xl px-5 sm:px-10 lg:px-12 pb-6 opacity-80"
-      />
       <div className="mx-auto max-w-6xl px-5 sm:px-10 lg:px-12 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div
           className="flex items-center gap-2.5"
