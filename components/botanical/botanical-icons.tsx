@@ -92,11 +92,6 @@ export function AudioBreezeIcon(props: BotanicalIconProps): React.JSX.Element {
   return <BotanicalIcon name="pressed-petal" {...props} />;
 }
 
-/** Archive / Everything — herbarium compass & fern emblem. */
-export function SproutArchiveIcon(props: BotanicalIconProps): React.JSX.Element {
-  return <BotanicalIcon name="moss-compass" {...props} />;
-}
-
 /** Ambient flora control — poppy blossom & tendril. */
 export function ScrollVineIcon(props: BotanicalIconProps): React.JSX.Element {
   return <BotanicalIcon name="poppy-verse" {...props} />;

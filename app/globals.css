@@ -268,12 +268,6 @@ main:focus {
     animation: botanical-sway 9s ease-in-out infinite;
   }
 
-  .botanical-sway-slow {
-    transform-box: fill-box;
-    transform-origin: center bottom;
-    animation: botanical-sway 11.5s ease-in-out -3.5s infinite;
-  }
-
   .botanical-breathe {
     animation: botanical-breathe 20s ease-in-out infinite;
   }
@@ -293,13 +287,6 @@ main:focus {
   .botanical-flutter {
     transform-origin: center;
     animation: botanical-flutter 8.5s ease-in-out infinite;
-  }
-
-  .botanical-logo-interactive:hover .botanical-tendril,
-  .botanical-logo-interactive:focus-visible .botanical-tendril {
-    transform-box: fill-box;
-    transform-origin: center bottom;
-    animation: botanical-sway 2.8s ease-in-out infinite;
   }
 }
 
