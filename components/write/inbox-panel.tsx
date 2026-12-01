@@ -207,7 +207,7 @@ export function InboxPanel({ inbox }: { inbox: InboxState }): React.JSX.Element 
         <div
           className="inline-flex items-center rounded-full border p-0.5"
           style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
-          role="radiogroup"
+          role="group"
           aria-label="Folder"
         >
           {(
@@ -221,8 +221,7 @@ export function InboxPanel({ inbox }: { inbox: InboxState }): React.JSX.Element 
               <button
                 key={id}
                 type="button"
-                role="radio"
-                aria-checked={active}
+                aria-pressed={active}
                 onClick={() => {
                   setView(id);
                   setOpenId(null);
@@ -354,7 +353,7 @@ export function InboxPanel({ inbox }: { inbox: InboxState }): React.JSX.Element 
                             void remove(m.id);
                           }}
                           className="rounded-full px-3.5 py-2 text-[13px] font-medium cursor-pointer"
-                          style={{ backgroundColor: 'var(--accent-rose)', color: 'var(--bg)' }}
+                          style={{ border: '1px solid var(--accent-rose)', color: 'var(--ink)' }}
                         >
                           Delete
                         </button>

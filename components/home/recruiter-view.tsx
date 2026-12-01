@@ -4,6 +4,10 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
+import {
+  BriefcaseFernIcon,
+  MailPetalIcon,
+} from '@/components/botanical/botanical-icons';
 import { ContactForm } from '@/components/contact/contact-form';
 import { CaseStudyList } from '@/components/work/case-study-list';
 import { CASE_STUDIES_PATH, type CaseStudySummary } from '@/lib/case-study-links';
@@ -48,10 +52,11 @@ export function RecruiterView({ caseStudies }: RecruiterViewProps): React.JSX.El
         className="space-y-6"
       >
         <p
-          className="text-[13px] font-medium"
+          className="inline-flex items-center gap-2 text-[13px] font-medium"
           style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent)' }}
         >
-          For recruiters &amp; collaborators · Pasadena, CA &amp; Ho Chi Minh City
+          <BriefcaseFernIcon className="size-4.5" />
+          <span>For recruiters &amp; collaborators · Pasadena, CA &amp; Ho Chi Minh City</span>
         </p>
         <h1
           className="text-4xl sm:text-5xl lg:text-6xl font-normal tracking-[-0.025em] leading-[1.05]"
@@ -79,7 +84,9 @@ export function RecruiterView({ caseStudies }: RecruiterViewProps): React.JSX.El
             className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-90"
             style={{ backgroundColor: 'var(--ink)', color: 'var(--bg)' }}
           >
-            Message Calum <ArrowRight className="size-3.5" />
+            <MailPetalIcon className="size-4" />
+            <span>Message Calum</span>
+            <ArrowRight className="size-3.5" />
           </Link>
           <Link
             href="/about"

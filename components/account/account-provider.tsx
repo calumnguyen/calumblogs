@@ -9,7 +9,7 @@ import React, {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { SignInDialog } from './sign-in-dialog';
 
 export interface SavedPost {
@@ -23,17 +23,26 @@ interface PostRef {
   title: string;
 }
 
+export interface Profile {
+  name: string;
+}
+
 interface AccountContextValue {
   /** undefined while loading, null when signed out. */
   email: string | null | undefined;
   /** True when Calum is signed in with the author passcode. */
   author: boolean;
   saved: SavedPost[];
+  /** What the visitor told us about themselves (kept on this device). */
+  profile: Profile;
+  updateProfile: (patch: Partial<Profile>) => void;
+  /** After the visitor proves a new address, move their things over to it. */
+  adoptEmailChange: (newEmail: string) => void;
+  /** Erase saved pieces and details, end the session. */
+  deleteAccount: () => Promise<void>;
   isSaved: (slug: string) => boolean;
   toggleSave: (post: PostRef) => void;
   openSignIn: (reason?: string) => void;
-  /** Opens the sign-in dialog straight on the author passcode step. */
-  openAuthorSignIn: () => void;
   signOut: () => Promise<void>;
   refresh: () => Promise<string | null>;
   notify: (message: string) => void;
@@ -43,6 +52,9 @@ const AccountContext = createContext<AccountContextValue | null>(null);
 
 const PENDING_SAVE_KEY = 'calum-pending-save';
 const savedKey = (email: string): string => `calum-saved:${email}`;
+const profileKey = (email: string): string => `calum-profile:${email}`;
+const LAST_EMAIL_KEY = 'calum-last-email';
+const EMPTY_PROFILE: Profile = { name: '' };
 
 const SAVED_EVENT = 'calum-saved-change';
 /** Written on sign-in/out so other open tabs follow along immediately. */
@@ -97,6 +109,32 @@ function writeSaved(email: string, list: SavedPost[]): void {
   window.dispatchEvent(new Event(SAVED_EVENT));
 }
 
+function readProfileRaw(email: string): string {
+  try {
+    return window.localStorage.getItem(profileKey(email)) ?? '{}';
+  } catch {
+    return '{}';
+  }
+}
+
+function parseProfile(raw: string): Profile {
+  try {
+    const p = JSON.parse(raw) as Partial<Profile>;
+    return { name: typeof p.name === 'string' ? p.name : '' };
+  } catch {
+    return EMPTY_PROFILE;
+  }
+}
+
+function writeProfile(email: string, profile: Profile): void {
+  try {
+    window.localStorage.setItem(profileKey(email), JSON.stringify(profile));
+  } catch {
+    // ignore
+  }
+  window.dispatchEvent(new Event(SAVED_EVENT));
+}
+
 /** Completes a save started before sign-in. Returns its title if applied. */
 function applyPendingSave(email: string): string | null {
   try {
@@ -136,12 +174,7 @@ export function AccountProvider({
   const [email, setEmail] = useState<string | null | undefined>(undefined);
   const [author, setAuthor] = useState(false);
   const router = useRouter();
-  const pathname = usePathname();
-  const [dialog, setDialog] = useState<{
-    open: boolean;
-    reason?: string;
-    mode?: 'visitor' | 'author';
-  }>({
+  const [dialog, setDialog] = useState<{ open: boolean; reason?: string }>({
     open: false,
   });
   const [toast, setToast] = useState<string | null>(null);
@@ -216,17 +249,54 @@ export function AccountProvider({
   );
   const saved = useMemo(() => parseSaved(savedRaw), [savedRaw]);
 
+  const profileRaw = useSyncExternalStore(
+    subscribeSaved,
+    () => (email ? readProfileRaw(email) : '{}'),
+    () => '{}',
+  );
+  const profile = useMemo(() => parseProfile(profileRaw), [profileRaw]);
+
+  const updateProfile = useCallback(
+    (patch: Partial<Profile>): void => {
+      if (!email) return;
+      writeProfile(email, { ...parseProfile(readProfileRaw(email)), ...patch });
+    },
+    [email],
+  );
+
+  const adoptEmailChange = useCallback(
+    (newEmail: string): void => {
+      const from = email;
+      if (from && from !== newEmail) {
+        // Merge saved pieces (no duplicates) and carry the profile across.
+        const merged = [...parseSaved(readSavedRaw(newEmail))];
+        for (const p of parseSaved(readSavedRaw(from))) {
+          if (!merged.some((m) => m.slug === p.slug)) merged.push(p);
+        }
+        writeSaved(newEmail, merged);
+        writeProfile(newEmail, parseProfile(readProfileRaw(from)));
+        try {
+          window.localStorage.removeItem(savedKey(from));
+          window.localStorage.removeItem(profileKey(from));
+          window.localStorage.setItem(LAST_EMAIL_KEY, newEmail);
+        } catch {
+          // ignore
+        }
+      }
+      setEmail(newEmail);
+      pingOtherTabs();
+      setToast('Email updated');
+    },
+    [email],
+  );
+
   const isSaved = useCallback(
     (slug: string): boolean => saved.some((p) => p.slug === slug),
     [saved],
   );
 
   const openSignIn = useCallback((reason?: string): void => {
-    setDialog({ open: true, reason, mode: 'visitor' });
-  }, []);
-
-  const openAuthorSignIn = useCallback((): void => {
-    setDialog({ open: true, mode: 'author' });
+    setDialog({ open: true, reason });
   }, []);
 
   const toggleSave = useCallback(
@@ -277,15 +347,44 @@ export function AccountProvider({
     router.refresh();
   }, [router]);
 
+  const deleteAccount = useCallback(async (): Promise<void> => {
+    const gone = email;
+    if (gone) {
+      try {
+        window.localStorage.removeItem(savedKey(gone));
+        window.localStorage.removeItem(profileKey(gone));
+        window.localStorage.removeItem(PENDING_SAVE_KEY);
+        if (window.localStorage.getItem(LAST_EMAIL_KEY) === gone) {
+          window.localStorage.removeItem(LAST_EMAIL_KEY);
+        }
+      } catch {
+        // ignore
+      }
+      window.dispatchEvent(new Event(SAVED_EVENT));
+    }
+    setEmail(null);
+    try {
+      await fetch('/api/auth/session', { method: 'DELETE' });
+    } catch {
+      // The next session check restores the truth.
+    }
+    pingOtherTabs();
+    setToast('Account deleted');
+    router.push('/');
+  }, [email, router]);
+
   const value = useMemo<AccountContextValue>(
     () => ({
       email,
       author,
       saved,
+      profile,
+      updateProfile,
+      adoptEmailChange,
+      deleteAccount,
       isSaved,
       toggleSave,
       openSignIn,
-      openAuthorSignIn,
       signOut,
       refresh,
       notify,
@@ -294,10 +393,13 @@ export function AccountProvider({
       email,
       author,
       saved,
+      profile,
+      updateProfile,
+      adoptEmailChange,
+      deleteAccount,
       isSaved,
       toggleSave,
       openSignIn,
-      openAuthorSignIn,
       signOut,
       refresh,
       notify,
@@ -310,7 +412,6 @@ export function AccountProvider({
       <SignInDialog
         open={dialog.open}
         reason={dialog.reason}
-        initialMode={dialog.mode ?? 'visitor'}
         onClose={() => {
           setDialog({ open: false });
           try {
@@ -325,17 +426,6 @@ export function AccountProvider({
           pingOtherTabs();
           setDialog({ open: false });
           setToast(`You're in — ${signedInEmail}`);
-        }}
-        onAuthorSignedIn={() => {
-          setAuthor(true);
-          pingOtherTabs();
-          setDialog({ open: false });
-          setToast('Welcome back, Calum.');
-          if (pathname.startsWith('/write')) {
-            router.refresh();
-          } else {
-            router.push('/write');
-          }
         }}
         refresh={refresh}
       />

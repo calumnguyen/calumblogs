@@ -31,7 +31,7 @@ interface ContactFormProps {
 export function ContactForm({
   defaultTopic = 'hello',
 }: ContactFormProps): React.JSX.Element {
-  const { email, openSignIn } = useAccount();
+  const { email, openSignIn, profile } = useAccount();
   const [draft, setDraft] = useState<Draft>({
     topic: defaultTopic,
     name: '',
@@ -53,6 +53,13 @@ export function ContactForm({
       // ignore
     }
   }, []);
+
+  // Fill in the name from the visitor's account, if they haven't typed one.
+  useEffect(() => {
+    if (!profile.name) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDraft((d) => (d.name ? d : { ...d, name: profile.name }));
+  }, [profile.name]);
 
   const update = (patch: Partial<Draft>): void => {
     setDraft((d) => {
@@ -143,19 +150,18 @@ export function ContactForm({
       }}
       className="space-y-5"
     >
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Topic">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Topic">
         {TOPICS.map((t) => {
           const active = draft.topic === t.id;
           return (
             <button
               key={t.id}
               type="button"
-              role="radio"
-              aria-checked={active}
+              aria-pressed={active}
               onClick={() => {
                 update({ topic: t.id });
               }}
-              className="rounded-full border px-3.5 py-1 text-xs font-medium transition-colors cursor-pointer"
+              className="rounded-full border px-3.5 py-2 sm:py-1 text-xs font-medium transition-colors cursor-pointer"
               style={{
                 fontFamily: 'var(--font-ui)',
                 backgroundColor: active ? 'var(--ink)' : 'transparent',

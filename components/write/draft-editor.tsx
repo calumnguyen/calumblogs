@@ -31,6 +31,7 @@ import {
   type DraftLang,
 } from '@/lib/author-draft';
 import { piecePath } from '@/lib/case-study-links';
+import { useDialogFocus } from '@/lib/use-dialog-focus';
 
 export interface PublishInfo {
   configured: boolean;
@@ -86,7 +87,7 @@ function Segmented<T extends string>({
 }): React.JSX.Element {
   return (
     <div
-      role="radiogroup"
+      role="group"
       aria-label={label}
       className="inline-flex items-center rounded-full border p-0.5"
       style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
@@ -97,9 +98,9 @@ function Segmented<T extends string>({
           <button
             key={opt.id}
             type="button"
-            role="radio"
-            aria-checked={active}
+            aria-pressed={active}
             title={opt.title}
+            aria-label={opt.title}
             onClick={() => {
               onChange(opt.id);
             }}
@@ -215,6 +216,10 @@ export function DraftEditor({
   const [savedAt, setSavedAt] = useState<number | null>(isBlank(initial) ? null : initial.updatedAt);
   const [, forceTick] = useState(0);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const closeSheet = useCallback((): void => {
+    setSheet(false);
+  }, []);
+  const sheetRef = useDialogFocus<HTMLDivElement>(sheet, closeSheet);
   const latest = useRef(draft);
 
   // Autosave, a beat after the last keystroke. Blank drafts aren't kept.
@@ -652,7 +657,7 @@ export function DraftEditor({
                   onDelete(draft.id);
                 }}
                 className="rounded-full px-3 py-2 text-[13px] font-medium cursor-pointer"
-                style={{ backgroundColor: 'var(--accent-rose)', color: 'var(--bg)' }}
+                style={{ border: '1px solid var(--accent-rose)', color: 'var(--ink)' }}
               >
                 Delete
               </button>
@@ -708,16 +713,14 @@ export function DraftEditor({
           aria-modal="true"
           aria-labelledby="publish-title"
         >
-          <button
-            type="button"
-            aria-label="Close"
+          <div
+            aria-hidden="true"
             className="absolute inset-0 cursor-default"
             style={{ backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(2px)' }}
-            onClick={() => {
-              setSheet(false);
-            }}
+            onClick={closeSheet}
           />
           <div
+            ref={sheetRef}
             className="relative max-h-[calc(100svh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl border p-6 space-y-5"
             style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border-strong)' }}
           >

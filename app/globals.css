@@ -56,8 +56,19 @@
     color: var(--ink);
   }
 
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  html.lenis {
+    scroll-behavior: auto;
+  }
+
   body {
-    background-color: var(--bg);
+    position: relative;
+    z-index: 0;
+    background-color: transparent;
     color: var(--ink);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
@@ -137,4 +148,184 @@ html[data-gate="pending"] body > *:not(.human-check) {
   background-color: var(--tint);
   border-color: var(--tint);
   color: var(--bg);
+}
+
+/* ---------- Accessibility (WCAG 2.1 AA) ---------- */
+
+/* One clear focus ring for anything reached by keyboard (2.4.7). Unlayered,
+   so it wins over utility classes like outline-none. */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+main:focus {
+  outline: none;
+}
+
+/* Hidden until focused: the first Tab stop on every page (2.4.1). */
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: 0.75rem;
+  z-index: 200;
+  padding: 0.625rem 1rem;
+  border-radius: 9999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible {
+  transform: none;
+  outline-color: var(--accent);
+}
+
+/* Respect "reduce motion" for CSS transitions and animations (2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Botanical Graphic Kit ---------- */
+
+@keyframes botanical-sway {
+  0%,
+  100% {
+    transform: rotate(-2.2deg);
+  }
+  50% {
+    transform: rotate(2.2deg);
+  }
+}
+
+@keyframes botanical-breathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(1.5%, -1.2%, 0) scale(1.045);
+    opacity: 1;
+  }
+}
+
+@keyframes botanical-firefly {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0.16;
+  }
+  35% {
+    transform: translate3d(12px, -22px, 0) scale(1.1);
+    opacity: 0.85;
+  }
+  70% {
+    transform: translate3d(-10px, -42px, 0) scale(0.95);
+    opacity: 0.38;
+  }
+}
+
+@keyframes botanical-shadow-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-6deg) scale(1);
+  }
+  50% {
+    transform: translate3d(-2.5%, 2%, 0) rotate(4deg) scale(1.06);
+  }
+}
+
+@keyframes botanical-flutter {
+  0%,
+  72%,
+  100% {
+    transform: scaleX(1);
+  }
+  77% {
+    transform: scaleX(0.66);
+  }
+  82% {
+    transform: scaleX(0.98);
+  }
+  87% {
+    transform: scaleX(0.72);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .botanical-sway {
+    transform-box: fill-box;
+    transform-origin: top right;
+    animation: botanical-sway 9s ease-in-out infinite;
+  }
+
+  .botanical-sway-slow {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: botanical-sway 11.5s ease-in-out -3.5s infinite;
+  }
+
+  .botanical-breathe {
+    animation: botanical-breathe 20s ease-in-out infinite;
+  }
+
+  .botanical-breathe-alt {
+    animation: botanical-breathe 24s ease-in-out -9s infinite;
+  }
+
+  .botanical-firefly {
+    animation: botanical-firefly 16s ease-in-out infinite;
+  }
+
+  .botanical-shadow-drift {
+    animation: botanical-shadow-drift 24s ease-in-out infinite;
+  }
+
+  .botanical-flutter {
+    transform-origin: center;
+    animation: botanical-flutter 8.5s ease-in-out infinite;
+  }
+
+  .botanical-logo-interactive:hover .botanical-tendril,
+  .botanical-logo-interactive:focus-visible .botanical-tendril {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: botanical-sway 2.8s ease-in-out infinite;
+  }
+}
+
+[data-botanical-paused="true"] .botanical-ambient,
+.botanical-ambient[data-botanical-paused="true"] {
+  animation-play-state: paused !important;
+}
+
+.botanical-painted-icon {
+  object-fit: contain;
+  user-select: none;
+  transition: transform 0.25s ease-out, filter 0.25s ease-out;
+}
+
+[data-variant="midnight"] .botanical-painted-icon {
+  filter: brightness(1.09) saturate(1.06) drop-shadow(0 1px 3px rgba(236, 230, 220, 0.16));
+}
+
+[data-variant="midnight"] .botanical-painted-flora {
+  filter: contrast(1.08) saturate(1.16) brightness(1.08);
+}
+
+[data-variant="paper"] .botanical-painted-flora {
+  filter: contrast(1.04) saturate(1.1);
+}
+
+[data-variant="midnight"] .botanical-painted-divider {
+  filter: brightness(1.22) contrast(1.05) drop-shadow(0 1px 4px rgba(236, 230, 220, 0.12));
 }

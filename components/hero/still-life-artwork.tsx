@@ -3,6 +3,8 @@
 import React from 'react';
 import Image from 'next/image';
 import { useVariant } from '@/components/theme/variant-provider';
+import { BotanicalCorner } from '@/components/botanical/botanical-dividers';
+import { BotanicalButterfly } from '@/components/botanical/botanical-butterfly';
 
 export function StillLifeArtwork({
   className = '',
@@ -22,6 +24,9 @@ export function StillLifeArtwork({
           boxShadow: '0 22px 50px rgba(26, 23, 20, 0.1)',
         }}
       >
+        <BotanicalCorner position="tl" className="absolute top-1.5 left-1.5 opacity-55" />
+        <BotanicalCorner position="br" className="absolute bottom-1.5 right-1.5 opacity-55" />
+        <BotanicalButterfly className="absolute -top-3.5 -right-2.5 z-10 size-9 sm:size-10 rotate-12 opacity-95" />
         <div className="relative aspect-[4/5] w-full overflow-hidden ring-1 ring-black/10 shadow-[inset_0_1px_6px_rgba(26,23,20,0.2)]">
           <Image
             src="/hero-still-life.jpg"
@@ -57,6 +62,7 @@ export function StillLifeArtwork({
       />
 
       <div className="relative aspect-[4/5] w-full overflow-hidden">
+        <BotanicalButterfly className="absolute top-3 right-3 z-10 size-8 sm:size-9 rotate-12 opacity-90" />
         <Image
           src="/hero-still-life.jpg"
           alt="Dutch floral still life painting"

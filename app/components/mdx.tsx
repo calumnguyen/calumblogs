@@ -76,12 +76,36 @@ function Signature({
   );
 }
 
+/** True when the link's children include text or an image with alt text. */
+function hasReadableText(node: React.ReactNode): boolean {
+  if (typeof node === "string") return node.trim().length > 0;
+  if (typeof node === "number") return true;
+  if (Array.isArray(node)) return node.some(hasReadableText);
+  if (React.isValidElement<{ alt?: string; children?: React.ReactNode }>(node)) {
+    if (typeof node.props.alt === "string" && node.props.alt.trim()) return true;
+    return hasReadableText(node.props.children);
+  }
+  return false;
+}
+
+function linkLabel(href?: string): string {
+  if (!href) return "Link";
+  try {
+    const host = new URL(href).hostname.replace(/^www\./, "");
+    return `Open ${host}`;
+  } catch {
+    return `Open ${href}`;
+  }
+}
+
 const components = {
+  // The page already has its <h1> (the title), so a "# heading" inside a
+  // post renders as <h2>, keeping one h1 per page.
   h1: ({
     className,
     ...props
   }: React.HTMLAttributes<HTMLHeadingElement>): React.JSX.Element => (
-    <h1
+    <h2
       className={cn(
         "mt-8 mb-4 scroll-m-20 text-3xl sm:text-4xl font-normal tracking-tight",
         className,
@@ -133,17 +157,22 @@ const components = {
   a: ({
     className,
     href,
+    children,
     ...props
   }: React.AnchorHTMLAttributes<HTMLAnchorElement>): React.JSX.Element => (
     <Link
       href={href ?? "#"}
+      // An image-only link with no alt text still needs a name (2.4.4).
+      aria-label={hasReadableText(children) ? undefined : linkLabel(href)}
       className={cn(
         "underline underline-offset-4 transition-opacity hover:opacity-75",
         className,
       )}
       style={{ color: "var(--accent-rose)" }}
       {...props}
-    />
+    >
+      {children}
+    </Link>
   ),
   p: ({
     className,

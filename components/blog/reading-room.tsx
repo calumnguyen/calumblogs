@@ -3,7 +3,14 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Play, Pause, Volume2 } from 'lucide-react';
+import { ArrowLeft, Play, Pause } from 'lucide-react';
+import {
+  AudioBreezeIcon,
+  QuillLeafIcon,
+  VerseSprigIcon,
+} from '@/components/botanical/botanical-icons';
+import { VineDivider } from '@/components/botanical/botanical-dividers';
+import { ReadingColophon } from '@/components/botanical/reading-colophon';
 import { useVariant } from '@/components/theme/variant-provider';
 import { SaveButton } from '@/components/account/save-button';
 import {
@@ -91,7 +98,10 @@ export function ReadingRoom({
         />
       ) : null}
 
-      <article className="relative mx-auto max-w-3xl px-6 sm:px-10 pt-10 sm:pt-14 pb-8">
+      <article
+        className="relative mx-auto max-w-3xl px-6 sm:px-10 pt-10 sm:pt-14 pb-8"
+        lang={post.lang === 'vi' ? 'vi' : undefined}
+      >
         <div className="mb-8 flex items-center justify-between gap-4">
           <Link
             href={post.kind === 'archive' ? '/about' : '/blogs'}
@@ -133,17 +143,26 @@ export function ReadingRoom({
           ) : null}
 
           <p
-            className="mt-5 text-[13px]"
+            className={`mt-5 inline-flex items-center gap-2 text-[13px] ${
+              isCenteredPoem ? 'justify-center' : ''
+            }`}
             style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
           >
-            {[
-              post.location,
-              post.date ? formatShortDate(post.date) : null,
-              formatLangLabel(post.lang),
-              `${String(post.readingMinutes)} min read`,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
+            {isPoem ? (
+              <VerseSprigIcon className="size-4 opacity-90" />
+            ) : (
+              <QuillLeafIcon className="size-4 opacity-90" />
+            )}
+            <span>
+              {[
+                post.location,
+                post.date ? formatShortDate(post.date) : null,
+                formatLangLabel(post.lang),
+                `${String(post.readingMinutes)} min read`,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
           </p>
 
           {post.audio ? (
@@ -176,7 +195,7 @@ export function ReadingRoom({
                   <Play className="size-3 translate-x-[0.5px]" />
                 )}
               </button>
-              <Volume2 className="size-3.5" style={{ color: 'var(--accent)' }} />
+              <AudioBreezeIcon className="size-3.5" style={{ color: 'var(--accent)' }} />
               <span>
                 {isPlayingDemo
                   ? 'Playing voice memo · 0:42 / 1:18 (demo)'
@@ -248,13 +267,19 @@ export function ReadingRoom({
           </div>
         ) : null}
 
+        {post.kind === 'archive' ? null : <ReadingColophon />}
+
         {/* Equal-height borderless Prev / Next Navigation */}
         {prevPost || nextPost ? (
-          <nav
-            className="mt-16 grid grid-cols-1 sm:grid-cols-2 gap-6 border-t pt-8"
-            style={{ borderColor: 'var(--border)' }}
-            aria-label="Adjacent writings"
-          >
+          <>
+            {post.kind === 'archive' ? (
+              <VineDivider variant="bud" className="mt-14 mb-4 opacity-80" />
+            ) : null}
+            <nav
+              className={`${post.kind === 'archive' ? 'pt-6' : 'mt-8 border-t pt-8'} grid grid-cols-1 sm:grid-cols-2 gap-6`}
+              style={post.kind === 'archive' ? undefined : { borderColor: 'var(--border)' }}
+              aria-label="Adjacent writings"
+            >
             <div>
               {prevPost ? (
                 <Link href={`/blogs/${prevPost.slug}`} className="group block">
@@ -293,6 +318,7 @@ export function ReadingRoom({
               ) : null}
             </div>
           </nav>
+          </>
         ) : null}
       </article>
     </main>

@@ -8,18 +8,25 @@ import { AudienceSwitch } from '@/components/audience/audience-switch';
 import { AccountButton } from '@/components/account/account-button';
 import { AUDIENCE_HOME, type Audience } from '@/lib/audience';
 import { useScrollHide } from '@/lib/use-scroll-hide';
-import { MementoLogo } from './memento-logo';
+import { BotanicalLogo } from '@/components/botanical/botanical-logo';
+import {
+  BriefcaseFernIcon,
+  MailPetalIcon,
+  ReadingLampIcon,
+} from '@/components/botanical/botanical-icons';
 
 interface NavItem {
   label: string;
   href: string;
   match: (pathname: string) => boolean;
+  icon: 'writing' | 'work' | 'contact';
 }
 
 const WRITING: NavItem = {
   label: 'Writing',
   href: '/blogs',
   match: (p) => p.startsWith('/blogs'),
+  icon: 'writing',
 };
 function isBackground(p: string): boolean {
   return (
@@ -34,11 +41,13 @@ const WORK: NavItem = {
   label: 'Work',
   href: '/about',
   match: (p) => p.startsWith('/work') || isBackground(p),
+  icon: 'work',
 };
 const CONTACT: NavItem = {
   label: 'Contact',
   href: '/contact',
   match: (p) => p.startsWith('/contact'),
+  icon: 'contact',
 };
 
 /** Each path gets only the doors it needs. */
@@ -48,7 +57,7 @@ function navFor(audience: Audience | null | undefined, pathname: string): NavIte
       return [{ ...WRITING, label: 'Reading room' }, CONTACT];
     case 'recruiter':
       return [
-        { label: 'Overview', href: '/work', match: (p) => p.startsWith('/work') },
+        { label: 'Overview', href: '/work', match: (p) => p.startsWith('/work'), icon: 'work' },
         { ...WORK, label: 'Background', match: isBackground },
         CONTACT,
       ];
@@ -119,7 +128,7 @@ export function SiteHeader(): React.JSX.Element {
           className="order-1 mr-auto flex min-w-0 items-center gap-2.5 py-1 transition-opacity hover:opacity-75"
           style={{ color: 'var(--ink)' }}
         >
-          <MementoLogo className="size-6 shrink-0" />
+          <BotanicalLogo variant="mark" className="size-8 shrink-0" />
           <span
             className="text-xl sm:text-2xl italic tracking-tight"
             style={{ fontFamily: 'var(--font-body)', color: 'var(--ink)' }}
@@ -145,18 +154,25 @@ export function SiteHeader(): React.JSX.Element {
             >
               {items.map((item) => {
                 const active = item.match(pathname);
+                const NavIcon =
+                  item.icon === 'writing'
+                    ? ReadingLampIcon
+                    : item.icon === 'work'
+                      ? BriefcaseFernIcon
+                      : MailPetalIcon;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
-                    className="-mx-1.5 px-1.5 py-2.5 sm:mx-0 sm:px-0 sm:py-1 text-[13.5px] sm:text-sm font-medium whitespace-nowrap transition-colors duration-200 hover:text-[var(--ink)]"
+                    className="-mx-1.5 px-1.5 py-2.5 sm:mx-0 sm:px-0 sm:py-1 inline-flex items-center gap-1 sm:gap-1.5 text-[13.5px] sm:text-sm font-medium whitespace-nowrap transition-colors duration-200 hover:text-[var(--ink)]"
                     style={{
                       fontFamily: 'var(--font-ui)',
                       color: active ? 'var(--ink)' : 'var(--muted)',
                     }}
                   >
-                    {item.label}
+                    <NavIcon className="size-3.5 sm:size-4 opacity-85" />
+                    <span>{item.label}</span>
                   </Link>
                 );
               })}

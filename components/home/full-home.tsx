@@ -4,7 +4,13 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Volume2, Shuffle } from 'lucide-react';
+import {
+  AudioBreezeIcon,
+  CompassMossIcon,
+  QuillLeafIcon,
+  VerseSprigIcon,
+} from '@/components/botanical/botanical-icons';
+import { BotanicalCorner, VineDivider } from '@/components/botanical/botanical-dividers';
 import { useVariant } from '@/components/theme/variant-provider';
 import { StillLifeArtwork } from '@/components/hero/still-life-artwork';
 import {
@@ -137,7 +143,7 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
                   className="inline-flex items-center gap-1.5 underline underline-offset-4 transition-colors hover:text-[var(--accent-rose)] cursor-pointer"
                   style={{ color: 'var(--ink)' }}
                 >
-                  <Shuffle className="size-3.5" />
+                  <CompassMossIcon className="size-3.5" />
                   <span>Random note</span>
                 </button>
                 <a
@@ -154,17 +160,22 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
         {/* Clean Filter Row */}
         <div
           id="writings"
-          className="mt-16 flex items-center gap-6 border-b scroll-mt-20"
+          className="mt-16 flex items-center gap-4 sm:gap-6 border-b scroll-mt-20"
           style={{ borderColor: 'var(--border)', fontFamily: 'var(--font-ui)' }}
         >
           {(
             [
-              { id: 'all', label: `All (${String(counts.all)})` },
-              { id: 'note', label: `Notes (${String(counts.note)})` },
-              { id: 'poem', label: `Poems (${String(counts.poem)})` },
-            ] as { id: CategoryTab; label: string }[]
+              { id: 'all', label: `All (${String(counts.all)})`, Icon: CompassMossIcon },
+              { id: 'note', label: `Notes (${String(counts.note)})`, Icon: QuillLeafIcon },
+              { id: 'poem', label: `Poems (${String(counts.poem)})`, Icon: VerseSprigIcon },
+            ] as {
+              id: CategoryTab;
+              label: string;
+              Icon: typeof CompassMossIcon;
+            }[]
           ).map((tab) => {
             const active = category === tab.id;
+            const TabIcon = tab.Icon;
             return (
               <button
                 key={tab.id}
@@ -172,12 +183,15 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
                 onClick={() => {
                   setCategory(tab.id);
                 }}
-                className="relative pb-3 text-sm font-medium transition-colors cursor-pointer"
+                className="relative pb-3 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer"
                 style={{
                   color: active ? 'var(--ink)' : 'var(--muted)',
                 }}
               >
-                <span>{tab.label}</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <TabIcon className="size-4 opacity-85" />
+                  <span>{tab.label}</span>
+                </span>
                 {active ? (
                   <span
                     className="absolute inset-x-0 -bottom-px h-[1.5px]"
@@ -211,6 +225,7 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
                 <h2
                   className="text-2xl sm:text-3xl font-normal tracking-tight group-hover:text-[var(--accent-rose)] transition-colors"
                   style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+                  lang={featured.lang === 'vi' ? 'vi' : undefined}
                 >
                   {featured.title}
                 </h2>
@@ -250,9 +265,12 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
         {/* Poetic Pull-Quote Interlude */}
         {remainingBatch.length > 0 ? (
           <div
-            className="my-14 border-y py-10 text-center"
+            className="relative my-14 border-y py-10 text-center"
             style={{ borderColor: 'var(--border)' }}
           >
+            <BotanicalCorner position="tl" className="absolute top-2 left-2 opacity-50" />
+            <BotanicalCorner position="br" className="absolute bottom-2 right-2 opacity-50" />
+            <VineDivider variant="sprig" className="mb-5 opacity-75" />
             <Link
               href="/blogs/pathetic-confession"
               className="group inline-block max-w-2xl space-y-3"
@@ -349,7 +367,7 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
               className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent-rose)] cursor-pointer"
               style={{ color: 'var(--ink-soft)' }}
             >
-              <Shuffle className="size-3.5" />
+              <CompassMossIcon className="size-3.5" />
               <span>Random entry</span>
             </button>
             <a
@@ -376,10 +394,11 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
       >
         <aside className="lg:col-span-3 lg:sticky lg:top-24 lg:self-start space-y-5">
           <p
-            className="text-[13px] font-medium"
+            className="inline-flex items-center gap-2 text-[13px] font-medium"
             style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent)' }}
           >
-            Train of thoughts
+            <QuillLeafIcon className="size-4" />
+            <span>Train of thoughts</span>
           </p>
 
           <div
@@ -388,12 +407,17 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
           >
             {(
               [
-                { id: 'all', label: `All (${String(counts.all)})` },
-                { id: 'note', label: `Notes (${String(counts.note)})` },
-                { id: 'poem', label: `Poems (${String(counts.poem)})` },
-              ] as { id: CategoryTab; label: string }[]
+                { id: 'all', label: `All (${String(counts.all)})`, Icon: CompassMossIcon },
+                { id: 'note', label: `Notes (${String(counts.note)})`, Icon: QuillLeafIcon },
+                { id: 'poem', label: `Poems (${String(counts.poem)})`, Icon: VerseSprigIcon },
+              ] as {
+                id: CategoryTab;
+                label: string;
+                Icon: typeof CompassMossIcon;
+              }[]
             ).map((tab) => {
               const active = category === tab.id;
+              const TabIcon = tab.Icon;
               return (
                 <button
                   key={tab.id}
@@ -407,13 +431,7 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
                   }}
                 >
                   <span className="inline-flex items-center gap-2">
-                    {active ? (
-                      <span
-                        className="inline-block size-1.5 rounded-full"
-                        style={{ backgroundColor: 'var(--accent-rose)' }}
-                        aria-hidden="true"
-                      />
-                    ) : null}
+                    <TabIcon className={`size-4 ${active ? 'opacity-100' : 'opacity-65'}`} />
                     <span>{tab.label}</span>
                   </span>
                 </button>
@@ -445,11 +463,12 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
                       <h2
                         className="text-xl sm:text-2xl font-normal truncate transition-colors group-hover:text-[var(--accent-rose)]"
                         style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+                        lang={item.lang === 'vi' ? 'vi' : undefined}
                       >
                         {item.title}
                       </h2>
                       {item.audio ? (
-                        <Volume2
+                        <AudioBreezeIcon
                           className="size-3.5 shrink-0 translate-y-0.5"
                           style={{ color: 'var(--accent)' }}
                           aria-label="Contains audio"
@@ -505,7 +524,7 @@ function ZineGridEntry({
           <span>·</span>
           <span>{kindLabel(item.kind)}</span>
           {item.audio ? (
-            <Volume2
+            <AudioBreezeIcon
               className="size-3"
               style={{ color: 'var(--accent)' }}
               aria-label="Contains audio"

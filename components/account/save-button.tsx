@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Bookmark, BookmarkCheck } from 'lucide-react';
+import { PressedFlowerIcon } from '@/components/botanical/botanical-icons';
 import { useAccount } from './account-provider';
 
 interface SaveButtonProps {
@@ -20,7 +20,6 @@ export function SaveButton({
 }: SaveButtonProps): React.JSX.Element {
   const { isSaved, toggleSave } = useAccount();
   const saved = isSaved(slug);
-  const Icon = saved ? BookmarkCheck : Bookmark;
 
   if (variant === 'icon') {
     return (
@@ -37,7 +36,7 @@ export function SaveButton({
         aria-label={saved ? `Remove “${title}” from saved` : `Save “${title}”`}
         title={saved ? 'Saved' : 'Save for later'}
       >
-        <Icon className="size-4" />
+        <PressedFlowerIcon className={`size-4 ${saved ? 'scale-110' : ''} transition-transform`} />
       </button>
     );
   }
@@ -56,7 +55,7 @@ export function SaveButton({
       }}
       aria-pressed={saved}
     >
-      <Icon className="size-3.5" />
+      <PressedFlowerIcon className="size-3.5" />
       <span>{saved ? 'Saved' : 'Save for later'}</span>
     </button>
   );

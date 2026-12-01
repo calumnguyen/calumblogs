@@ -2,7 +2,10 @@
 
 import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { Moon, Sun } from 'lucide-react';
+import {
+  CrescentVineIcon,
+  SunCanopyIcon,
+} from '@/components/botanical/botanical-icons';
 import { useScrollHide } from '@/lib/use-scroll-hide';
 import { useVariant } from './variant-provider';
 
@@ -41,7 +44,7 @@ export function VariantSwitcher(): React.JSX.Element | null {
 
   return (
     <div
-      className="variant-switcher fixed right-3 sm:right-4 z-50 inline-flex items-center rounded-full border p-0.5 shadow-lg backdrop-blur-md transition-[opacity,transform] duration-300 ease-out sm:opacity-70 sm:hover:opacity-100"
+      className="variant-switcher fixed right-3 sm:right-4 z-50 inline-flex items-center rounded-full border p-0.5 shadow-lg backdrop-blur-md transition-[opacity,transform] duration-300 ease-out"
       style={{
         bottom: 'max(0.75rem, env(safe-area-inset-bottom))',
         transform: tucked ? 'translateY(calc(100% + 1.5rem))' : undefined,
@@ -51,7 +54,7 @@ export function VariantSwitcher(): React.JSX.Element | null {
         borderColor: 'var(--border)',
       }}
       role="group"
-      aria-label="Demo style switcher"
+      aria-label="Color theme"
     >
       <button
         type="button"
@@ -67,7 +70,7 @@ export function VariantSwitcher(): React.JSX.Element | null {
         aria-pressed={variant === 'midnight'}
         title="Dark mode"
       >
-        <Moon className="size-4 sm:size-3.5" aria-hidden="true" />
+        <CrescentVineIcon className="size-4 sm:size-4" aria-hidden="true" />
         <span className="hidden sm:inline">01 Midnight</span>
         <span className="sr-only">Midnight (dark mode)</span>
       </button>
@@ -85,7 +88,7 @@ export function VariantSwitcher(): React.JSX.Element | null {
         aria-pressed={variant === 'paper'}
         title="Light mode"
       >
-        <Sun className="size-4 sm:size-3.5" aria-hidden="true" />
+        <SunCanopyIcon className="size-4 sm:size-4" aria-hidden="true" />
         <span className="hidden sm:inline">02 Letters</span>
         <span className="sr-only">Letters (light mode)</span>
       </button>

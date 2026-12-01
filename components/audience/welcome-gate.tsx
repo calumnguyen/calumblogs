@@ -2,14 +2,14 @@
 
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
 import {
-  ArrowRight,
-  BookOpen,
-  BriefcaseBusiness,
-  LayoutGrid,
-  Send,
-  type LucideIcon,
-} from 'lucide-react';
+  BriefcaseFernIcon,
+  CompassMossIcon,
+  MailPetalIcon,
+  ReadingLampIcon,
+} from '@/components/botanical/botanical-icons';
+import { VineDivider } from '@/components/botanical/botanical-dividers';
 import { AUDIENCE_OPTIONS, type Audience } from '@/lib/audience';
 import { RotatingQuote } from './rotating-quote';
 
@@ -28,11 +28,14 @@ function saigonTime(): string {
   }).format(new Date());
 }
 
-const LOOK: Record<Audience, { icon: LucideIcon; tint: string }> = {
-  recruiter: { icon: BriefcaseBusiness, tint: 'var(--accent-amber)' },
-  reader: { icon: BookOpen, tint: 'var(--accent-rose)' },
-  contact: { icon: Send, tint: 'var(--accent)' },
-  all: { icon: LayoutGrid, tint: 'var(--ink-soft)' },
+const LOOK: Record<
+  Audience,
+  { icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>; tint: string }
+> = {
+  recruiter: { icon: BriefcaseFernIcon, tint: 'var(--accent-amber)' },
+  reader: { icon: ReadingLampIcon, tint: 'var(--accent-rose)' },
+  contact: { icon: MailPetalIcon, tint: 'var(--accent)' },
+  all: { icon: CompassMossIcon, tint: 'var(--ink-soft)' },
 };
 
 const soft = (color: string, pct: number): string =>
@@ -59,23 +62,6 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
     };
   }, []);
 
-  // Keys 1–4 pick an option.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      // Not while the human check or a dialog is on top.
-      if (document.documentElement.dataset.gate === 'pending') return;
-      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
-      const target = e.target as HTMLElement | null;
-      if (target?.closest('input, textarea, [contenteditable="true"]')) return;
-      const opt = AUDIENCE_OPTIONS[Number(e.key) - 1];
-      if (opt) onChoose(opt.id);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [onChoose]);
 
   return (
     <main className="audience-gate mx-auto flex min-h-[calc(100svh-4.5rem)] max-w-3xl flex-col justify-center px-5 sm:px-10 py-6 sm:py-12">
@@ -101,6 +87,8 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
 
       <RotatingQuote size="lg" />
 
+      <VineDivider variant="sprig" className="hidden sm:flex mt-6 opacity-75" />
+
       <motion.section
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -110,13 +98,13 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
       >
         <div className="mb-4 sm:mb-5 flex items-center gap-4">
           <span className="h-px flex-1" style={{ backgroundColor: 'var(--border)' }} />
-          <h2
+          <h1
             id="who-heading"
             className="text-[13px] font-medium"
             style={{ fontFamily: 'var(--font-ui)', color: 'var(--ink-soft)' }}
           >
             Before you come in — what brings you here?
-          </h2>
+          </h1>
           <span className="h-px flex-1" style={{ backgroundColor: 'var(--border)' }} />
         </div>
 
@@ -137,7 +125,7 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
                 onClick={() => {
                   onChoose(opt.id);
                 }}
-                className="welcome-card group relative flex items-center gap-3.5 overflow-hidden rounded-2xl border px-4 py-3.5 text-left sm:flex-col sm:items-stretch sm:gap-0 sm:p-5 transition-colors duration-300 cursor-pointer focus-visible:outline-none"
+                className="welcome-card group relative flex items-center gap-3.5 overflow-hidden rounded-2xl border px-4 py-3.5 text-left sm:flex-col sm:items-stretch sm:gap-0 sm:p-5 transition-colors duration-300 cursor-pointer"
                 style={
                   {
                     '--tint': tint,
@@ -159,21 +147,11 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
 
                 <span className="relative flex shrink-0 items-start justify-between">
                   <span
-                    className="flex size-9 sm:size-10 items-center justify-center rounded-xl"
+                    className="flex size-10 sm:size-11 items-center justify-center rounded-xl"
                     style={{ backgroundColor: soft(tint, 14), color: tint }}
                   >
-                    <Icon className="size-[18px]" strokeWidth={1.75} />
+                    <Icon className="size-8 sm:size-9" aria-hidden={true} />
                   </span>
-                  <kbd
-                    className="hidden sm:inline-flex h-6 min-w-6 items-center justify-center rounded-md border px-1.5 text-[11px] tabular-nums"
-                    style={{
-                      fontFamily: 'var(--font-ui)',
-                      borderColor: 'var(--border)',
-                      color: 'var(--muted)',
-                    }}
-                  >
-                    {i + 1}
-                  </kbd>
                 </span>
 
                 <span className="relative min-w-0 flex-1 sm:mt-5 sm:flex-none">
@@ -194,6 +172,7 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
                 <ArrowRight
                   className="relative size-4 shrink-0 sm:hidden"
                   style={{ color: 'var(--muted)' }}
+                  aria-hidden="true"
                 />
 
                 <span className="relative mt-auto hidden items-end justify-between gap-3 pt-5 sm:flex">
@@ -212,7 +191,7 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
                       </span>
                     ))}
                   </span>
-                  <span className="welcome-arrow flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-300">
+                  <span aria-hidden="true" className="welcome-arrow flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-300">
                     <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
                   </span>
                 </span>
@@ -225,8 +204,7 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
           className="mt-6 text-center text-[12px]"
           style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
         >
-          You can change this anytime from the top bar
-          <span className="hidden sm:inline"> · or press 1–4</span>.
+          You can change this anytime from the top bar.
         </p>
       </motion.section>
     </main>

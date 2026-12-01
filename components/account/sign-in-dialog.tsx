@@ -1,19 +1,18 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, ArrowUpRight, KeyRound, Lock, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, KeyRound, X } from 'lucide-react';
+import { useDialogFocus } from '@/lib/use-dialog-focus';
 
 interface SignInDialogProps {
   open: boolean;
   reason?: string;
-  initialMode: 'visitor' | 'author';
   onClose: () => void;
   onSignedIn: (email: string) => void;
-  onAuthorSignedIn: () => void;
   refresh: () => Promise<string | null>;
 }
 
-type Step = 'email' | 'key' | 'author';
+type Step = 'email' | 'key';
 
 interface Preview {
   code: string;
@@ -56,10 +55,8 @@ const fieldStyle: React.CSSProperties = {
 export function SignInDialog({
   open,
   reason,
-  initialMode,
   onClose,
   onSignedIn,
-  onAuthorSignedIn,
   refresh,
 }: SignInDialogProps): React.JSX.Element | null {
   const [step, setStep] = useState<Step>('email');
@@ -70,14 +67,12 @@ export function SignInDialog({
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [cooldown, setCooldown] = useState(0);
-  const [passcode, setPasscode] = useState('');
 
   // Reset each time it opens; prefill the email used last time.
   useEffect(() => {
     if (!open) return;
-    setStep(initialMode === 'author' ? 'author' : 'email');
+    setStep('email');
     setCode('');
-    setPasscode('');
     setError('');
     setPreview(null);
     setBusy(false);
@@ -87,7 +82,7 @@ export function SignInDialog({
     } catch {
       // ignore
     }
-  }, [open, initialMode]);
+  }, [open]);
 
   // Resend countdown.
   useEffect(() => {
@@ -100,17 +95,8 @@ export function SignInDialog({
     };
   }, [cooldown]);
 
-  // Esc to close.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [open, onClose]);
+  // Focus moves in, Tab stays in, Esc closes, focus returns to the opener.
+  const panelRef = useDialogFocus<HTMLDivElement>(open, onClose);
 
   // While waiting for the key, notice if they clicked the emailed link elsewhere.
   useEffect(() => {
@@ -170,31 +156,6 @@ export function SignInDialog({
     }
   };
 
-  const submitPasscode = async (e: React.FormEvent): Promise<void> => {
-    e.preventDefault();
-    if (busy || !passcode.trim()) return;
-    setBusy(true);
-    setError('');
-    try {
-      const res = await fetch('/api/admin/auth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: passcode }),
-      });
-      if (!res.ok) {
-        const data = (await res.json()) as { error?: string };
-        setError(data.error ?? 'Wrong passcode.');
-        setPasscode('');
-        setBusy(false);
-        return;
-      }
-      onAuthorSignedIn();
-    } catch {
-      setError('Network hiccup. Try again.');
-      setBusy(false);
-    }
-  };
-
   const switchTo = (next: Step): void => {
     setStep(next);
     setError('');
@@ -204,7 +165,6 @@ export function SignInDialog({
   const heading: Record<Step, string> = {
     email: 'Come in with a magic key',
     key: 'Check your inbox',
-    author: 'Author sign-in',
   };
 
   const submitKey = async (value: string): Promise<void> => {
@@ -238,15 +198,16 @@ export function SignInDialog({
       aria-modal="true"
       aria-labelledby="signin-title"
     >
-      <button
-        type="button"
-        aria-label="Close"
+      {/* Backdrop: click to close (keyboard users have Esc and the X). */}
+      <div
+        aria-hidden="true"
         className="absolute inset-0 cursor-default"
         style={{ backgroundColor: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(2px)' }}
         onClick={onClose}
       />
 
       <div
+        ref={panelRef}
         className="relative w-full max-w-sm rounded-md border p-7 space-y-5"
         style={{
           backgroundColor: 'var(--surface)',
@@ -264,11 +225,7 @@ export function SignInDialog({
         </button>
 
         <div className="space-y-2">
-          {step === 'author' ? (
-            <Lock className="size-5" style={{ color: 'var(--accent-rose)' }} />
-          ) : (
-            <KeyRound className="size-5" style={{ color: 'var(--accent-rose)' }} />
-          )}
+          <KeyRound className="size-5" style={{ color: 'var(--accent-rose)' }} aria-hidden="true" />
           <h2
             id="signin-title"
             className="text-2xl font-normal tracking-tight"
@@ -283,58 +240,11 @@ export function SignInDialog({
             {step === 'email'
               ? (reason ??
                 'No password. Leave your email and we’ll send a one-time key to save posts and write to Calum directly.')
-              : step === 'key'
-                ? `We sent a 6-digit key to ${email}. Type it here, or just tap the link in the email.`
-                : 'For Calum only. Enter your passcode to open the writing room.'}
+              : `We sent a 6-digit key to ${email}. Type it here, or just tap the link in the email.`}
           </p>
         </div>
 
-        {step === 'author' ? (
-          <form
-            onSubmit={(e) => {
-              void submitPasscode(e);
-            }}
-            className="space-y-3"
-          >
-            <input
-              type="password"
-              value={passcode}
-              onChange={(e) => {
-                setPasscode(e.target.value);
-              }}
-              placeholder="Passcode"
-              autoComplete="current-password"
-              autoFocus
-              required
-              className="w-full rounded-full border px-4 py-2.5 text-base sm:text-sm outline-none"
-              style={fieldStyle}
-              aria-label="Author passcode"
-            />
-            <button
-              type="submit"
-              disabled={busy}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
-              style={{
-                fontFamily: 'var(--font-ui)',
-                backgroundColor: 'var(--ink)',
-                color: 'var(--bg)',
-              }}
-            >
-              <span>{busy ? 'Unlocking…' : 'Enter writing room'}</span>
-              <ArrowRight className="size-3.5" />
-            </button>
-            <button
-              type="button"
-              className="w-full text-center text-[13px] hover:text-[var(--ink)] cursor-pointer"
-              style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
-              onClick={() => {
-                switchTo('email');
-              }}
-            >
-              ← Not Calum? Sign in as a visitor
-            </button>
-          </form>
-        ) : step === 'email' ? (
+        {step === 'email' ? (
           <form
             onSubmit={(e) => {
               void requestKey(e);
@@ -368,26 +278,6 @@ export function SignInDialog({
               <span>{busy ? 'Sending…' : 'Send my key'}</span>
               <ArrowRight className="size-3.5" />
             </button>
-            <p
-              className="border-t pt-3 text-center text-[13px]"
-              style={{
-                fontFamily: 'var(--font-ui)',
-                borderColor: 'var(--border)',
-                color: 'var(--muted)',
-              }}
-            >
-              Are you Calum?{' '}
-              <button
-                type="button"
-                className="underline underline-offset-2 hover:text-[var(--ink)] cursor-pointer"
-                style={{ color: 'var(--ink-soft)' }}
-                onClick={() => {
-                  switchTo('author');
-                }}
-              >
-                Author sign-in
-              </button>
-            </p>
           </form>
         ) : (
           <div className="space-y-3">

@@ -2,23 +2,40 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Inbox, KeyRound, LogOut, PenLine } from 'lucide-react';
+import { Bookmark, Inbox, KeyRound, LogOut, PenLine, UserRound } from 'lucide-react';
 import { useAccount } from './account-provider';
 
+interface MenuItem {
+  href: string;
+  label: string;
+  icon: React.ReactNode;
+  badge?: number;
+}
+
+const iconClass = 'size-4 shrink-0';
+
 export function AccountButton(): React.JSX.Element | null {
-  const { email, author, saved, openSignIn, signOut } = useAccount();
+  const { email, author, saved, profile, openSignIn, signOut } = useAccount();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent): void => {
-      if (ref.current && !ref.current.contains(e.target as Node))
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') {
         setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     window.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('mousedown', onDown);
+      window.removeEventListener('keydown', onKey);
     };
   }, [open]);
 
@@ -35,19 +52,46 @@ export function AccountButton(): React.JSX.Element | null {
         }}
         className="-m-2 inline-flex items-center gap-1.5 p-2 sm:m-0 sm:px-0 sm:py-1 text-sm font-medium whitespace-nowrap transition-colors hover:text-[var(--ink)] cursor-pointer"
         style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
-        title="Sign in with a magic key"
+        aria-label="Sign in"
       >
-        <KeyRound className="size-3.5" />
-        <span className="hidden sm:inline">Sign in</span>
+        <KeyRound className="size-3.5" aria-hidden="true" />
+        <span className="hidden sm:inline" aria-hidden="true">
+          Sign in
+        </span>
       </button>
     );
   }
 
-  const initial = author ? 'C' : (email ?? '?').charAt(0).toUpperCase();
+  const named = profile.name.trim();
+  const initial = author ? 'C' : (named ? named : (email ?? '?')).charAt(0).toUpperCase();
+
+  const items: MenuItem[] = [
+    ...(author
+      ? [
+          { href: '/write', label: 'Writing room', icon: <PenLine className={iconClass} /> },
+          { href: '/write?tab=inbox', label: 'Inbox', icon: <Inbox className={iconClass} /> },
+        ]
+      : []),
+    ...(email
+      ? [
+          {
+            href: '/account#saved',
+            label: 'Saved',
+            icon: <Bookmark className={iconClass} />,
+            badge: saved.length,
+          },
+          { href: '/account', label: 'Account', icon: <UserRound className={iconClass} /> },
+        ]
+      : []),
+  ];
+
+  const rowClass =
+    'flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-[14px] transition-colors hover:bg-[var(--surface-elevated)] cursor-pointer';
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative z-50">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => {
           setOpen((v) => !v);
@@ -57,148 +101,62 @@ export function AccountButton(): React.JSX.Element | null {
           fontFamily: 'var(--font-ui)',
           borderColor: author ? 'var(--accent-rose)' : 'var(--border-strong)',
           backgroundColor: 'var(--surface-elevated)',
-          color: author ? 'var(--accent-rose)' : 'var(--ink)',
+          color: 'var(--ink)',
         }}
         aria-expanded={open}
-        aria-label={author ? 'Author account' : 'Your account'}
+        aria-controls="account-panel"
+        aria-label={author ? 'Author menu' : 'Account menu'}
       >
         {initial}
       </button>
 
       {open ? (
         <div
-          className="absolute right-0 top-full mt-2 w-[min(16rem,calc(100vw-2rem))] rounded-md border p-3 shadow-xl"
+          id="account-panel"
+          className="absolute right-0 top-full z-50 mt-2 w-52 rounded-xl border p-1.5 shadow-xl"
           style={{
             backgroundColor: 'var(--surface)',
             borderColor: 'var(--border-strong)',
             fontFamily: 'var(--font-ui)',
           }}
         >
-          {author ? (
-            <div
-              className={email ? 'mb-3 border-b pb-3' : undefined}
-              style={{ borderColor: 'var(--border)' }}
-            >
-              <p
-                className="text-[12px] font-medium"
-                style={{ color: 'var(--accent-rose)' }}
-              >
-                Signed in as the author
-              </p>
-              <Link
-                href="/write"
-                onClick={() => {
-                  setOpen(false);
-                }}
-                className="mt-2 flex items-center gap-2 rounded px-1 py-1 -mx-1 text-[14px] hover:bg-[var(--surface-elevated)]"
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  color: 'var(--ink)',
-                }}
-              >
-                <PenLine
-                  className="size-3.5"
-                  style={{ color: 'var(--muted)' }}
-                />
-                Writing room
-              </Link>
-              <Link
-                href="/write?tab=inbox"
-                onClick={() => {
-                  setOpen(false);
-                }}
-                className="flex items-center gap-2 rounded px-1 py-1 -mx-1 text-[14px] hover:bg-[var(--surface-elevated)]"
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  color: 'var(--ink)',
-                }}
-              >
-                <Inbox className="size-3.5" style={{ color: 'var(--muted)' }} />
-                Inbox
-              </Link>
-            </div>
-          ) : null}
-
-          {email ? (
-            <>
-              <p
-                className="truncate text-[12px]"
-                style={{ color: 'var(--muted)' }}
-              >
-                {email}
-              </p>
-
-              <p
-                className="mt-3 mb-1.5 text-[12px] font-medium"
-                style={{ color: 'var(--accent)' }}
-              >
-                Saved · {saved.length}
-              </p>
-              {saved.length === 0 ? (
-                <p
-                  className="text-[13px] italic"
-                  style={{
-                    fontFamily: 'var(--font-body)',
-                    color: 'var(--muted)',
+          <ul>
+            {items.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={() => {
+                    setOpen(false);
                   }}
+                  className={rowClass}
+                  style={{ color: 'var(--ink)' }}
                 >
-                  Nothing yet — tap the bookmark on any piece.
-                </p>
-              ) : (
-                <ul className="max-h-56 overflow-y-auto -mx-1">
-                  {saved.map((p) => (
-                    <li key={p.slug}>
-                      <Link
-                        href={`/blogs/${p.slug}`}
-                        onClick={() => {
-                          setOpen(false);
-                        }}
-                        className="block truncate rounded px-1 py-1 text-[14px] hover:bg-[var(--surface-elevated)]"
-                        style={{
-                          fontFamily: 'var(--font-display)',
-                          color: 'var(--ink)',
-                        }}
-                      >
-                        {p.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </>
-          ) : null}
-
-          <div
-            className="mt-3 flex items-center justify-between border-t pt-3 text-[13px]"
-            style={{ borderColor: 'var(--border)' }}
+                  <span style={{ color: 'var(--muted)' }} aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  <span className="flex-1">{item.label}</span>
+                  {item.badge ? (
+                    <span className="tabular-nums text-[12px]" style={{ color: 'var(--muted)' }}>
+                      {item.badge}
+                    </span>
+                  ) : null}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="my-1 border-t" style={{ borderColor: 'var(--border)' }} />
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              void signOut();
+            }}
+            className={rowClass}
+            style={{ color: 'var(--ink-soft)' }}
           >
-            {email && !author ? (
-              <Link
-                href="/contact"
-                onClick={() => {
-                  setOpen(false);
-                }}
-                className="hover:text-[var(--ink)]"
-                style={{ color: 'var(--ink-soft)' }}
-              >
-                Message Calum
-              </Link>
-            ) : (
-              <span />
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                void signOut();
-              }}
-              className="inline-flex items-center gap-1 hover:text-[var(--ink)] cursor-pointer"
-              style={{ color: 'var(--muted)' }}
-            >
-              <LogOut className="size-3.5" />
-              Sign out
-            </button>
-          </div>
+            <LogOut className={iconClass} style={{ color: 'var(--muted)' }} aria-hidden="true" />
+            Sign out
+          </button>
         </div>
       ) : null}
     </div>

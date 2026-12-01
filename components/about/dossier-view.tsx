@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Eye, X, Play } from 'lucide-react';
+import { BriefcaseFernIcon } from '@/components/botanical/botanical-icons';
 import { useVariant } from '@/components/theme/variant-provider';
+import { useDialogFocus } from '@/lib/use-dialog-focus';
 import { CaseStudyList } from '@/components/work/case-study-list';
 import { CASE_STUDIES_PATH, type CaseStudySummary } from '@/lib/case-study-links';
 import {
@@ -36,6 +38,11 @@ export function DossierView({
     url: string;
   } | null>(null);
 
+  const closePreview = useCallback((): void => {
+    setPreviewSite(null);
+  }, []);
+  const previewRef = useDialogFocus<HTMLDivElement>(previewSite !== null, closePreview);
+
   const showEducation = activeTab === 'overview' || activeTab === 'education';
   const showExperience = activeTab === 'overview' || activeTab === 'experience';
   const showProjects = activeTab === 'overview' || activeTab === 'projects';
@@ -51,10 +58,11 @@ export function DossierView({
           className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start space-y-5"
         >
           <span
-            className="inline-block text-xs font-medium"
+            className="inline-flex items-center gap-2 text-xs font-medium"
             style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent)' }}
           >
-            Separate corner · Work &amp; Education
+            <BriefcaseFernIcon className="size-4.5" />
+            <span>Separate corner · Work &amp; Education</span>
           </span>
 
           <h1
@@ -74,7 +82,7 @@ export function DossierView({
           </p>
 
           {/* Sub-navigation Tabs */}
-          <div className="flex flex-wrap items-center gap-2 pt-2">
+          <div className="flex flex-wrap items-center gap-2 pt-2" role="group" aria-label="Show">
             {(
               [
                 { id: 'overview', label: 'All' },
@@ -91,7 +99,8 @@ export function DossierView({
                   onClick={() => {
                     setActiveTab(tab.id);
                   }}
-                  className="rounded-full border px-3.5 py-1 text-xs font-medium transition-all cursor-pointer"
+                  aria-pressed={active}
+                  className="rounded-full border px-3.5 py-2 sm:py-1 text-xs font-medium transition-all cursor-pointer"
                   style={{
                     fontFamily: 'var(--font-ui)',
                     backgroundColor: active
@@ -495,6 +504,7 @@ export function DossierView({
           }}
         >
           <div
+            ref={previewRef}
             className="w-full max-w-5xl overflow-hidden rounded-sm border shadow-2xl"
             style={{
               backgroundColor: 'var(--surface)',
@@ -540,7 +550,7 @@ export function DossierView({
             <div className="h-[70vh] w-full bg-white">
               <iframe
                 src={previewSite.url}
-                title={previewSite.name}
+                title={`Live preview of ${previewSite.name}`}
                 className="h-full w-full border-0"
               />
             </div>
