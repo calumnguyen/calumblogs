@@ -3,9 +3,9 @@
 import React, { useCallback, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { ArrowUpRight, Eye, X, Play } from 'lucide-react';
 import { BriefcaseFernIcon } from '@/components/botanical/botanical-icons';
+import { EditorialReveal } from '@/components/botanical/editorial-reveal';
 import { useVariant } from '@/components/theme/variant-provider';
 import { useDialogFocus } from '@/lib/use-dialog-focus';
 import { CaseStudyList } from '@/components/work/case-study-list';
@@ -51,37 +51,40 @@ export function DossierView({
     <main className="mx-auto max-w-6xl px-6 sm:px-10 lg:px-12 pt-12 sm:pt-16 pb-12">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
         {/* Sticky Left Column: Intro + Tabs */}
-        <motion.header
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start space-y-5"
-        >
-          <span
-            className="inline-flex items-center gap-2 text-xs font-medium"
-            style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent)' }}
-          >
-            <BriefcaseFernIcon className="size-4.5" />
-            <span>Separate corner · Work &amp; Education</span>
-          </span>
+        <header className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start space-y-5">
+          <EditorialReveal delay={0.04} y={10}>
+            <span
+              className="inline-flex items-center gap-2 text-xs font-medium"
+              style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent)' }}
+            >
+              <BriefcaseFernIcon className="size-4.5" />
+              <span>Separate corner · Work &amp; Education</span>
+            </span>
+          </EditorialReveal>
 
-          <h1
-            className="text-4xl sm:text-5xl font-normal tracking-tight leading-tight"
-            style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
-          >
-            Work &amp; Background
-          </h1>
+          <EditorialReveal delay={0.14}>
+            <h1
+              className="text-4xl sm:text-5xl font-normal tracking-tight leading-tight"
+              style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+            >
+              Work &amp; Background
+            </h1>
+          </EditorialReveal>
 
-          <p
+          <EditorialReveal
+            as="p"
+            delay={0.26}
             className="text-base leading-relaxed"
-            style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}
           >
-            USC &apos;22 (Philosophy, Politics &amp; Law; French). Former
-            restaurant GM in California; now building infrastructure and web
-            products between Pasadena and Saigon.
-          </p>
+            <span style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
+              USC &apos;22 (Philosophy, Politics &amp; Law; French). Former
+              restaurant GM in California; now building infrastructure and web
+              products between Pasadena and Saigon.
+            </span>
+          </EditorialReveal>
 
           {/* Sub-navigation Tabs */}
+          <EditorialReveal delay={0.36} y={8}>
           <div className="flex flex-wrap items-center gap-2 pt-2" role="group" aria-label="Show">
             {(
               [
@@ -115,7 +118,8 @@ export function DossierView({
               );
             })}
           </div>
-        </motion.header>
+          </EditorialReveal>
+        </header>
 
         {/* Right Column: Sections */}
         <div className="lg:col-span-8 space-y-16">

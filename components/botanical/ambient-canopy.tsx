@@ -35,8 +35,9 @@ const FIREFLIES: {
 
 /**
  * Mobile-first asymmetric background atmosphere:
- * dappled canopy light / midnight fireflies + a subtle top-right
- * Philodendron Pink Princess leaf cluster sitting behind page content (`z-0`).
+ * keeps dappled canopy light / midnight fireflies behind content (`-z-10`)
+ * while elevating the top-right Philodendron Pink Princess leaf cluster to `z-20`
+ * so it layers gracefully in front of the hero painting (yet below `SiteHeader`'s `z-30`).
  */
 export function AmbientCanopy({
   paused = false,
@@ -73,88 +74,96 @@ export function AmbientCanopy({
   );
 
   return (
-    <div
-      aria-hidden="true"
-      data-botanical-paused={paused ? 'true' : undefined}
-      className={`pointer-events-none fixed inset-0 -z-10 overflow-hidden ${className}`}
-    >
-      {/* Dappled sage canopy glow (top-left) */}
+    <>
       <div
-        className="botanical-ambient botanical-breathe absolute -top-32 -left-28 h-[34rem] w-[34rem] rounded-full blur-3xl"
-        style={{
-          background:
-            'radial-gradient(circle at 45% 45%, var(--accent-soft) 0%, transparent 68%)',
-        }}
-      />
-
-      {/* Warm afternoon / candlelit umber glow (bottom-right) */}
-      <div
-        className="botanical-ambient botanical-breathe-alt absolute -bottom-36 -right-24 h-[32rem] w-[32rem] rounded-full blur-3xl"
-        style={{
-          background:
-            'radial-gradient(circle at 55% 55%, rgba(184, 148, 94, 0.12) 0%, transparent 70%)',
-        }}
-      />
-
-      {/* 02 Letters: afternoon dappled leaf shadows drifting softly across paper */}
-      {isPaper ? (
-        <>
-          <div
-            className="botanical-ambient botanical-shadow-drift absolute top-[18%] right-[12%] h-72 w-96 rounded-[45%_55%_60%_40%] blur-3xl opacity-[0.06]"
-            style={{ backgroundColor: '#4c5e46' }}
-          />
-          <div
-            className="botanical-ambient botanical-shadow-drift absolute bottom-[14%] left-[8%] h-64 w-80 rounded-[55%_45%_40%_60%] blur-3xl opacity-[0.05]"
-            style={{
-              backgroundColor: '#8f6b36',
-              animationDelay: '-11s',
-            }}
-          />
-        </>
-      ) : (
-        /* 01 Midnight: quiet warm-amber fireflies / pollen motes */
-        FIREFLIES.map((fly, idx) => (
-          <span
-            key={idx}
-            className={`botanical-ambient botanical-firefly absolute rounded-full ${fly.size}`}
-            style={{
-              left: fly.left,
-              top: fly.top,
-              animationDuration: fly.duration,
-              animationDelay: fly.delay,
-              backgroundColor: '#b8945e',
-              boxShadow: '0 0 10px 2px rgba(184, 148, 94, 0.45)',
-            }}
-          />
-        ))
-      )}
-
-      {/* Top-right asymmetric Philodendron Pink Princess leaf cluster behind content (`-z-10`) */}
-      <motion.div
-        className={`absolute top-[5.5rem] -right-14 w-48 h-48 sm:top-[4.5rem] sm:-right-10 sm:w-72 sm:h-72 lg:w-[24rem] lg:h-[24rem] origin-top-right [mask-image:radial-gradient(ellipse_92%_92%_at_92%_12%,black_38%,rgba(0,0,0,0.32)_68%,transparent_100%)] sm:[mask-image:none] ${
-          isPaper ? 'opacity-85' : 'opacity-90'
-        }`}
-        style={
-          disableMotion
-            ? undefined
-            : {
-                rotate: canopyRotate,
-                y: canopyY,
-                x: canopyX,
-              }
-        }
+        aria-hidden="true"
+        data-botanical-paused={paused ? 'true' : undefined}
+        className={`pointer-events-none fixed inset-0 -z-10 overflow-hidden ${className}`}
       >
-        <div className="botanical-ambient botanical-sway relative h-full w-full">
-          <Image
-            src="/botanical/philodendron-top.png"
-            alt=""
-            fill
-            unoptimized
-            priority={false}
-            className="botanical-painted-flora object-contain object-right-top"
-          />
-        </div>
-      </motion.div>
-    </div>
+        {/* Dappled sage canopy glow (top-left) */}
+        <div
+          className="botanical-ambient botanical-breathe absolute -top-32 -left-28 h-[34rem] w-[34rem] rounded-full blur-3xl"
+          style={{
+            background:
+              'radial-gradient(circle at 45% 45%, var(--accent-soft) 0%, transparent 68%)',
+          }}
+        />
+
+        {/* Warm afternoon / candlelit umber glow (bottom-right) */}
+        <div
+          className="botanical-ambient botanical-breathe-alt absolute -bottom-36 -right-24 h-[32rem] w-[32rem] rounded-full blur-3xl"
+          style={{
+            background:
+              'radial-gradient(circle at 55% 55%, rgba(184, 148, 94, 0.12) 0%, transparent 70%)',
+          }}
+        />
+
+        {/* 02 Letters: afternoon dappled leaf shadows drifting softly across paper */}
+        {isPaper ? (
+          <>
+            <div
+              className="botanical-ambient botanical-shadow-drift absolute top-[18%] right-[12%] h-72 w-96 rounded-[45%_55%_60%_40%] blur-3xl opacity-[0.06]"
+              style={{ backgroundColor: '#4c5e46' }}
+            />
+            <div
+              className="botanical-ambient botanical-shadow-drift absolute bottom-[14%] left-[8%] h-64 w-80 rounded-[55%_45%_40%_60%] blur-3xl opacity-[0.05]"
+              style={{
+                backgroundColor: '#8f6b36',
+                animationDelay: '-11s',
+              }}
+            />
+          </>
+        ) : (
+          /* 01 Midnight: quiet warm-amber fireflies / pollen motes */
+          FIREFLIES.map((fly, idx) => (
+            <span
+              key={idx}
+              className={`botanical-ambient botanical-firefly absolute rounded-full ${fly.size}`}
+              style={{
+                left: fly.left,
+                top: fly.top,
+                animationDuration: fly.duration,
+                animationDelay: fly.delay,
+                backgroundColor: '#b8945e',
+                boxShadow: '0 0 10px 2px rgba(184, 148, 94, 0.45)',
+              }}
+            />
+          ))
+        )}
+      </div>
+
+      {/* Top-right asymmetric Philodendron Pink Princess leaf cluster above hero image (`z-[25]`, below navbar `z-30`) */}
+      <div
+        aria-hidden="true"
+        data-botanical-paused={paused ? 'true' : undefined}
+        className={`pointer-events-none fixed inset-0 z-[25] overflow-hidden ${className}`}
+      >
+        <motion.div
+          className={`absolute top-[5.5rem] -right-14 w-48 h-48 sm:top-[4.5rem] sm:-right-10 sm:w-72 sm:h-72 lg:w-[24rem] lg:h-[24rem] origin-top-right ${
+            isPaper ? 'opacity-85' : 'opacity-90'
+          }`}
+          style={
+            disableMotion
+              ? undefined
+              : {
+                  rotate: canopyRotate,
+                  y: canopyY,
+                  x: canopyX,
+                }
+          }
+        >
+          <div className="botanical-ambient botanical-sway relative h-full w-full">
+            <Image
+              src="/botanical/philodendron-top.png"
+              alt=""
+              fill
+              unoptimized
+              priority={false}
+              className="botanical-painted-flora object-contain object-right-top"
+            />
+          </div>
+        </motion.div>
+      </div>
+    </>
   );
 }

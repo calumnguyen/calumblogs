@@ -10,6 +10,7 @@ import {
   VerseSprigIcon,
 } from '@/components/botanical/botanical-icons';
 import { VineDivider } from '@/components/botanical/botanical-dividers';
+import { EditorialReveal } from '@/components/botanical/editorial-reveal';
 import { ReadingColophon } from '@/components/botanical/reading-colophon';
 import { useVariant } from '@/components/theme/variant-provider';
 import { SaveButton } from '@/components/account/save-button';
@@ -117,53 +118,57 @@ export function ReadingRoom({
         </div>
 
         {/* Single-source clean header */}
-        <motion.header
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        <header
           className={`pb-8 mb-10 border-b ${isCenteredPoem ? 'text-center' : 'text-left'}`}
           style={{ borderColor: 'var(--border)' }}
         >
-          <h1
-            className="text-3xl sm:text-5xl font-normal tracking-tight leading-[1.14]"
-            style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
-          >
-            {post.title}
-          </h1>
+          <EditorialReveal delay={0.05}>
+            <h1
+              className="text-3xl sm:text-5xl font-normal tracking-tight leading-[1.14]"
+              style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+            >
+              {post.title}
+            </h1>
+          </EditorialReveal>
 
           {post.description ? (
-            <p
+            <EditorialReveal
+              as="p"
+              delay={0.18}
               className={`mt-4 text-base sm:text-lg italic leading-relaxed ${
                 isCenteredPoem ? 'mx-auto max-w-xl' : 'max-w-xl'
               }`}
-              style={{ fontFamily: 'var(--font-body)', color: 'var(--muted)' }}
             >
-              {post.description}
-            </p>
+              <span style={{ fontFamily: 'var(--font-body)', color: 'var(--muted)' }}>
+                {post.description}
+              </span>
+            </EditorialReveal>
           ) : null}
 
-          <p
-            className={`mt-5 inline-flex items-center gap-2 text-[13px] ${
-              isCenteredPoem ? 'justify-center' : ''
-            }`}
-            style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
-          >
-            {isPoem ? (
-              <VerseSprigIcon className="size-4 opacity-90" />
-            ) : (
-              <QuillLeafIcon className="size-4 opacity-90" />
-            )}
-            <span>
-              {[
-                post.location,
-                post.date ? formatShortDate(post.date) : null,
-                formatLangLabel(post.lang),
-                `${String(post.readingMinutes)} min read`,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </span>
-          </p>
+          <EditorialReveal delay={0.28} y={8}>
+            <p
+              className={`mt-5 inline-flex items-center gap-2 text-[13px] ${
+                isCenteredPoem ? 'justify-center' : ''
+              }`}
+              style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
+            >
+              {isPoem ? (
+                <VerseSprigIcon className="size-4 opacity-90" />
+              ) : (
+                <QuillLeafIcon className="size-4 opacity-90" />
+              )}
+              <span>
+                {[
+                  post.location,
+                  post.date ? formatShortDate(post.date) : null,
+                  formatLangLabel(post.lang),
+                  `${String(post.readingMinutes)} min read`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </span>
+            </p>
+          </EditorialReveal>
 
           {post.audio ? (
             <div
@@ -203,7 +208,7 @@ export function ReadingRoom({
               </span>
             </div>
           ) : null}
-        </motion.header>
+        </header>
 
         {/* Body */}
         <motion.div
