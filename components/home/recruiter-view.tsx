@@ -1,9 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { ContactForm } from '@/components/contact/contact-form';
 import { CaseStudyList } from '@/components/work/case-study-list';
 import { CASE_STUDIES_PATH, type CaseStudySummary } from '@/lib/case-study-links';
@@ -36,6 +36,8 @@ interface RecruiterViewProps {
 
 export function RecruiterView({ caseStudies }: RecruiterViewProps): React.JSX.Element {
   const topRoles = EXPERIENCE_DATA.slice(0, 4);
+  /** Build groups the visitor opened to see every project. */
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   return (
     <main className="mx-auto max-w-4xl px-6 sm:px-10 pt-12 sm:pt-16 pb-10">
@@ -246,14 +248,14 @@ export function RecruiterView({ caseStudies }: RecruiterViewProps): React.JSX.El
               >
                 {g.description}
               </p>
-              <ul className="mt-3 space-y-1">
-                {g.items.slice(0, 3).map((it) => (
+              <ul className="mt-3 space-y-0.5">
+                {(expanded[g.group] ? g.items : g.items.slice(0, 3)).map((it) => (
                   <li key={it.name}>
                     <a
                       href={it.url}
                       target={it.url.startsWith('http') ? '_blank' : undefined}
                       rel={it.url.startsWith('http') ? 'noopener noreferrer' : undefined}
-                      className="inline-flex items-center gap-1 text-[13px] hover:text-[var(--accent-rose)]"
+                      className="inline-flex items-center gap-1 py-1 sm:py-0.5 text-[13px] hover:text-[var(--accent-rose)]"
                       style={{ fontFamily: 'var(--font-ui)', color: 'var(--ink-soft)' }}
                     >
                       {it.name}
@@ -262,11 +264,22 @@ export function RecruiterView({ caseStudies }: RecruiterViewProps): React.JSX.El
                   </li>
                 ))}
                 {g.items.length > 3 ? (
-                  <li
-                    className="text-[12px]"
-                    style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
-                  >
-                    + {g.items.length - 3} more
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setExpanded((prev) => ({ ...prev, [g.group]: !prev[g.group] }));
+                      }}
+                      aria-expanded={Boolean(expanded[g.group])}
+                      className="-ml-1 inline-flex items-center gap-1 px-1 py-1.5 text-[12px] transition-colors hover:text-[var(--ink)] cursor-pointer"
+                      style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
+                    >
+                      {expanded[g.group] ? 'Show less' : `+ ${String(g.items.length - 3)} more`}
+                      <ChevronDown
+                        className="size-3 transition-transform"
+                        style={{ transform: expanded[g.group] ? 'rotate(180deg)' : undefined }}
+                      />
+                    </button>
                   </li>
                 ) : null}
               </ul>
