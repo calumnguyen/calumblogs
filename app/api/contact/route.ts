@@ -65,7 +65,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   const emailed = await sendMail({
     to: inbox,
     replyTo: email,
-    subject: `[memento-mori] ${topic} — ${name || email}`,
+    subject: `[memento-mori] ${topic} from ${name || email}`,
     text: `From: ${from}\nTopic: ${topic}\n\n${message}`,
     html: `<p><strong>From:</strong> ${escapeHtml(from)}<br/><strong>Topic:</strong> ${escapeHtml(topic)}</p><p style="white-space:pre-wrap">${escapeHtml(message)}</p>`,
   });

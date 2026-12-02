@@ -7,7 +7,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Work',
   description:
-    'Calum Nguyen — systems, operations and web engineering for small companies. Experience, skills, projects, and a direct line to reach him.',
+    'Calum Nguyen: systems, operations and web engineering for small companies. Experience, skills, projects, and a direct line to reach him.',
   alternates: { canonical: '/work' },
 };
 

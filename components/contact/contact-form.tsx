@@ -226,7 +226,7 @@ export function ContactForm({
               Replies go to <span style={{ color: 'var(--ink-soft)' }}>{email}</span>
             </span>
           ) : (
-            <span>No password — you’ll get a one-time magic key.</span>
+            <span>No password. You’ll get a one-time magic key.</span>
           )}
         </p>
 

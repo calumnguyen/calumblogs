@@ -108,9 +108,10 @@ export function RotatingQuote({
       >
         <Link
           href={`/blogs/${quote.slug}`}
-          className="inline-block py-2 transition-colors hover:text-[var(--accent-rose)]"
+          className="inline-flex items-center gap-2 py-2 transition-colors hover:text-[var(--accent-rose)]"
         >
-          — {quote.source}
+          <span className="h-px w-5 bg-current opacity-60" aria-hidden="true" />
+          {quote.source}
         </Link>
         <button
           type="button"

@@ -22,7 +22,7 @@ import { EditorialReveal } from '@/components/botanical/editorial-reveal';
 const FACTS: { value: string; label: string }[] = [
   { value: '8+', label: 'companies running on infrastructure he built' },
   { value: '50+', label: 'staff led as a general manager, P&L owner' },
-  { value: '3', label: 'working languages — English, Vietnamese, French' },
+  { value: '3', label: 'working languages: English, Vietnamese, French' },
   { value: "USC '22", label: 'Philosophy, Politics & Law · French' },
 ];
 
@@ -156,7 +156,7 @@ export function RecruiterView(): React.JSX.Element {
           <span style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
             CTO at Lumina Trading LLC, building and running the digital
             infrastructure for 8+ companies. Before that, a restaurant general
-            manager who owned the P&amp;L, the hiring and the training — so he
+            manager who owned the P&amp;L, the hiring and the training. So he
             builds software for the people who actually use it.
           </span>
         </EditorialReveal>

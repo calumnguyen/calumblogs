@@ -77,7 +77,7 @@ function pingOtherTabs(): void {
 const SIGNIN_FLAGS: Record<string, string> = {
   expired: 'That link expired. Ask for a new key.',
   used: 'That link was already used. Ask for a new key.',
-  stale: 'A newer key was sent — use the latest email.',
+  stale: 'A newer key was sent. Use the latest email.',
 };
 
 function subscribeSaved(callback: () => void): () => void {
@@ -227,7 +227,7 @@ export function AccountProvider({
       url.searchParams.delete('signin');
       window.history.replaceState(window.history.state, '', url.toString());
       if (flag === 'ok' && current) {
-        setToast(`You're in — ${current}`);
+        setToast(`You're in as ${current}`);
         pingOtherTabs();
       } else if (SIGNIN_FLAGS[flag]) {
         setToast(SIGNIN_FLAGS[flag]);
@@ -477,7 +477,7 @@ export function AccountProvider({
           void refresh();
           pingOtherTabs();
           setDialog({ open: false });
-          setToast(`You're in — ${signedInEmail}`);
+          setToast(`You're in as ${signedInEmail}`);
         }}
         refresh={refresh}
       />

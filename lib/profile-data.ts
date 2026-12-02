@@ -35,7 +35,7 @@ export const EDUCATION_DATA = {
 
 export const EXPERIENCE_DATA: ExperienceItem[] = [
   {
-    period: "2025 — Present",
+    period: "2025 – Present",
     role: "CTO",
     company: "Lumina Trading LLC",
     location: "California & Ho Chi Minh City",
@@ -51,7 +51,7 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
       "Joined the GVP department at BIN Corporation Group after moving back to Ho Chi Minh City.",
   },
   {
-    period: "Aug 2023 — Apr 2025",
+    period: "Aug 2023 – Apr 2025",
     role: "General Manager",
     company: "El Pollo Loco",
     location: "California",
@@ -60,7 +60,7 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
     highlights: ["Technology Ambassador Award, El Pollo Loco GM Conference 2024."],
   },
   {
-    period: "Jan 2023 — Aug 2023",
+    period: "Jan 2023 – Aug 2023",
     role: "Store Supervisor / Corporate Trainer",
     company: "Lee's Sandwiches",
     location: "California",
@@ -69,7 +69,7 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
     highlights: ["Two team members followed him to his next job for continued mentorship."],
   },
   {
-    period: "Feb 2022 — Nov 2022",
+    period: "Feb 2022 – Nov 2022",
     role: "Settlement Administrator",
     company: "Abramson Labor Group",
     location: "California",
@@ -81,7 +81,7 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
     ],
   },
   {
-    period: "Sep 2021 — Dec 2021",
+    period: "Sep 2021 – Dec 2021",
     role: "Marketing & Ads Intern",
     company: "MAG Jeunes LGBT Paris",
     location: "Paris, France",
@@ -89,7 +89,7 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
       "Managed a €10k Google Ads budget alongside event and logistics planning.",
   },
   {
-    period: "Aug 2020 — Aug 2021",
+    period: "Aug 2020 – Aug 2021",
     role: "Human Services Specialist",
     company: "Oregon Department of Human Services",
     location: "Oregon, USA",
@@ -97,7 +97,7 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
       "Bilingual Vietnamese/English specialist assisting community members with state benefits, healthcare, and food assistance.",
   },
   {
-    period: "Apr 2020 — Jul 2021",
+    period: "Apr 2020 – Jul 2021",
     role: "Head of Growth",
     company: "Sutygon",
     location: "Da Nang, Vietnam",
@@ -109,7 +109,7 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
     ],
   },
   {
-    period: "Jan 2018 — Feb 2020",
+    period: "Jan 2018 – Feb 2020",
     role: "Organizer",
     company: "March For Our Lives",
     location: "Portland, Oregon",
@@ -121,7 +121,7 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
     ],
   },
   {
-    period: "Aug 2016 — May 2018",
+    period: "Aug 2016 – May 2018",
     role: "Designated Hitter",
     company: "Walgreens",
     location: "Oregon, USA",
@@ -129,7 +129,7 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
       "Partnered with pharmacy operations to package, label, and fulfill 150+ weekly prescriptions accurately.",
   },
   {
-    period: "Aug 2015 — Apr 2017",
+    period: "Aug 2015 – Apr 2017",
     role: "Shift Manager",
     company: "McDonald's",
     location: "Oregon, USA",
@@ -183,7 +183,7 @@ export const WEB_PROJECT_GROUPS: WebProjectGroup[] = [
 
 export const ARCHIVE_WRITINGS: { title: string; slug: string; year: string }[] = [
   {
-    title: "Theoretical Math — Accept the Absurdity or Break Reality",
+    title: "Theoretical Math: Accept the Absurdity or Break Reality",
     slug: "infinity",
     year: "2024",
   },
