@@ -438,6 +438,10 @@ export function HumanCheck(): React.JSX.Element | null {
             </AnimatePresence>
           </div>
 
+          <p className="px-6 pb-4 text-center text-xs leading-relaxed" style={{ color: 'var(--muted)', fontFamily: 'var(--font-ui)' }}>
+            After you pass, this browser can remember your result if its settings allow local storage.
+          </p>
+
           <div
             className="flex items-center justify-between border-t px-6 py-3 text-[12px]"
             style={{

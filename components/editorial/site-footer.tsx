@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { FooterCountdown } from './footer-countdown';
 import { MementoLogo } from './memento-logo';
 import {
   BriefcaseFernIcon,
@@ -17,7 +18,7 @@ export function SiteFooter(): React.JSX.Element {
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-10 lg:px-12 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div
-          className="flex items-center gap-2.5"
+          className="flex flex-wrap items-center gap-x-2.5 gap-y-1"
           style={{ color: 'var(--muted)' }}
         >
           <MementoLogo className="size-5 shrink-0 opacity-85" />
@@ -27,6 +28,7 @@ export function SiteFooter(): React.JSX.Element {
           >
             Calum Nguyen · California &amp; Saigon
           </p>
+          <FooterCountdown />
         </div>
 
         <div

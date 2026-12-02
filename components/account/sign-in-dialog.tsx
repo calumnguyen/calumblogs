@@ -269,10 +269,10 @@ export function SignInDialog({
           >
             {step === 'email'
               ? (reason ??
-                'No password. Leave your email and we’ll send a one-time key to save posts and write to Calum directly.')
+                'No password. Enter your email to get a one-time key for saving posts and writing to Calum.')
               : step === 'passcode'
                 ? 'Email isn’t connected yet, so enter your passcode.'
-                : `We sent a 6-digit key to ${email}. Type it here, or just tap the link in the email.`}
+                : `A 6-digit key was sent to ${email}. Type it here, or just tap the link in the email.`}
           </p>
         </div>
 

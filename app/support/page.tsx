@@ -103,16 +103,16 @@ function Section({
   );
 }
 
-const body = { fontFamily: "var(--font-body)", color: "var(--ink-soft)" } as const;
+const body = { fontFamily: "var(--font-ui)", color: "var(--ink-soft)" } as const;
 
 export default function SupportPage(): React.JSX.Element {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-5 sm:px-10 pt-10 sm:pt-16 pb-10">
+      <main className="civic-page mx-auto my-4 w-[calc(100%-1.25rem)] max-w-2xl flex-1 px-5 sm:px-10 pt-10 sm:pt-16 pb-10">
         <h1
           className="text-[2rem] sm:text-5xl font-normal leading-[1.1] tracking-[-0.02em]"
-          style={{ fontFamily: "var(--font-display)", color: "var(--ink)" }}
+          style={{ fontFamily: "var(--font-ui)", color: "var(--ink)" }}
         >
           Free mental health support
         </h1>
@@ -146,7 +146,7 @@ export default function SupportPage(): React.JSX.Element {
           <ul className="divide-y border-y" style={{ borderColor: "var(--border)" }}>
             {RESOURCES.map((r) => (
               <li key={r.name} className="py-5" style={{ borderColor: "var(--border)" }}>
-                <h3 className="text-xl tracking-tight" style={{ fontFamily: "var(--font-display)", color: "var(--ink)" }}>
+                <h3 className="text-xl tracking-tight" style={{ fontFamily: "var(--font-ui)", color: "var(--ink)" }}>
                   {r.name}
                 </h3>
                 <p className="mt-1 text-[15px] leading-relaxed" style={body}>

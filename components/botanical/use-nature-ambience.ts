@@ -1,48 +1,46 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { DemoVariant } from '@/components/theme/variant-provider';
-import { AmbienceEngine, type AmbienceMood } from './ambience-engine';
+import { AmbienceEngine, type AmbienceLayer } from './ambience-engine';
 
-const moodFor = (variant: DemoVariant): AmbienceMood => (variant === 'midnight' ? 'night' : 'day');
-
-/**
- * The "Breeze" toggle: a generative night-garden soundscape (wind, leaves,
- * a soft pad, rare chimes). Off by default; audio starts only on a click, and
- * the mood follows the theme.
- */
 export function useNatureAmbience(variant: DemoVariant): {
-  playing: boolean;
-  toggle: () => void;
+  selected: AmbienceLayer[];
+  muted: boolean;
+  select: (layer: AmbienceLayer) => void;
+  toggleMute: () => void;
 } {
-  const [playing, setPlaying] = useState(false);
+  const [selected, setSelected] = useState<AmbienceLayer[]>([]);
+  const [muted, setMuted] = useState(false);
   const engineRef = useRef<AmbienceEngine | null>(null);
-  const mood = moodFor(variant);
+  const mood = variant === 'midnight' ? 'night' : 'day';
 
-  useEffect(() => {
-    engineRef.current?.setMood(mood);
-  }, [mood]);
+  useEffect(() => { engineRef.current?.setMood(mood); }, [mood]);
+  useEffect(() => () => { engineRef.current?.dispose(); engineRef.current = null; }, []);
 
-  useEffect(() => {
-    return () => {
-      engineRef.current?.dispose();
-      engineRef.current = null;
-    };
-  }, []);
-
-  const toggle = useCallback((): void => {
-    engineRef.current ??= AmbienceEngine.create(mood);
+  const apply = (layers: AmbienceLayer[], quiet: boolean): void => {
+    if (layers.length && !quiet) engineRef.current ??= AmbienceEngine.create(mood);
     const engine = engineRef.current;
     if (!engine) return;
-    if (playing) {
+    if (quiet || !layers.length) {
       engine.stop();
-      setPlaying(false);
     } else {
-      engine.setMood(mood);
+      engine.setLayers(layers);
       engine.start();
-      setPlaying(true);
     }
-  }, [mood, playing]);
+  };
 
-  return { playing, toggle };
+  return {
+    selected,
+    muted,
+    select: (layer) => {
+      const next = selected.includes(layer) ? selected.filter((item) => item !== layer) : [...selected, layer];
+      setSelected(next);
+      apply(next, muted);
+    },
+    toggleMute: () => {
+      setMuted(!muted);
+      apply(selected, !muted);
+    },
+  };
 }

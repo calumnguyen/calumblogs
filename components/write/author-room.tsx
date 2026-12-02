@@ -24,15 +24,17 @@ import {
 } from '@/lib/author-draft';
 import { piecePath } from '@/lib/case-study-links';
 import { DraftEditor, type PublishInfo } from './draft-editor';
+import { HobbiesPanel } from './hobbies-panel';
 import { useDrafts } from './use-drafts';
 import { InboxPanel, useInbox } from './inbox-panel';
 
-type Tab = 'write' | 'inbox' | 'drafts' | 'library';
-const TABS: Tab[] = ['write', 'inbox', 'drafts', 'library'];
+type Tab = 'write' | 'inbox' | 'drafts' | 'library' | 'hobbies';
+const TABS: Tab[] = ['write', 'inbox', 'drafts', 'library', 'hobbies'];
 type LibraryFilter = 'all' | 'note' | 'poem' | 'case-study' | 'archive' | 'hidden';
 
 interface AuthorRoomProps {
   posts: AuthorPost[];
+  hobbiesAvailable: boolean;
   publishing: PublishInfo;
 }
 
@@ -92,7 +94,7 @@ function Stat({
   );
 }
 
-export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.Element {
+export function AuthorRoom({ posts, publishing, hobbiesAvailable }: AuthorRoomProps): React.JSX.Element {
   const { notify } = useAccount();
   const { drafts, ready, save, remove } = useDrafts();
   const inbox = useInbox(notify);
@@ -197,6 +199,7 @@ export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.El
     { id: 'inbox', label: 'Inbox', count: unread, alert: unread > 0 },
     { id: 'drafts', label: 'Drafts', count: savedDrafts.length },
     { id: 'library', label: 'Pieces', count: posts.length },
+    { id: 'hobbies', label: 'Hobbies' },
   ];
 
   return (
@@ -334,6 +337,7 @@ export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.El
             takenSlugs={takenSlugs}
             onSave={save}
             onDelete={deleteDraft}
+            onCancelEdit={() => { setCurrent(emptyDraft()); setTab('library'); }}
             notify={notify}
           />
         ) : (
@@ -344,6 +348,7 @@ export function AuthorRoom({ posts, publishing }: AuthorRoomProps): React.JSX.El
       ) : null}
 
       {tab === 'inbox' ? <InboxPanel inbox={inbox} /> : null}
+      {tab === 'hobbies' ? <HobbiesPanel available={hobbiesAvailable} /> : null}
 
       {tab === 'drafts' ? (
         <section aria-label="Drafts">
