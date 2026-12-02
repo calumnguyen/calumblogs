@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { BotanicalLogo } from '@/components/botanical/botanical-logo';
+import { MementoLogo } from './memento-logo';
 import {
   BriefcaseFernIcon,
   MailPetalIcon,
@@ -20,7 +20,7 @@ export function SiteFooter(): React.JSX.Element {
           className="flex items-center gap-2.5"
           style={{ color: 'var(--muted)' }}
         >
-          <BotanicalLogo variant="mark" className="size-6 shrink-0 opacity-90" />
+          <MementoLogo className="size-5 shrink-0 opacity-85" />
           <p
             className="text-[13px] whitespace-nowrap"
             style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}

@@ -8,10 +8,11 @@ import { AudienceSwitch } from '@/components/audience/audience-switch';
 import { AccountButton } from '@/components/account/account-button';
 import { AUDIENCE_HOME, type Audience } from '@/lib/audience';
 import { useScrollHide } from '@/lib/use-scroll-hide';
-import { BotanicalLogo } from '@/components/botanical/botanical-logo';
+import { MementoLogo } from './memento-logo';
 import {
   BriefcaseFernIcon,
   MailPetalIcon,
+  QuillLeafIcon,
   ReadingLampIcon,
 } from '@/components/botanical/botanical-icons';
 
@@ -19,7 +20,7 @@ interface NavItem {
   label: string;
   href: string;
   match: (pathname: string) => boolean;
-  icon: 'writing' | 'work' | 'contact';
+  icon: 'writing' | 'work' | 'contact' | 'author';
 }
 
 const WRITING: NavItem = {
@@ -49,25 +50,32 @@ const CONTACT: NavItem = {
   match: (p) => p.startsWith('/contact'),
   icon: 'contact',
 };
+const AUTHOR: NavItem = {
+  label: 'Author',
+  href: '/write',
+  match: (p) => p.startsWith('/write'),
+  icon: 'author',
+};
 
 /** Each path gets only the doors it needs. */
 function navFor(audience: Audience | null | undefined, pathname: string): NavItem[] {
   switch (audience) {
     case 'reader':
-      return [{ ...WRITING, label: 'Reading room' }, CONTACT];
+      return [{ ...WRITING, label: 'Reading room' }, CONTACT, AUTHOR];
     case 'recruiter':
       return [
         { label: 'Overview', href: '/work', match: (p) => p.startsWith('/work'), icon: 'work' },
         { ...WORK, label: 'Background', match: isBackground },
         CONTACT,
+        AUTHOR,
       ];
     case 'contact':
-      return [];
+      return [AUTHOR];
     case 'all':
-      return [WRITING, WORK, CONTACT];
+      return [WRITING, WORK, CONTACT, AUTHOR];
     default:
       // First visit: the welcome screen stands alone.
-      return pathname === '/' ? [] : [WRITING, WORK, CONTACT];
+      return pathname === '/' ? [] : [WRITING, WORK, CONTACT, AUTHOR];
   }
 }
 
@@ -128,7 +136,7 @@ export function SiteHeader(): React.JSX.Element {
           className="order-1 mr-auto flex min-w-0 items-center gap-2.5 py-1 transition-opacity hover:opacity-75"
           style={{ color: 'var(--ink)' }}
         >
-          <BotanicalLogo variant="mark" className="size-8 shrink-0" />
+          <MementoLogo className="size-6 shrink-0" />
           <span
             className="text-xl sm:text-2xl italic tracking-tight"
             style={{ fontFamily: 'var(--font-body)', color: 'var(--ink)' }}
@@ -159,7 +167,9 @@ export function SiteHeader(): React.JSX.Element {
                     ? ReadingLampIcon
                     : item.icon === 'work'
                       ? BriefcaseFernIcon
-                      : MailPetalIcon;
+                      : item.icon === 'author'
+                        ? QuillLeafIcon
+                        : MailPetalIcon;
                 return (
                   <Link
                     key={item.href}
