@@ -8,6 +8,7 @@ import {
   sendRetryAfter,
 } from "@/lib/visitor-auth";
 import { escapeHtml, isPreviewAllowed, sendMail } from "@/lib/mailer";
+import { isAuthorEmail, isAuthorPasscodeConfigured } from "@/lib/admin-auth";
 
 /** POST { email, next } → emails a magic link + 6-digit key. */
 export async function POST(request: Request): Promise<NextResponse> {
@@ -70,6 +71,17 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   recordSend(email, ip);
+
+  // The author's key is never shown on screen. In demo mode (nothing was
+  // emailed) the author confirms with the passcode instead.
+  if (isAuthorEmail(email)) {
+    return NextResponse.json({
+      ok: true,
+      challenge,
+      cooldown: RESEND_COOLDOWN_S,
+      authorPasscode: !sent && isAuthorPasscodeConfigured(),
+    });
+  }
 
   return NextResponse.json({
     ok: true,

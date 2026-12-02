@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, KeyRound, X } from 'lucide-react';
 import { useDialogFocus } from '@/lib/use-dialog-focus';
 
@@ -13,7 +12,7 @@ interface SignInDialogProps {
   refresh: () => Promise<string | null>;
 }
 
-type Step = 'email' | 'key';
+type Step = 'email' | 'key' | 'passcode';
 
 interface Preview {
   code: string;
@@ -68,6 +67,7 @@ export function SignInDialog({
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+  const [passcode, setPasscode] = useState('');
 
   // Reset each time it opens; prefill the email used last time.
   useEffect(() => {
@@ -134,6 +134,7 @@ export function SignInDialog({
         preview?: Preview;
         cooldown?: number;
         retryAfter?: number;
+        authorPasscode?: boolean;
       };
       if (!res.ok || !data.challenge) {
         if (data.retryAfter) setCooldown(data.retryAfter);
@@ -149,7 +150,9 @@ export function SignInDialog({
       setPreview(data.preview ?? null);
       setCooldown(data.cooldown ?? 30);
       setCode('');
-      setStep('key');
+      setPasscode('');
+      // Calum's address in demo mode: no key on screen, confirm with passcode.
+      setStep(data.authorPasscode ? 'passcode' : 'key');
     } catch {
       setError('Network hiccup. Try again.');
     } finally {
@@ -166,6 +169,32 @@ export function SignInDialog({
   const heading: Record<Step, string> = {
     email: 'Come in with a magic key',
     key: 'Check your inbox',
+    passcode: 'Welcome back, Calum',
+  };
+
+  const submitPasscode = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    if (busy || !passcode) return;
+    setBusy(true);
+    setError('');
+    try {
+      const res = await fetch('/api/auth/author', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: passcode }),
+      });
+      const data = (await res.json()) as { error?: string; email?: string };
+      if (!res.ok || !data.email) {
+        setError(data.error ?? 'That didn’t work.');
+        setPasscode('');
+        setBusy(false);
+        return;
+      }
+      onSignedIn(data.email);
+    } catch {
+      setError('Network hiccup. Try again.');
+      setBusy(false);
+    }
   };
 
   const submitKey = async (value: string): Promise<void> => {
@@ -241,11 +270,54 @@ export function SignInDialog({
             {step === 'email'
               ? (reason ??
                 'No password. Leave your email and we’ll send a one-time key to save posts and write to Calum directly.')
-              : `We sent a 6-digit key to ${email}. Type it here, or just tap the link in the email.`}
+              : step === 'passcode'
+                ? 'Email isn’t connected yet, so enter your passcode.'
+                : `We sent a 6-digit key to ${email}. Type it here, or just tap the link in the email.`}
           </p>
         </div>
 
-        {step === 'email' ? (
+        {step === 'passcode' ? (
+          <form
+            onSubmit={(e) => {
+              void submitPasscode(e);
+            }}
+            className="space-y-3"
+          >
+            <input
+              type="password"
+              value={passcode}
+              onChange={(e) => {
+                setPasscode(e.target.value);
+              }}
+              placeholder="Passcode"
+              autoComplete="current-password"
+              autoFocus
+              required
+              className="w-full rounded-full border px-4 py-2.5 text-base sm:text-sm outline-none"
+              style={fieldStyle}
+              aria-label="Passcode"
+            />
+            <button
+              type="submit"
+              disabled={busy}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
+              style={{ fontFamily: 'var(--font-ui)', backgroundColor: 'var(--ink)', color: 'var(--bg)' }}
+            >
+              <span>{busy ? 'Checking…' : 'Continue'}</span>
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="w-full text-center text-[13px] hover:text-[var(--ink)] cursor-pointer"
+              style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
+              onClick={() => {
+                switchTo('email');
+              }}
+            >
+              ← Different email
+            </button>
+          </form>
+        ) : step === 'email' ? (
           <form
             onSubmit={(e) => {
               void requestKey(e);
@@ -320,10 +392,10 @@ export function SignInDialog({
 
             {preview ? (
               <div
-                className="rounded-md border border-dashed p-3 text-[12px] leading-relaxed"
+                className="border-t pt-3 text-[12px] leading-relaxed"
                 style={{
                   fontFamily: 'var(--font-ui)',
-                  borderColor: 'var(--border-strong)',
+                  borderColor: 'var(--border)',
                   color: 'var(--muted)',
                 }}
               >
@@ -393,21 +465,6 @@ export function SignInDialog({
             {error}
           </p>
         ) : null}
-
-        <div
-          className="border-t pt-3 flex items-center justify-between text-[12.5px]"
-          style={{ borderColor: 'var(--border)', fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
-        >
-          <span>Are you Calum?</span>
-          <Link
-            href="/write"
-            onClick={onClose}
-            className="font-medium underline underline-offset-4 transition-colors hover:text-[var(--ink)]"
-            style={{ color: 'var(--ink-soft)' }}
-          >
-            Author room →
-          </Link>
-        </div>
       </div>
     </div>
   );

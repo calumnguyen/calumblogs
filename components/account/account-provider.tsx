@@ -38,8 +38,14 @@ interface AccountContextValue {
   updateProfile: (patch: Partial<Profile>) => void;
   /** After the visitor proves a new address, move their things over to it. */
   adoptEmailChange: (newEmail: string) => void;
-  /** Erase saved pieces and details, end the session. */
-  deleteAccount: () => Promise<void>;
+  /**
+   * Erase the account: conversations on the server, saved pieces and details
+   * on this device, then sign out. Needs the typed confirmation phrase.
+   */
+  deleteAccount: (confirm: string) => Promise<string | null>;
+  /** Replies from Calum the visitor hasn't opened. */
+  unreadMessages: number;
+  refreshMessages: () => Promise<void>;
   isSaved: (slug: string) => boolean;
   toggleSave: (post: PostRef) => void;
   openSignIn: (reason?: string) => void;
@@ -173,6 +179,7 @@ export function AccountProvider({
 }): React.JSX.Element {
   const [email, setEmail] = useState<string | null | undefined>(undefined);
   const [author, setAuthor] = useState(false);
+  const [unreadMessages, setUnreadMessages] = useState(0);
   const router = useRouter();
   const [dialog, setDialog] = useState<{ open: boolean; reason?: string }>({
     open: false,
@@ -334,10 +341,7 @@ export function AccountProvider({
       // ignore
     }
     try {
-      await Promise.all([
-        fetch('/api/auth/session', { method: 'DELETE' }),
-        fetch('/api/admin/auth', { method: 'DELETE' }),
-      ]);
+      await fetch('/api/auth/session', { method: 'DELETE' });
     } catch {
       // The cookie is httpOnly; if this failed, the next check restores truth.
     }
@@ -347,31 +351,73 @@ export function AccountProvider({
     router.refresh();
   }, [router]);
 
-  const deleteAccount = useCallback(async (): Promise<void> => {
-    const gone = email;
-    if (gone) {
+  const refreshMessages = useCallback(async (): Promise<void> => {
+    if (!email || author) {
+      setUnreadMessages(0);
+      return;
+    }
+    try {
+      const res = await fetch('/api/messages', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = (await res.json()) as { threads?: { unread: boolean }[] };
+      setUnreadMessages((data.threads ?? []).filter((t) => t.unread).length);
+    } catch {
+      // Keep the last count.
+    }
+  }, [email, author]);
+
+  // Check for new replies when signed in, and whenever the tab comes back.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void refreshMessages();
+    const onFocus = (): void => {
+      void refreshMessages();
+    };
+    window.addEventListener('focus', onFocus);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [refreshMessages]);
+
+  const deleteAccount = useCallback(
+    async (confirm: string): Promise<string | null> => {
+      const gone = email;
       try {
-        window.localStorage.removeItem(savedKey(gone));
-        window.localStorage.removeItem(profileKey(gone));
-        window.localStorage.removeItem(PENDING_SAVE_KEY);
-        if (window.localStorage.getItem(LAST_EMAIL_KEY) === gone) {
-          window.localStorage.removeItem(LAST_EMAIL_KEY);
+        const res = await fetch('/api/account', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ confirm }),
+        });
+        if (!res.ok) {
+          const data = (await res.json()) as { error?: string };
+          return data.error ?? 'Couldn’t delete right now.';
         }
       } catch {
-        // ignore
+        return 'Network hiccup. Try again.';
       }
-      window.dispatchEvent(new Event(SAVED_EVENT));
-    }
-    setEmail(null);
-    try {
-      await fetch('/api/auth/session', { method: 'DELETE' });
-    } catch {
-      // The next session check restores the truth.
-    }
-    pingOtherTabs();
-    setToast('Account deleted');
-    router.push('/');
-  }, [email, router]);
+      if (gone) {
+        try {
+          window.localStorage.removeItem(savedKey(gone));
+          window.localStorage.removeItem(profileKey(gone));
+          window.localStorage.removeItem(PENDING_SAVE_KEY);
+          if (window.localStorage.getItem(LAST_EMAIL_KEY) === gone) {
+            window.localStorage.removeItem(LAST_EMAIL_KEY);
+          }
+        } catch {
+          // ignore
+        }
+        window.dispatchEvent(new Event(SAVED_EVENT));
+      }
+      setEmail(null);
+      setAuthor(false);
+      setUnreadMessages(0);
+      pingOtherTabs();
+      setToast('Account deleted');
+      router.push('/');
+      return null;
+    },
+    [email, router],
+  );
 
   const value = useMemo<AccountContextValue>(
     () => ({
@@ -382,6 +428,8 @@ export function AccountProvider({
       updateProfile,
       adoptEmailChange,
       deleteAccount,
+      unreadMessages,
+      refreshMessages,
       isSaved,
       toggleSave,
       openSignIn,
@@ -397,6 +445,8 @@ export function AccountProvider({
       updateProfile,
       adoptEmailChange,
       deleteAccount,
+      unreadMessages,
+      refreshMessages,
       isSaved,
       toggleSave,
       openSignIn,
@@ -422,7 +472,9 @@ export function AccountProvider({
           }
         }}
         onSignedIn={(signedInEmail) => {
-          adopt({ email: signedInEmail, author });
+          setEmail(signedInEmail);
+          // The server decides who's the author; ask it rather than guess.
+          void refresh();
           pingOtherTabs();
           setDialog({ open: false });
           setToast(`You're in — ${signedInEmail}`);

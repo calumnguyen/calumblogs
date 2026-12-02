@@ -45,8 +45,17 @@ export function SiteFooter(): React.JSX.Element {
             <MailPetalIcon className="size-3.5 opacity-80" />
             <span>Contact</span>
           </Link>
+          <Link href="/activism" className="px-2 py-2 sm:p-0 hover:text-[var(--ink)] transition-colors">
+            Activism
+          </Link>
+          <Link href="/hobbies" className="px-2 py-2 sm:p-0 hover:text-[var(--ink)] transition-colors">
+            Off the clock
+          </Link>
           <Link href="/accessibility" className="px-2 py-2 sm:p-0 hover:text-[var(--ink)] transition-colors">
             Accessibility
+          </Link>
+          <Link href="/privacy" className="px-2 py-2 sm:p-0 hover:text-[var(--ink)] transition-colors">
+            Privacy
           </Link>
         </div>
       </div>

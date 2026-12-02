@@ -138,8 +138,7 @@ function Toggle({
       onClick={() => {
         onChange(!checked);
       }}
-      className="flex w-full items-center justify-between gap-4 rounded-lg border px-3 py-2.5 text-left cursor-pointer"
-      style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
+      className="flex w-full items-center justify-between gap-4 py-1 text-left cursor-pointer"
     >
       <span>
         <span className="block text-sm" style={{ ...ui, color: 'var(--ink)' }}>
@@ -796,8 +795,8 @@ export function DraftEditor({
                 </div>
 
                 <dl
-                  className="space-y-2 rounded-xl border p-4 text-[13px]"
-                  style={{ ...ui, borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
+                  className="space-y-2 border-y py-3 text-[13px]"
+                  style={{ ...ui, borderColor: 'var(--border)' }}
                 >
                   {(
                     [
@@ -849,8 +848,8 @@ export function DraftEditor({
                   </button>
                 ) : (
                   <p
-                    className="rounded-xl border border-dashed p-3 text-[12.5px] leading-relaxed"
-                    style={{ ...ui, borderColor: 'var(--border-strong)', color: 'var(--muted)' }}
+                    className="text-[12.5px] leading-relaxed"
+                    style={{ ...ui, color: 'var(--muted)' }}
                   >
                     <strong style={{ color: 'var(--accent-amber)' }}>One-tap publishing isn’t connected yet.</strong>{' '}
                     Download the file below and add it to <code>content/projects/</code>, or connect

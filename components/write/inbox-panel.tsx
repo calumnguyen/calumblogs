@@ -13,7 +13,11 @@ export interface InboxMessage {
   message: string;
   read: boolean;
   archived: boolean;
+  replies?: { id: string; from: 'author' | 'visitor'; body: string; at: number }[];
+  updatedAt?: number;
 }
+
+const lastAt = (m: InboxMessage): number => m.updatedAt ?? m.createdAt;
 
 export interface InboxState {
   messages: InboxMessage[];
@@ -23,6 +27,8 @@ export interface InboxState {
   reload: () => Promise<void>;
   mark: (id: string, patch: Partial<Pick<InboxMessage, 'read' | 'archived'>>) => Promise<void>;
   remove: (id: string) => Promise<void>;
+  /** Reply in the conversation; returns an error message or null. */
+  reply: (id: string, body: string) => Promise<string | null>;
 }
 
 /** Loads the inbox and keeps it fresh while the room is open. */
@@ -101,7 +107,24 @@ export function useInbox(notify: (message: string) => void): InboxState {
     [notify, reload],
   );
 
-  return { messages, storage, loading, error, reload, mark, remove };
+  const reply = useCallback(async (id: string, body: string): Promise<string | null> => {
+    try {
+      const res = await fetch(`/api/admin/inbox/${encodeURIComponent(id)}/reply`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ body }),
+      });
+      const data = (await res.json()) as { message?: InboxMessage; error?: string };
+      if (!res.ok || !data.message) return data.error ?? 'Couldn’t send.';
+      const updated = data.message;
+      setMessages((list) => [updated, ...list.filter((m) => m.id !== updated.id)]);
+      return null;
+    } catch {
+      return 'Network hiccup. Try again.';
+    }
+  }, []);
+
+  return { messages, storage, loading, error, reload, mark, remove, reply };
 }
 
 const ui: React.CSSProperties = { fontFamily: 'var(--font-ui)' };
@@ -159,7 +182,10 @@ function ActionButton({
 }
 
 export function InboxPanel({ inbox }: { inbox: InboxState }): React.JSX.Element {
-  const { messages, storage, loading, error, reload, mark, remove } = inbox;
+  const { messages, storage, loading, error, reload, mark, remove, reply } = inbox;
+  const [replyDraft, setReplyDraft] = useState('');
+  const [replyError, setReplyError] = useState('');
+  const [replying, setReplying] = useState(false);
   const [view, setView] = useState<'inbox' | 'archived'>('inbox');
   const [openId, setOpenId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
@@ -181,6 +207,8 @@ export function InboxPanel({ inbox }: { inbox: InboxState }): React.JSX.Element 
     const next = openId === m.id ? null : m.id;
     setOpenId(next);
     setConfirmId(null);
+    setReplyDraft('');
+    setReplyError('');
     if (next && !m.read) void mark(m.id, { read: true });
   };
 
@@ -309,7 +337,7 @@ export function InboxPanel({ inbox }: { inbox: InboxState }): React.JSX.Element 
                         {m.name || m.email}
                       </span>
                       <span className="shrink-0 text-[12px] tabular-nums" style={{ ...ui, color: 'var(--muted)' }}>
-                        {relativeTime(m.createdAt)}
+                        {relativeTime(lastAt(m))}
                       </span>
                     </span>
                     <span className="mt-0.5 block text-[12px]" style={{ ...ui, color: 'var(--accent)' }}>
@@ -320,7 +348,11 @@ export function InboxPanel({ inbox }: { inbox: InboxState }): React.JSX.Element 
                         className="mt-1 block text-sm leading-relaxed line-clamp-2"
                         style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}
                       >
-                        {m.message}
+                        {(() => {
+                          const last = m.replies?.at(-1);
+                          if (!last) return m.message;
+                          return `${last.from === 'author' ? 'You: ' : ''}${last.body}`;
+                        })()}
                       </span>
                     )}
                   </span>
@@ -341,6 +373,72 @@ export function InboxPanel({ inbox }: { inbox: InboxState }): React.JSX.Element 
                     >
                       {m.message}
                     </p>
+
+                    {(m.replies ?? []).length > 0 ? (
+                      <ol className="mt-4 space-y-3 border-l pl-4" style={{ borderColor: 'var(--border)' }} aria-label="Replies">
+                        {(m.replies ?? []).map((r) => (
+                          <li key={r.id}>
+                            <p className="text-[12px]" style={{ ...ui, color: r.from === 'author' ? 'var(--accent-rose)' : 'var(--muted)' }}>
+                              {r.from === 'author' ? 'You' : m.name || m.email} · {relativeTime(r.at)}
+                            </p>
+                            <p
+                              className="mt-1 whitespace-pre-wrap text-[15px] leading-relaxed [overflow-wrap:anywhere]"
+                              style={{ fontFamily: 'var(--font-body)', color: 'var(--ink)' }}
+                            >
+                              {r.body}
+                            </p>
+                          </li>
+                        ))}
+                      </ol>
+                    ) : null}
+
+                    <form
+                      className="mt-4 space-y-2"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!replyDraft.trim() || replying) return;
+                        setReplying(true);
+                        setReplyError('');
+                        void reply(m.id, replyDraft).then((err) => {
+                          setReplying(false);
+                          if (err) {
+                            setReplyError(err);
+                          } else {
+                            setReplyDraft('');
+                          }
+                        });
+                      }}
+                    >
+                      <label htmlFor={`reply-${m.id}`} className="sr-only">
+                        Reply to {m.name || m.email}
+                      </label>
+                      <textarea
+                        id={`reply-${m.id}`}
+                        rows={3}
+                        maxLength={5000}
+                        value={replyDraft}
+                        onChange={(e) => {
+                          setReplyDraft(e.target.value);
+                        }}
+                        placeholder="Write a reply…"
+                        className="w-full resize-y rounded-xl border px-3.5 py-2.5 text-base sm:text-sm leading-relaxed outline-none focus:border-[var(--border-strong)]"
+                        style={{ fontFamily: 'var(--font-body)', backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--ink)' }}
+                      />
+                      {replyError ? (
+                        <p className="text-[13px]" style={{ ...ui, color: 'var(--accent-rose)' }} role="alert">
+                          {replyError}
+                        </p>
+                      ) : null}
+                      <button
+                        type="submit"
+                        disabled={!replyDraft.trim() || replying}
+                        className="inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13px] font-medium transition-opacity hover:opacity-90 disabled:opacity-40 cursor-pointer"
+                        style={{ ...ui, backgroundColor: 'var(--ink)', color: 'var(--bg)' }}
+                      >
+                        <Reply className="size-3.5" aria-hidden="true" />
+                        {replying ? 'Sending…' : 'Reply'}
+                      </button>
+                    </form>
 
                     {confirmId === m.id ? (
                       <div className="mt-4 flex flex-wrap items-center gap-2 text-sm" style={ui}>
@@ -372,11 +470,11 @@ export function InboxPanel({ inbox }: { inbox: InboxState }): React.JSX.Element 
                       <div className="mt-4 flex flex-wrap gap-2">
                         <a
                           href={replyHref(m)}
-                          className="inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13px] font-medium transition-opacity hover:opacity-90"
-                          style={{ ...ui, backgroundColor: 'var(--ink)', color: 'var(--bg)' }}
+                          className="inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-[13px] transition-colors hover:border-[var(--border-strong)]"
+                          style={{ ...ui, borderColor: 'var(--border)', color: 'var(--ink-soft)' }}
                         >
-                          <Reply className="size-3.5" />
-                          Reply
+                          <Mail className="size-3.5" aria-hidden="true" />
+                          Email
                         </a>
                         <ActionButton
                           onClick={() => {

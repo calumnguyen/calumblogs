@@ -22,6 +22,9 @@ import { VariantProvider } from "@/components/theme/variant-provider";
 import { VariantSwitcher } from "@/components/theme/variant-switcher";
 import { SkipLink } from "@/components/a11y/skip-link";
 import { MotionPreference } from "@/components/a11y/motion-preference";
+import { CookieBanner } from "@/components/consent/cookie-banner";
+import { CornerHints } from "@/components/onboarding/corner-hints";
+import { SupportBanner } from "@/components/support/support-banner";
 import { AudienceProvider } from "@/components/audience/audience-provider";
 import { AccountProvider } from "@/components/account/account-provider";
 import { BotanicalAtmosphere } from "@/components/botanical/botanical-atmosphere";
@@ -111,9 +114,12 @@ export default function RootLayout({
             <AccountProvider>
               <div className="paper-grain" aria-hidden="true" />
               <BotanicalAtmosphere />
+              <SupportBanner />
               {children}
               <VariantSwitcher />
               <HumanCheck />
+              <CookieBanner />
+              <CornerHints />
             </AccountProvider>
           </AudienceProvider>
         </VariantProvider>

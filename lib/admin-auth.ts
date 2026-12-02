@@ -1,11 +1,29 @@
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
-
-export const ADMIN_COOKIE_NAME = "calum_author_session";
+import { createHash, timingSafeEqual } from "node:crypto";
+import { getVisitorEmail } from "@/lib/visitor-auth";
 
 /**
- * The author passcode lives in ADMIN_WRITE_PASSWORD. The repo is public, so a
- * built-in fallback is only allowed in local development.
+ * The author is whoever signs in with Calum's address — the same magic-key
+ * sign-in every visitor uses. No separate author login.
+ */
+export function authorEmail(): string {
+  const fromEnv = process.env.AUTHOR_EMAIL?.trim().toLowerCase();
+  if (fromEnv) return fromEnv;
+  return "calumengee@gmail.com";
+}
+
+export function isAuthorEmail(email: string | null | undefined): boolean {
+  return Boolean(email) && email?.trim().toLowerCase() === authorEmail();
+}
+
+export async function isAdminAuthenticated(): Promise<boolean> {
+  return isAuthorEmail(await getVisitorEmail());
+}
+
+/*
+ * Demo fallback. Until email delivery is connected, sign-in keys are shown on
+ * screen — which can't be allowed for the author's address. In that case the
+ * author proves it with ADMIN_WRITE_PASSWORD instead (dev-only default, since
+ * the repo is public).
  */
 function getAdminPassword(): string | null {
   const fromEnv = process.env.ADMIN_WRITE_PASSWORD?.trim();
@@ -13,7 +31,7 @@ function getAdminPassword(): string | null {
   return process.env.NODE_ENV === "production" ? null : "calum1112";
 }
 
-export function isAuthorLoginConfigured(): boolean {
+export function isAuthorPasscodeConfigured(): boolean {
   return getAdminPassword() !== null;
 }
 
@@ -25,25 +43,6 @@ export function verifyAdminPassword(candidate: string): boolean {
   const expected = getAdminPassword();
   if (!expected) return false;
   return timingSafeEqual(sha256Buffer(candidate), sha256Buffer(expected));
-}
-
-export function createAdminSessionToken(): string {
-  const password = getAdminPassword();
-  if (!password) throw new Error("Author login is not configured.");
-  return createHmac("sha256", password)
-    .update("calum-author-session-v1")
-    .digest("hex");
-}
-
-export async function isAdminAuthenticated(): Promise<boolean> {
-  if (!getAdminPassword()) return false;
-  const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
-  if (!token) {
-    return false;
-  }
-  const expected = createAdminSessionToken();
-  return timingSafeEqual(sha256Buffer(token), sha256Buffer(expected));
 }
 
 /* Wrong-passcode throttle, per IP (in memory, per server instance). */

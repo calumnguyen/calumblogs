@@ -1,8 +1,10 @@
 import { SiteHeader } from "@/components/editorial/site-header";
 import { SiteFooter } from "@/components/editorial/site-footer";
 import { AuthorRoom } from "@/components/write/author-room";
-import { AuthorLoginGate } from "@/components/write/author-login-gate";
-import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { notFound } from "next/navigation";
+import { SignInPrompt } from "@/components/write/sign-in-prompt";
+import { isAuthorEmail } from "@/lib/admin-auth";
+import { getVisitorEmail } from "@/lib/visitor-auth";
 import { authorPosts } from "@/lib/author-posts";
 import { publishTarget } from "@/lib/github-publish";
 import type { Metadata } from "next";
@@ -19,7 +21,10 @@ export const metadata: Metadata = {
 };
 
 export default async function WritePage(): Promise<React.JSX.Element> {
-  const authed = await isAdminAuthenticated();
+  const email = await getVisitorEmail();
+  const authed = isAuthorEmail(email);
+  // Signed in as someone else: there's nothing here for them.
+  if (email && !authed) notFound();
   const target = publishTarget();
 
   return (
@@ -36,7 +41,7 @@ export default async function WritePage(): Promise<React.JSX.Element> {
             }}
           />
         ) : (
-          <AuthorLoginGate />
+          <SignInPrompt />
         )}
       </div>
       <SiteFooter />

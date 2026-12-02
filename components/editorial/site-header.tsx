@@ -11,8 +11,8 @@ import { useScrollHide } from '@/lib/use-scroll-hide';
 import { MementoLogo } from './memento-logo';
 import {
   BriefcaseFernIcon,
+  CompassMossIcon,
   MailPetalIcon,
-  QuillLeafIcon,
   ReadingLampIcon,
 } from '@/components/botanical/botanical-icons';
 
@@ -20,7 +20,7 @@ interface NavItem {
   label: string;
   href: string;
   match: (pathname: string) => boolean;
-  icon: 'writing' | 'work' | 'contact' | 'author';
+  icon: 'writing' | 'work' | 'overview' | 'contact';
 }
 
 const WRITING: NavItem = {
@@ -50,32 +50,24 @@ const CONTACT: NavItem = {
   match: (p) => p.startsWith('/contact'),
   icon: 'contact',
 };
-const AUTHOR: NavItem = {
-  label: 'Author',
-  href: '/write',
-  match: (p) => p.startsWith('/write'),
-  icon: 'author',
-};
-
 /** Each path gets only the doors it needs. */
 function navFor(audience: Audience | null | undefined, pathname: string): NavItem[] {
   switch (audience) {
     case 'reader':
-      return [{ ...WRITING, label: 'Reading room' }, CONTACT, AUTHOR];
+      return [{ ...WRITING, label: 'Reading room' }, CONTACT];
     case 'recruiter':
       return [
-        { label: 'Overview', href: '/work', match: (p) => p.startsWith('/work'), icon: 'work' },
+        { label: 'Overview', href: '/work', match: (p) => p.startsWith('/work'), icon: 'overview' },
         { ...WORK, label: 'Background', match: isBackground },
         CONTACT,
-        AUTHOR,
       ];
     case 'contact':
-      return [AUTHOR];
+      return [];
     case 'all':
-      return [WRITING, WORK, CONTACT, AUTHOR];
+      return [WRITING, WORK, CONTACT];
     default:
       // First visit: the welcome screen stands alone.
-      return pathname === '/' ? [] : [WRITING, WORK, CONTACT, AUTHOR];
+      return pathname === '/' ? [] : [WRITING, WORK, CONTACT];
   }
 }
 
@@ -125,10 +117,10 @@ export function SiteHeader(): React.JSX.Element {
       }}
     >
       {/*
-        Phones: row 1 = logo + account, row 2 = nav (scrolls if it must) +
-        "Here as". From `sm` up it all sits on one line.
+        Phones: row 1 = logo, "Here as" and account; row 2 = the nav as an
+        even tab bar (icon over label). From `sm` up it all sits on one line.
       */}
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 sm:gap-x-6 gap-y-0.5 px-5 sm:px-10 lg:px-12 pt-2.5 pb-1 sm:py-4">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2.5 sm:gap-x-6 gap-y-1 px-5 sm:px-10 lg:px-12 pt-2.5 pb-1.5 sm:py-4">
         <Link
           // Straight to this visitor's own page: skips the `/` redirect, which
           // the router may have prefetched under an earlier choice.
@@ -138,22 +130,26 @@ export function SiteHeader(): React.JSX.Element {
         >
           <MementoLogo className="size-6 shrink-0" />
           <span
-            className="text-xl sm:text-2xl italic tracking-tight"
+            className="text-lg min-[360px]:text-xl sm:text-2xl italic tracking-tight whitespace-nowrap"
             style={{ fontFamily: 'var(--font-body)', color: 'var(--ink)' }}
           >
             memento-mori
           </span>
         </Link>
 
-        <div className="order-2 flex shrink-0 items-center sm:order-4">
+        <div className="order-2 shrink-0 sm:order-4">
+          <AudienceSwitch />
+        </div>
+
+        <div className="order-3 flex shrink-0 items-center sm:order-5">
           <AccountButton />
         </div>
 
-        <div className="order-3 flex w-full min-w-0 items-center gap-3 sm:w-auto sm:gap-6">
+        <div className="order-4 flex w-full min-w-0 items-center sm:order-3 sm:w-auto">
           {items.length > 0 ? (
             <nav
               ref={navRef}
-              className={`flex min-w-0 flex-1 items-center gap-3.5 overflow-x-auto [scrollbar-width:none] sm:flex-none sm:gap-6 sm:overflow-visible ${
+              className={`flex min-w-0 flex-1 items-stretch gap-1 overflow-x-auto [scrollbar-width:none] sm:flex-none sm:items-center sm:gap-6 sm:overflow-visible ${
                 navOverflows
                   ? 'pr-5 [mask-image:linear-gradient(to_right,#000_calc(100%-1.25rem),transparent)] sm:pr-0 sm:[mask-image:none]'
                   : ''
@@ -167,30 +163,31 @@ export function SiteHeader(): React.JSX.Element {
                     ? ReadingLampIcon
                     : item.icon === 'work'
                       ? BriefcaseFernIcon
-                      : item.icon === 'author'
-                        ? QuillLeafIcon
+                      : item.icon === 'overview'
+                        ? CompassMossIcon
                         : MailPetalIcon;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
-                    className="-mx-1.5 px-1.5 py-2.5 sm:mx-0 sm:px-0 sm:py-1 inline-flex items-center gap-1 sm:gap-1.5 text-[13.5px] sm:text-sm font-medium whitespace-nowrap transition-colors duration-200 hover:text-[var(--ink)]"
+                    // Phones: icon above a short label, like a tab bar, so
+                    // icons never crowd the words. Larger screens: inline.
+                    className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-1 py-1.5 text-[11.5px] leading-none font-medium whitespace-nowrap transition-colors duration-200 hover:text-[var(--ink)] sm:flex-none sm:flex-row sm:gap-1.5 sm:rounded-none sm:px-0 sm:py-1 sm:text-sm sm:leading-normal ${
+                      active ? 'max-sm:bg-[color-mix(in_srgb,var(--ink)_9%,transparent)]' : ''
+                    }`}
                     style={{
                       fontFamily: 'var(--font-ui)',
                       color: active ? 'var(--ink)' : 'var(--muted)',
                     }}
                   >
-                    <NavIcon className="size-3.5 sm:size-4 opacity-85" />
+                    <NavIcon className="size-[18px] sm:size-4 opacity-85" aria-hidden="true" />
                     <span>{item.label}</span>
                   </Link>
                 );
               })}
             </nav>
           ) : null}
-          <div className="ml-auto shrink-0 sm:ml-0">
-            <AudienceSwitch />
-          </div>
         </div>
       </div>
     </header>

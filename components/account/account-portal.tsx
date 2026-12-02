@@ -1,28 +1,27 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { Bookmark, Check, X } from 'lucide-react';
-import { langOf } from '@/lib/lang';
+import { useRouter } from 'next/navigation';
+import { TriangleAlert } from 'lucide-react';
 import { useAccount } from './account-provider';
 
-const ui: React.CSSProperties = { fontFamily: 'var(--font-ui)' };
+export const ui: React.CSSProperties = { fontFamily: 'var(--font-ui)' };
 
-const fieldClass =
+export const fieldClass =
   'w-full rounded-lg border px-3.5 py-2.5 text-base sm:text-sm outline-none transition-colors focus:border-[var(--border-strong)]';
-const fieldStyle: React.CSSProperties = {
+export const fieldStyle: React.CSSProperties = {
   ...ui,
   backgroundColor: 'var(--bg)',
   borderColor: 'var(--border)',
   color: 'var(--ink)',
 };
 
-const primaryBtn =
+export const primaryBtn =
   'inline-flex h-10 items-center justify-center rounded-full px-4 text-[13px] font-medium transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer';
-const quietBtn =
+export const quietBtn =
   'inline-flex h-10 items-center justify-center rounded-full border px-4 text-[13px] transition-colors hover:border-[var(--border-strong)] cursor-pointer';
 
-function SectionTitle({ id, children }: { id: string; children: React.ReactNode }): React.JSX.Element {
+export function SectionTitle({ id, children }: { id: string; children: React.ReactNode }): React.JSX.Element {
   return (
     <h2
       id={id}
@@ -193,189 +192,293 @@ function ChangeEmail({ current, onDone }: { current: string; onDone: () => void 
   );
 }
 
-export function AccountPortal(): React.JSX.Element {
-  const { email, author, saved, profile, updateProfile, toggleSave, deleteAccount, openSignIn, signOut } =
-    useAccount();
-  const [name, setName] = useState('');
-  const [nameSaved, setNameSaved] = useState(false);
-  const [changingEmail, setChangingEmail] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-
-  // Start the name field from what's stored, once it loads.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setName(profile.name);
-  }, [profile.name]);
-
-  useEffect(() => {
-    if (!nameSaved) return;
-    const t = window.setTimeout(() => {
-      setNameSaved(false);
-    }, 2000);
-    return () => {
-      window.clearTimeout(t);
-    };
-  }, [nameSaved]);
-
-  const heading = (text: string): React.JSX.Element => (
-    <h1
-      className="text-[2rem] sm:text-5xl font-normal leading-[1.1] tracking-[-0.02em]"
-      style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
-    >
-      {text}
-    </h1>
+/** Shown on account pages when nobody is signed in. */
+export function SignedOutNotice({ title, text }: { title: string; text: string }): React.JSX.Element {
+  const { openSignIn } = useAccount();
+  return (
+    <main className="mx-auto w-full max-w-2xl flex-1 px-5 sm:px-10 pt-10 sm:pt-16 pb-10">
+      <h1
+        className="text-[2rem] sm:text-5xl font-normal leading-[1.1] tracking-[-0.02em]"
+        style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+      >
+        {title}
+      </h1>
+      <p className="mt-4 text-base" style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
+        {text}
+      </p>
+      <button
+        type="button"
+        onClick={() => {
+          openSignIn();
+        }}
+        className={`${primaryBtn} mt-5`}
+        style={{ ...ui, backgroundColor: 'var(--ink)', color: 'var(--bg)' }}
+      >
+        Sign in
+      </button>
+    </main>
   );
+}
+
+const DELETE_PHRASE = 'delete my account';
+
+/** Two steps: what will be lost, then type the phrase to confirm. */
+function DeleteAccount(): React.JSX.Element {
+  const { deleteAccount } = useAccount();
+  const [step, setStep] = useState<0 | 1 | 2>(0);
+  const [typed, setTyped] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const matches = typed.trim().toLowerCase() === DELETE_PHRASE;
+
+  const cancel = (): void => {
+    setStep(0);
+    setTyped('');
+    setError('');
+  };
+
+  if (step === 0) {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          setStep(1);
+        }}
+        className="h-10 px-2 text-[13px] underline underline-offset-4 cursor-pointer"
+        style={{ ...ui, color: 'var(--accent-rose)' }}
+      >
+        Delete account
+      </button>
+    );
+  }
+
+  return (
+    <div
+      className="w-full space-y-4 rounded-xl border p-4 sm:p-5"
+      style={{ borderColor: 'var(--accent-rose)' }}
+      role="alertdialog"
+      aria-labelledby="delete-title"
+      aria-describedby="delete-desc"
+    >
+      <div className="flex items-start gap-3">
+        <TriangleAlert className="mt-0.5 size-5 shrink-0" style={{ color: 'var(--accent-rose)' }} aria-hidden="true" />
+        <div>
+          <p id="delete-title" className="text-[16px] font-medium" style={{ ...ui, color: 'var(--ink)' }}>
+            {step === 1 ? 'Delete your account?' : 'Last step'}
+          </p>
+          <div id="delete-desc" className="mt-1 text-[14px] leading-relaxed" style={{ ...ui, color: 'var(--ink-soft)' }}>
+            {step === 1 ? (
+              <>
+                <p>This erases, for good:</p>
+                <ul className="mt-1 list-disc pl-5">
+                  <li>your conversations with Calum</li>
+                  <li>your saved pieces</li>
+                  <li>your name and details</li>
+                </ul>
+              </>
+            ) : (
+              <p>
+                Type <strong style={{ color: 'var(--ink)' }}>{DELETE_PHRASE}</strong> to confirm.
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {step === 2 ? (
+        <div>
+          <label htmlFor="delete-confirm" className="sr-only">
+            Type {DELETE_PHRASE}
+          </label>
+          <input
+            id="delete-confirm"
+            autoFocus
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={typed}
+            onChange={(e) => {
+              setTyped(e.target.value);
+              setError('');
+            }}
+            placeholder={DELETE_PHRASE}
+            className={fieldClass}
+            style={{ ...fieldStyle, borderColor: matches ? 'var(--accent-rose)' : 'var(--border)' }}
+          />
+        </div>
+      ) : null}
+
+      {error ? (
+        <p className="text-[13px]" style={{ ...ui, color: 'var(--accent-rose)' }} role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      <div className="flex flex-wrap gap-2">
+        {step === 1 ? (
+          <button
+            type="button"
+            autoFocus
+            onClick={() => {
+              setStep(2);
+            }}
+            className={quietBtn}
+            style={{ ...ui, borderColor: 'var(--accent-rose)', color: 'var(--ink)' }}
+          >
+            Continue
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled={!matches || busy}
+            onClick={() => {
+              setBusy(true);
+              void deleteAccount(typed).then((err) => {
+                setBusy(false);
+                if (err) setError(err);
+              });
+            }}
+            className={`${quietBtn} disabled:opacity-40 disabled:cursor-not-allowed`}
+            style={{ ...ui, borderColor: 'var(--accent-rose)', color: 'var(--ink)' }}
+          >
+            {busy ? 'Deleting…' : 'Delete my account'}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={cancel}
+          className={quietBtn}
+          style={{ ...ui, borderColor: 'var(--border)', color: 'var(--ink-soft)' }}
+        >
+          Keep my account
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function AccountPortal(): React.JSX.Element {
+  const { email, author, profile, updateProfile, signOut } = useAccount();
+  const router = useRouter();
+  const [name, setName] = useState('');
+  const [editingName, setEditingName] = useState(false);
+  const [changingEmail, setChangingEmail] = useState(false);
+
+  // Old links pointed to /account#saved; saved pieces have their own page now.
+  useEffect(() => {
+    if (window.location.hash === '#saved') router.replace('/saved');
+  }, [router]);
+
+
 
   if (email === undefined) {
     return <main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-14" />;
   }
-
   if (!email) {
-    return (
-      <main className="mx-auto w-full max-w-2xl flex-1 px-5 sm:px-10 pt-10 sm:pt-16 pb-10">
-        {heading('Account')}
-        {author ? (
-          <div className="mt-6 space-y-4">
-            <p className="text-base" style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
-              You’re signed in as the author.
-            </p>
-            <Link
-              href="/write"
-              className={primaryBtn}
-              style={{ ...ui, backgroundColor: 'var(--ink)', color: 'var(--bg)' }}
-            >
-              Writing room
-            </Link>
-          </div>
-        ) : (
-          <div className="mt-6 space-y-4">
-            <p className="text-base" style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
-              Sign in to see your saved pieces.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                openSignIn();
-              }}
-              className={primaryBtn}
-              style={{ ...ui, backgroundColor: 'var(--ink)', color: 'var(--bg)' }}
-            >
-              Sign in
-            </button>
-          </div>
-        )}
-      </main>
-    );
+    return <SignedOutNotice title="Account" text="Sign in to see your account." />;
   }
 
-  const greeting = profile.name.trim() ? `Hi, ${profile.name.trim().split(' ')[0] ?? ''}.` : 'Account';
+  const first = profile.name.trim().split(' ')[0] ?? '';
 
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-5 sm:px-10 pt-10 sm:pt-16 pb-10">
-      {heading(greeting)}
-      <p className="mt-2 truncate text-[14px]" style={{ ...ui, color: 'var(--muted)' }}>
-        {email}
-      </p>
+      <h1
+        className="text-[2rem] sm:text-5xl font-normal leading-[1.1] tracking-[-0.02em]"
+        style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+      >
+        {first ? `Hi, ${first}.` : 'Account'}
+      </h1>
 
-      {/* Saved */}
-      <section id="saved" className="mt-10 scroll-mt-24" aria-labelledby="saved-heading">
-        <SectionTitle id="saved-heading">Saved · {saved.length}</SectionTitle>
-        {saved.length === 0 ? (
-          <div
-            className="flex items-center gap-3 rounded-xl border border-dashed px-4 py-5"
-            style={{ borderColor: 'var(--border-strong)' }}
-          >
-            <Bookmark className="size-4 shrink-0" style={{ color: 'var(--muted)' }} aria-hidden="true" />
-            <p className="flex-1 text-[14px]" style={{ ...ui, color: 'var(--ink-soft)' }}>
-              Tap the bookmark on any piece to keep it here.
-            </p>
-            <Link href="/blogs" className="text-[13px] underline underline-offset-4" style={{ ...ui, color: 'var(--ink)' }}>
-              Browse
-            </Link>
-          </div>
-        ) : (
-          <ul className="divide-y border-y" style={{ borderColor: 'var(--border)' }}>
-            {saved.map((p) => (
-              <li key={p.slug} className="flex items-center gap-2" style={{ borderColor: 'var(--border)' }}>
-                <Link
-                  href={`/blogs/${p.slug}`}
-                  className="min-w-0 flex-1 py-3.5 text-[17px] leading-snug transition-colors hover:text-[var(--accent-rose)]"
-                  style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
-                  lang={langOf(p.title)}
-                >
-                  {p.title}
-                </Link>
+      <section className="mt-8" aria-labelledby="details-heading">
+        <SectionTitle id="details-heading">Details</SectionTitle>
+        {/* Read-only until Edit/Change is tapped. */}
+        <dl className="divide-y border-y" style={{ borderColor: 'var(--border)' }}>
+          <div className="py-4" style={{ borderColor: 'var(--border)' }}>
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <dt className="text-[13px]" style={{ ...ui, color: 'var(--muted)' }}>
+                  Name
+                </dt>
+                {editingName ? null : (
+                  <dd className="mt-0.5 truncate text-[16px]" style={{ ...ui, color: profile.name ? 'var(--ink)' : 'var(--muted)' }}>
+                    {profile.name || 'Not set'}
+                  </dd>
+                )}
+              </div>
+              {editingName ? null : (
                 <button
                   type="button"
                   onClick={() => {
-                    toggleSave({ slug: p.slug, title: p.title });
+                    setName(profile.name);
+                    setEditingName(true);
                   }}
-                  className="inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--surface-elevated)] cursor-pointer"
-                  style={{ color: 'var(--muted)' }}
-                  aria-label={`Remove “${p.title}” from saved`}
-                  title="Remove"
+                  className={`${quietBtn} shrink-0`}
+                  style={{ ...ui, borderColor: 'var(--border-strong)', color: 'var(--ink)' }}
+                  aria-label={profile.name ? 'Edit name' : 'Add name'}
                 >
-                  <X className="size-4" aria-hidden="true" />
+                  {profile.name ? 'Edit' : 'Add'}
                 </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {/* Details */}
-      <section className="mt-10" aria-labelledby="details-heading">
-        <SectionTitle id="details-heading">Details</SectionTitle>
-        <div className="space-y-5 rounded-xl border p-4 sm:p-5" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              updateProfile({ name: name.trim() });
-              setNameSaved(true);
-            }}
-          >
-            <label htmlFor="profile-name" className="mb-1.5 block text-[13px]" style={{ ...ui, color: 'var(--ink-soft)' }}>
-              Name
-            </label>
-            <div className="flex gap-2">
-              <input
-                id="profile-name"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                }}
-                autoComplete="name"
-                maxLength={80}
-                placeholder="Optional"
-                className={fieldClass}
-                style={fieldStyle}
-              />
-              <button
-                type="submit"
-                disabled={name.trim() === profile.name.trim()}
-                className={`${quietBtn} shrink-0 disabled:opacity-40 disabled:cursor-default`}
-                style={{ ...ui, borderColor: 'var(--border-strong)', color: 'var(--ink)' }}
-              >
-                {nameSaved ? (
-                  <>
-                    <Check className="mr-1 size-3.5" aria-hidden="true" /> Saved
-                  </>
-                ) : (
-                  'Save'
-                )}
-              </button>
+              )}
             </div>
-          </form>
+            {editingName ? (
+              <form
+                className="mt-2 space-y-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  updateProfile({ name: name.trim() });
+                  setEditingName(false);
+                }}
+              >
+                <label htmlFor="profile-name" className="sr-only">
+                  Name
+                </label>
+                <input
+                  id="profile-name"
+                  autoFocus
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                  }}
+                  autoComplete="name"
+                  maxLength={80}
+                  placeholder="Your name"
+                  className={fieldClass}
+                  style={fieldStyle}
+                />
+                <div className="flex gap-2">
+                  <button
+                    type="submit"
+                    className={primaryBtn}
+                    style={{ ...ui, backgroundColor: 'var(--ink)', color: 'var(--bg)' }}
+                  >
+                    Save
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingName(false);
+                    }}
+                    className={quietBtn}
+                    style={{ ...ui, borderColor: 'var(--border)', color: 'var(--ink-soft)' }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            ) : null}
+          </div>
 
-          <div>
-            <p className="mb-1.5 text-[13px]" style={{ ...ui, color: 'var(--ink-soft)' }}>
-              Email
-            </p>
+          <div className="py-4" style={{ borderColor: 'var(--border)' }}>
             <div className="flex items-center justify-between gap-3">
-              <span className="min-w-0 truncate text-[15px]" style={{ ...ui, color: 'var(--ink)' }}>
-                {email}
-              </span>
-              {changingEmail ? null : (
+              <div className="min-w-0">
+                <dt className="text-[13px]" style={{ ...ui, color: 'var(--muted)' }}>
+                  Email
+                </dt>
+                <dd className="mt-0.5 truncate text-[16px]" style={{ ...ui, color: 'var(--ink)' }}>
+                  {email}
+                </dd>
+              </div>
+              {changingEmail || author ? null : (
                 <button
                   type="button"
                   onClick={() => {
@@ -383,6 +486,7 @@ export function AccountPortal(): React.JSX.Element {
                   }}
                   className={`${quietBtn} shrink-0`}
                   style={{ ...ui, borderColor: 'var(--border-strong)', color: 'var(--ink)' }}
+                  aria-label="Change email"
                 >
                   Change
                 </button>
@@ -397,64 +501,21 @@ export function AccountPortal(): React.JSX.Element {
               />
             ) : null}
           </div>
-        </div>
+        </dl>
       </section>
 
-      {/* Leave */}
       <section className="mt-10 flex flex-wrap items-center gap-3" aria-label="Sign out or delete">
-        {confirmDelete ? (
-          <div className="w-full space-y-3 rounded-xl border p-4" style={{ borderColor: 'var(--accent-rose)' }} role="alertdialog" aria-labelledby="delete-q">
-            <p id="delete-q" className="text-[15px]" style={{ ...ui, color: 'var(--ink)' }}>
-              Delete your account? Saved pieces and details are erased.
-            </p>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                autoFocus
-                onClick={() => {
-                  void deleteAccount();
-                }}
-                className={quietBtn}
-                style={{ ...ui, borderColor: 'var(--accent-rose)', color: 'var(--ink)' }}
-              >
-                Delete
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmDelete(false);
-                }}
-                className={quietBtn}
-                style={{ ...ui, borderColor: 'var(--border)', color: 'var(--ink-soft)' }}
-              >
-                Keep
-              </button>
-            </div>
-          </div>
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                void signOut();
-              }}
-              className={quietBtn}
-              style={{ ...ui, borderColor: 'var(--border-strong)', color: 'var(--ink)' }}
-            >
-              Sign out
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setConfirmDelete(true);
-              }}
-              className="h-10 px-2 text-[13px] underline underline-offset-4 cursor-pointer"
-              style={{ ...ui, color: 'var(--accent-rose)' }}
-            >
-              Delete account
-            </button>
-          </>
-        )}
+        <button
+          type="button"
+          onClick={() => {
+            void signOut();
+          }}
+          className={quietBtn}
+          style={{ ...ui, borderColor: 'var(--border-strong)', color: 'var(--ink)' }}
+        >
+          Sign out
+        </button>
+        {author ? null : <DeleteAccount />}
       </section>
     </main>
   );
