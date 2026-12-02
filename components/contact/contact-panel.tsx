@@ -50,7 +50,7 @@ export function ContactPanel({
             className="text-base sm:text-lg leading-relaxed"
           >
             <span style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
-              Leave a note right here — it lands in his inbox. Or use whichever
+              Leave a note right here and it lands in his inbox. Or use whichever
               door you prefer below.
             </span>
           </EditorialReveal>

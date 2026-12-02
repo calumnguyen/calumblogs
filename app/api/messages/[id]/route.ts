@@ -45,7 +45,7 @@ export async function POST(request: Request, { params }: Ctx): Promise<NextRespo
     void sendMail({
       to: process.env.CONTACT_INBOX ?? "calumengee@gmail.com",
       replyTo: owner.email,
-      subject: `[memento-mori] New reply — ${thread.name || owner.email}`,
+      subject: `[memento-mori] New reply from ${thread.name || owner.email}`,
       text: `${owner.email} replied in “${thread.topic}”:\n\n${body}`,
       html: `<p><strong>${escapeHtml(owner.email)}</strong> replied in “${escapeHtml(thread.topic)}”:</p><p style="white-space:pre-wrap">${escapeHtml(body)}</p>`,
     });

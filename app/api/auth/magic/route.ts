@@ -35,7 +35,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (wait > 0) {
     return NextResponse.json(
       {
-        error: `Hang on — you can ask for another key in ${String(wait)}s.`,
+        error: `Hang on. You can ask for another key in ${String(wait)}s.`,
         retryAfter: wait,
       },
       { status: 429, headers: { "Retry-After": String(wait) } },

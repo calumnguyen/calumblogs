@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: "memento-mori · Calum Nguyen",
   description: siteConfig.description,
   openGraph: {
-    title: `${siteConfig.name} — memento-mori`,
+    title: `${siteConfig.name} · memento-mori`,
     description: siteConfig.description,
     url: siteConfig.url,
     images: [
@@ -24,12 +24,12 @@ export const metadata: Metadata = {
         url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: `${siteConfig.name} — memento-mori`,
+        alt: `${siteConfig.name} · memento-mori`,
       },
     ],
   },
   twitter: {
-    title: `${siteConfig.name} — memento-mori`,
+    title: `${siteConfig.name} · memento-mori`,
     description: siteConfig.description,
     images: [siteConfig.ogImage],
   },

@@ -400,9 +400,9 @@ export function SignInDialog({
                 }}
               >
                 <p>
-                  <strong style={{ color: 'var(--accent-amber)' }}>Demo mode</strong>{' '}
-                  — email delivery isn’t connected yet, so here’s what the email
-                  would contain:
+                  <strong style={{ color: 'var(--accent-amber)' }}>Demo mode:</strong>{' '}
+                  email delivery isn’t connected yet, so here’s what the email
+                  would contain.
                 </p>
                 <p className="mt-1.5">
                   Key{' '}

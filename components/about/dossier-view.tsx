@@ -261,7 +261,7 @@ export function DossierView({
                 className="text-xs"
                 style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
               >
-                2015 — Present
+                2015 – Present
               </span>
             </div>
 
@@ -301,10 +301,14 @@ export function DossierView({
                         {item.highlights.map((h) => (
                           <li
                             key={h}
-                            className="text-sm italic"
+                            className="flex gap-2.5 text-sm italic"
                             style={{ color: 'var(--muted)' }}
                           >
-                            — {h}
+                            <span
+                              className="mt-[0.7em] h-px w-3 shrink-0 bg-current opacity-60"
+                              aria-hidden="true"
+                            />
+                            <span>{h}</span>
                           </li>
                         ))}
                       </ul>

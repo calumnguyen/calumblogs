@@ -45,7 +45,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: generateMetadata.metadataBase,
   title: {
-    default: `${siteConfig.name} — memento-mori`,
+    default: `${siteConfig.name} · memento-mori`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
@@ -57,12 +57,12 @@ export const metadata: Metadata = {
   creator: siteConfig.authors[0]?.name,
   openGraph: {
     ...generateMetadata.openGraph,
-    title: `${siteConfig.name} — memento-mori`,
+    title: `${siteConfig.name} · memento-mori`,
     description: siteConfig.description,
   },
   twitter: {
     ...generateMetadata.twitter,
-    title: `${siteConfig.name} — memento-mori`,
+    title: `${siteConfig.name} · memento-mori`,
     description: siteConfig.description,
     images: [siteConfig.ogImage],
   },

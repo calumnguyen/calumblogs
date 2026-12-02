@@ -1,6 +1,6 @@
 export const siteConfig = {
   name: "Calum Nguyen",
-  description: "memento-mori — poems, late-night notes, and quiet things by Calum Nguyen.",
+  description: "memento-mori: poems, late-night notes, and quiet things by Calum Nguyen.",
   url: "https://calumnguyen.com",
   ogImage: "/seo/og-image.png",
   links: {

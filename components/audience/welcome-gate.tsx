@@ -103,7 +103,7 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
             className="text-[13px] font-medium"
             style={{ fontFamily: 'var(--font-ui)', color: 'var(--ink-soft)' }}
           >
-            Before you come in — what brings you here?
+            Before you come in, what brings you here?
           </h1>
           <span className="h-px flex-1" style={{ backgroundColor: 'var(--border)' }} />
         </div>
