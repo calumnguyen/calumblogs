@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Contact',
-  description: 'Write to Calum Nguyen directly, or find him on LinkedIn and GitHub.',
+  description: 'Send Calum Nguyen a private message and read his replies in your inbox on this website.',
 };
 
 export default function ContactPage(): React.JSX.Element {
@@ -13,7 +13,7 @@ export default function ContactPage(): React.JSX.Element {
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
       <div className="flex-1">
-        <ContactPanel title="Say hello" />
+        <ContactPanel />
       </div>
       <SiteFooter />
     </div>

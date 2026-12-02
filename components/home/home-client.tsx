@@ -17,7 +17,7 @@ interface HomeClientProps {
 
 /**
  * `/` asks first-time visitors what brings them here, then sends them to
- * that path's own page (/work, /blogs, /contact). "Show me everything"
+ * that path's own page. "Show me everything"
  * keeps the full homepage here.
  */
 export function HomeClient({

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 export interface EditorialRevealProps {
   children: React.ReactNode;
@@ -29,18 +29,7 @@ export function EditorialReveal({
   className = '',
   as = 'div',
 }: EditorialRevealProps): React.JSX.Element {
-  const prefersReduced = useReducedMotion();
-
-  if (prefersReduced) {
-    if (as === 'span') {
-      return <span className={`inline-block ${className}`}>{children}</span>;
-    }
-    if (as === 'p') {
-      return <p className={className}>{children}</p>;
-    }
-    return <div className={className}>{children}</div>;
-  }
-
+  const revealClass = `editorial-reveal ${className}`;
   const initial = {
     opacity: 0,
     y,
@@ -63,7 +52,7 @@ export function EditorialReveal({
         initial={initial}
         animate={animate}
         transition={transition}
-        className={`inline-block ${className}`}
+        className={`inline-block ${revealClass}`}
       >
         {children}
       </motion.span>
@@ -76,7 +65,7 @@ export function EditorialReveal({
         initial={initial}
         animate={animate}
         transition={transition}
-        className={className}
+        className={revealClass}
       >
         {children}
       </motion.p>
@@ -88,7 +77,7 @@ export function EditorialReveal({
       initial={initial}
       animate={animate}
       transition={transition}
-      className={className}
+      className={revealClass}
     >
       {children}
     </motion.div>

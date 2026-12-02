@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
@@ -15,6 +15,12 @@ import { EditorialReveal } from '@/components/botanical/editorial-reveal';
 import { useVariant } from '@/components/theme/variant-provider';
 import { StillLifeArtwork } from '@/components/hero/still-life-artwork';
 import {
+  Pagination,
+  pageSlice,
+  useWritingListState,
+  type WritingFilter,
+} from '@/components/editorial/pagination';
+import {
   formatIndexNumber,
   isLiterary,
   kindLabel,
@@ -26,7 +32,13 @@ interface FullHomeProps {
   writings: WritingSummary[];
 }
 
-type CategoryTab = 'all' | 'note' | 'poem';
+type CategoryTab = WritingFilter;
+
+/** Midnight: a plain list, ten to a page. */
+const LIST_PAGE = 10;
+/** Letters: page one is featured + 6 + pull quote + 9; then grids of 12. */
+const ZINE_FIRST_PAGE = 16;
+const ZINE_PAGE = 12;
 
 
 /** "Show me everything" — the original full editorial homepage. */
@@ -35,7 +47,7 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
   const { variant } = useVariant();
   const isPaper = variant === 'paper';
 
-  const [category, setCategory] = useState<CategoryTab>('all');
+  const { filter: category, page, pickFilter, setPage } = useWritingListState();
 
   const literaryWritings = useMemo(() => {
     return writings.filter((w) => isLiterary(w.kind));
@@ -73,14 +85,30 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
 
   const latestEntry = literaryWritings[0];
 
+  const goToPage = (next: number): void => {
+    setPage(next);
+    // Back to the top of the list, not the top of the page.
+    document.getElementById('writings')?.scrollIntoView({ block: 'start' });
+  };
+
   if (isPaper) {
-    const featured = filtered[0];
-    const rest = filtered.slice(1);
-    const firstBatch = rest.slice(0, 6);
-    const remainingBatch = rest.slice(6);
+    const { pages, current, start, end } = pageSlice(
+      filtered.length,
+      page,
+      ZINE_PAGE,
+      ZINE_FIRST_PAGE,
+    );
+    const onFirstPage = current === 1;
+    const pageItems = filtered.slice(start, end);
+    // Page one keeps the editorial spread; later pages are a plain grid.
+    const featured = onFirstPage ? pageItems[0] : undefined;
+    const rest = onFirstPage ? pageItems.slice(1) : pageItems;
+    const firstBatch = onFirstPage ? rest.slice(0, 6) : rest;
+    const remainingBatch = onFirstPage ? rest.slice(6) : [];
+    const gridStart = onFirstPage ? 1 : start;
 
     return (
-      <main className="mx-auto max-w-6xl px-6 sm:px-10 lg:px-12 pt-8 sm:pt-12 pb-10">
+      <main className="editorial-folio mx-auto my-3 sm:my-6 w-[calc(100%-1.25rem)] sm:w-[calc(100%-3rem)] max-w-6xl rounded-2xl px-5 sm:px-10 lg:px-12 pt-7 sm:pt-11 pb-10">
         {/* Hero — Asymmetric Gallery Spread (Painting Left, Typography Right) */}
         <header className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
           <motion.div
@@ -194,7 +222,7 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
                 key={tab.id}
                 type="button"
                 onClick={() => {
-                  setCategory(tab.id);
+                  pickFilter(tab.id);
                 }}
                 className="relative pb-3 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer"
                 style={{
@@ -270,7 +298,7 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
         {firstBatch.length > 0 ? (
           <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-10">
             {firstBatch.map((item, idx) => (
-              <ZineGridEntry key={item.slug} item={item} displayIndex={idx + 1} />
+              <ZineGridEntry key={item.slug} item={item} displayIndex={gridStart + idx} />
             ))}
           </div>
         ) : null}
@@ -312,13 +340,17 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
             ))}
           </div>
         ) : null}
+
+        <Pagination current={current} pages={pages} onChange={goToPage} className="mt-14" />
       </main>
     );
   }
 
   // Variant 1: After Midnight (Nocturnal Cinema Hero + 12-Col Editorial)
+  const { pages, current, start, end } = pageSlice(filtered.length, page, LIST_PAGE);
+  const shown = filtered.slice(start, end);
   return (
-    <main className="mx-auto max-w-6xl px-6 sm:px-10 lg:px-12 pt-8 sm:pt-12 pb-10">
+    <main className="editorial-folio mx-auto my-3 sm:my-6 w-[calc(100%-1.25rem)] sm:w-[calc(100%-3rem)] max-w-6xl rounded-2xl px-5 sm:px-10 lg:px-12 pt-7 sm:pt-11 pb-10">
       <header className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-stretch">
         <div className="lg:col-span-6 flex flex-col justify-between py-2 lg:py-4 relative z-10 lg:-mr-10">
           {/* Top Timecode Dateline */}
@@ -457,7 +489,7 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
                   key={tab.id}
                   type="button"
                   onClick={() => {
-                    setCategory(tab.id);
+                    pickFilter(tab.id);
                   }}
                   className="text-sm font-medium transition-colors cursor-pointer"
                   style={{
@@ -476,7 +508,7 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
 
         <div className="lg:col-span-9">
           <ul className="divide-y" style={{ borderColor: 'var(--border)' }}>
-            {filtered.map((item, idx) => (
+            {shown.map((item, idx) => (
               <li
                 key={item.slug}
                 className="first:[&>a]:pt-0"
@@ -492,7 +524,7 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
                         className="w-6 shrink-0 text-[13px] tabular-nums"
                         style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
                       >
-                        {formatIndexNumber(idx)}
+                        {formatIndexNumber(start + idx)}
                       </span>
                       <h2
                         className="text-xl sm:text-2xl font-normal truncate transition-colors group-hover:text-[var(--accent-rose)]"
@@ -530,6 +562,7 @@ export function FullHome({ writings }: FullHomeProps): React.JSX.Element {
               </li>
             ))}
           </ul>
+          <Pagination current={current} pages={pages} onChange={goToPage} className="mt-2" />
         </div>
       </section>
     </main>

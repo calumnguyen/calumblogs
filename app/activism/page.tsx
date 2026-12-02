@@ -1,5 +1,6 @@
 import { SiteHeader } from "@/components/editorial/site-header";
 import { SiteFooter } from "@/components/editorial/site-footer";
+import { ClaimAudience } from "@/components/audience/audience-provider";
 import { ArrowUpRight, Play } from "lucide-react";
 import { ACTIVISM, MOVEMENT } from "@/lib/activism";
 import type { Metadata } from "next";
@@ -35,8 +36,9 @@ function SectionTitle({ id, children }: { id: string; children: React.ReactNode 
 export default function ActivismPage(): React.JSX.Element {
   return (
     <div className="min-h-screen flex flex-col">
+      <ClaimAudience audience="activism" />
       <SiteHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-5 sm:px-10 pt-10 sm:pt-16 pb-10">
+      <main className="editorial-folio mx-auto my-3 sm:my-6 w-[calc(100%-1.25rem)] sm:w-[calc(100%-3rem)] max-w-3xl flex-1 rounded-2xl px-5 sm:px-10 pt-8 sm:pt-12 pb-10">
         <p className="text-[13px] font-medium" style={{ ...ui, color: "var(--accent)" }}>
           Activism · {ACTIVISM.cause}
         </p>
@@ -49,6 +51,14 @@ export default function ActivismPage(): React.JSX.Element {
         <div className="mt-6">
           <Paragraphs text={ACTIVISM.intro} />
         </div>
+
+        <section className="mt-8" aria-labelledby="role-heading">
+          <SectionTitle id="role-heading">Calum’s role</SectionTitle>
+          <p className="mb-2 text-xl" style={{ fontFamily: "var(--font-display)", color: "var(--ink)" }}>
+            {ACTIVISM.role.title}
+          </p>
+          <Paragraphs text={ACTIVISM.role.detail} />
+        </section>
 
         <figure className="mt-10 border-l-2 pl-5 sm:pl-6" style={{ borderColor: "var(--accent-rose)" }}>
           <blockquote
@@ -85,13 +95,6 @@ export default function ActivismPage(): React.JSX.Element {
             </div>
           ))}
         </dl>
-
-        {ACTIVISM.role ? (
-          <section className="mt-12" aria-labelledby="role-heading">
-            <SectionTitle id="role-heading">In his words</SectionTitle>
-            <Paragraphs text={ACTIVISM.role} />
-          </section>
-        ) : null}
 
         {ACTIVISM.coverage.length > 0 ? (
           <section className="mt-12" aria-labelledby="press-heading">

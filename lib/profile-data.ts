@@ -56,7 +56,7 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
     company: "El Pollo Loco",
     location: "California",
     summary:
-      "Managed 50+ employees, P&L, training, daily operations, and compliance across two locations.",
+      "Managed four El Pollo Loco locations over the course of the role. Led 50+ employees, owned the P&L, and coached new managers and existing store teams.",
     highlights: ["Technology Ambassador Award, El Pollo Loco GM Conference 2024."],
   },
   {
@@ -65,8 +65,7 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
     company: "Lee's Sandwiches",
     location: "California",
     summary:
-      "Executed daily operations, P&L oversight, and served as communication and training liaison between corporate and store teams.",
-    highlights: ["Two team members followed him to his next job for continued mentorship."],
+      "Ran day-to-day store operations and worked with headquarters to train new managers and develop store teams.",
   },
   {
     period: "Feb 2022 – Nov 2022",

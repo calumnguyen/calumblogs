@@ -1,5 +1,3 @@
-export type Audience = 'recruiter' | 'reader' | 'contact' | 'all';
-
 /** Cookie (readable by the server, so `/` can redirect before any paint). */
 export const AUDIENCE_COOKIE = 'calum-audience';
 /** Legacy localStorage key, migrated to the cookie on first load. */
@@ -9,12 +7,16 @@ export const AUDIENCE_QUERY_KEY = 'for';
 export const AUDIENCE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 /** Each path has its own address. `/` is the welcome (and the full house). */
-export const AUDIENCE_HOME: Record<Audience, string> = {
+export const AUDIENCE_HOME = {
   recruiter: '/work',
   reader: '/blogs',
   contact: '/contact',
+  activism: '/activism',
+  hobbies: '/hobbies',
   all: '/',
-};
+} as const;
+
+export type Audience = keyof typeof AUDIENCE_HOME;
 
 export interface AudienceOption {
   id: Audience;
@@ -46,9 +48,23 @@ export const AUDIENCE_OPTIONS: AudienceOption[] = [
   {
     id: 'contact',
     answer: "I'm trying to reach Calum",
-    hint: 'Send him a message right here',
+    hint: 'Send a private message in his website inbox',
     short: 'Contact',
     peek: ['Message', 'Magic key', 'Replies'],
+  },
+  {
+    id: 'activism',
+    answer: 'I’m here for Calum’s activism',
+    hint: 'Student organizing and March for Our Lives Portland',
+    short: 'Activism',
+    peek: ['The march', 'Calum’s role', 'Coverage'],
+  },
+  {
+    id: 'hobbies',
+    answer: 'I’m curious what Calum does off the clock',
+    hint: 'Music, games, and events',
+    short: 'Hobbies',
+    peek: [],
   },
   {
     id: 'all',
@@ -60,12 +76,7 @@ export const AUDIENCE_OPTIONS: AudienceOption[] = [
 ];
 
 export function isAudience(value: unknown): value is Audience {
-  return (
-    value === 'recruiter' ||
-    value === 'reader' ||
-    value === 'contact' ||
-    value === 'all'
-  );
+  return typeof value === 'string' && Object.hasOwn(AUDIENCE_HOME, value);
 }
 
 export function audienceOption(id: Audience): AudienceOption {
@@ -79,7 +90,7 @@ export function audienceOption(id: Audience): AudienceOption {
  * welcome screen never flashes for returning visitors) and moves a choice
  * saved by an older version from localStorage into the cookie.
  */
-export const AUDIENCE_BOOT_SCRIPT = `(function(){try{var ok={recruiter:1,reader:1,contact:1,all:1};var m=document.cookie.match(/(?:^|; )${AUDIENCE_COOKIE}=([^;]+)/);var a=m?m[1]:null;if(!ok[a]){var l=window.localStorage.getItem('${AUDIENCE_STORAGE_KEY}');if(ok[l]){a=l;document.cookie='${AUDIENCE_COOKIE}='+a+';path=/;max-age=${String(AUDIENCE_COOKIE_MAX_AGE)};samesite=lax';}}if(ok[a]){document.documentElement.dataset.audience=a;}}catch(e){}})();`;
+export const AUDIENCE_BOOT_SCRIPT = `(function(){try{var roles=${JSON.stringify(Object.keys(AUDIENCE_HOME))};var m=document.cookie.match(/(?:^|; )${AUDIENCE_COOKIE}=([^;]+)/);var a=m?m[1]:null;if(!roles.includes(a)){var l=window.localStorage.getItem('${AUDIENCE_STORAGE_KEY}');if(roles.includes(l)){a=l;document.cookie='${AUDIENCE_COOKIE}='+a+';path=/;max-age=${String(AUDIENCE_COOKIE_MAX_AGE)};samesite=lax';}}if(roles.includes(a)){document.documentElement.dataset.audience=a;}}catch(e){}})();`;
 
 /** Lines from Calum's own writing, rotated on the welcome screen. */
 export interface QuoteLine {

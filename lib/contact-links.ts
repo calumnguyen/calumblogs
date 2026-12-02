@@ -16,7 +16,7 @@ export const CONTACT_LINKS: ContactLink[] = [
     label: 'LinkedIn',
     handle: '@calum-nguyen',
     note: 'Work & background.',
-    href: 'https://linkedin.com/in/calum-nguyen',
+    href: 'https://www.linkedin.com/in/calum-nguyen/',
   },
   {
     label: 'GitHub',

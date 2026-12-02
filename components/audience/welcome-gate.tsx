@@ -7,7 +7,9 @@ import {
   BriefcaseFernIcon,
   CompassMossIcon,
   MailPetalIcon,
+  PressedFlowerIcon,
   ReadingLampIcon,
+  VerseSprigIcon,
 } from '@/components/botanical/botanical-icons';
 import { VineDivider } from '@/components/botanical/botanical-dividers';
 import { AUDIENCE_OPTIONS, type Audience } from '@/lib/audience';
@@ -35,6 +37,8 @@ const LOOK: Record<
   recruiter: { icon: BriefcaseFernIcon, tint: 'var(--accent-amber)' },
   reader: { icon: ReadingLampIcon, tint: 'var(--accent-rose)' },
   contact: { icon: MailPetalIcon, tint: 'var(--accent)' },
+  activism: { icon: VerseSprigIcon, tint: 'var(--accent-rose)' },
+  hobbies: { icon: PressedFlowerIcon, tint: 'var(--accent-amber)' },
   all: { icon: CompassMossIcon, tint: 'var(--ink-soft)' },
 };
 
@@ -64,7 +68,8 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
 
 
   return (
-    <main className="audience-gate mx-auto flex min-h-[calc(100svh-4.5rem)] max-w-3xl flex-col justify-center px-5 sm:px-10 py-6 sm:py-12">
+    <main className="audience-gate mx-auto flex min-h-[calc(100svh-4.5rem)] w-full max-w-3xl flex-col justify-center px-2.5 sm:px-6 py-4 sm:py-10">
+      <div className="editorial-folio rounded-2xl px-5 py-7 sm:px-10 sm:py-10">
       <motion.p
         initial={{ opacity: 0 }}
         animate={{ opacity: clock ? 1 : 0 }}
@@ -207,6 +212,7 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
           You can change this anytime from the top bar.
         </p>
       </motion.section>
+      </div>
     </main>
   );
 }

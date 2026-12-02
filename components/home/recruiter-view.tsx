@@ -31,6 +31,7 @@ interface Industry {
   /** Where the experience comes from. */
   where: string;
   detail: string;
+  credentials?: { name: string; detail: string; verifyUrl?: string }[];
   link?: { label: string; href: string };
   Icon: LucideIcon;
 }
@@ -38,9 +39,12 @@ interface Industry {
 const INDUSTRIES: Industry[] = [
   {
     name: 'Quick Service Restaurants',
-    where: "El Pollo Loco, Lee's Sandwiches, McDonald's (2015 to 2025)",
+    where: "El Pollo Loco, Lee's Sandwiches, McDonald's",
     detail:
-      'Ten years from shift manager to general manager. At El Pollo Loco he ran two locations with 50+ staff, owned the P&L and COGS, sped up service times, and won the Technology Ambassador Award at the 2024 GM Conference. ServSafe certified Food Protection Manager.',
+      'Calum worked his way from shift manager to general manager. At El Pollo Loco, he managed four locations in total, led more than 50 employees, and improved service times.',
+    credentials: [
+      { name: 'ServSafe Food Protection Manager', detail: 'Jan 2023 to Jan 2028 · ID 23189657' },
+    ],
     link: { label: 'Read the case studies', href: '/work/case-studies' },
     Icon: UtensilsCrossed,
   },
@@ -55,7 +59,18 @@ const INDUSTRIES: Industry[] = [
     name: 'Pharmacy, Medicine & Health',
     where: 'Walgreens (2016 to 2018), Oregon Department of Human Services (2020 to 2021)',
     detail:
-      'Licensed pharmacy technician (California State Board of Pharmacy) and PTCB nationally certified. Worked alongside the pharmacy manager on 150+ prescriptions a week, then helped Vietnamese- and English-speaking Oregonians apply for health insurance and food benefits.',
+      'At Walgreens, Calum worked with the pharmacy manager to fill more than 150 prescriptions a week. At Oregon DHS, he helped people apply for health coverage and food assistance in Vietnamese and English.',
+    credentials: [
+      {
+        name: 'California Pharmacy Technician License',
+        detail: 'California State Board of Pharmacy · Oct 2019 to Jun 2021 · TCH 174996',
+        verifyUrl: 'https://search.dca.ca.gov/details/7200/TCH/174996/cc162d79f710f6593ffa9777af37ba7a',
+      },
+      {
+        name: 'National Pharmacy Technician Certification',
+        detail: 'PTCB · May 2019 to May 2023 · ID 30098646',
+      },
+    ],
     Icon: Pill,
   },
   {
@@ -78,43 +93,34 @@ const INDUSTRIES: Industry[] = [
 
 const EXPERTISE: { title: string; detail: string }[] = [
   {
-    title: 'Evaluating P&L and business health',
+    title: 'Reading a restaurant P&L',
     detail:
-      'Owned P&L and COGS for two El Pollo Loco locations, and wrote case studies on labor cost, overtime and sales for Lee’s Sandwiches.',
+      'At El Pollo Loco, he was responsible for profit and loss and the cost of goods sold across the four stores he managed over time. At Lee’s Sandwiches, he studied how sales, labor costs, and overtime varied by store.',
   },
   {
-    title: 'People coaching & development',
+    title: 'Developing managers and store teams',
     detail:
-      'Corporate trainer between Lee’s Sandwiches HQ and its stores. Two of his team followed him to his next job to keep learning from him.',
+      'Coaching new managers and developing store teams are part of Calum’s job as a general manager. At Lee’s Sandwiches, he did that work as a corporate trainer, working directly with store teams.',
   },
   {
-    title: 'People management',
+    title: 'Running restaurant shifts',
     detail:
-      'Led 50+ employees as a general manager, and 32-person crews before that. At least 12 of his employees named him “Best Manager Ever.”',
+      'He led more than 50 employees as a general manager. Earlier, at McDonald’s, he led a 32-person crew and trained staff while running daily service.',
   },
   {
-    title: 'Limiting liability in employment matters',
+    title: 'Employment settlements and store compliance',
     detail:
-      'Negotiated and executed 300+ employment settlements at a labor law firm, then kept two restaurants compliant day to day.',
+      'At Abramson Labor Group, he negotiated terms and handled more than 300 employment settlement agreements. At El Pollo Loco, compliance was part of running each store day to day.',
   },
   {
-    title: 'Reducing employee turnover',
+    title: 'Helping good people stay',
     detail:
-      '“Take care of your team, and your team will take care of your guests.” Clear training, fair schedules and coaching, so good people stay.',
+      'His approach to retention starts with clear training, fair schedules, and regular coaching.',
   },
 ];
 
-const CREDENTIALS: { name: string; by: string; when: string; id?: string; verifyUrl?: string }[] = [
+const RECOGNITION = [
   { name: 'Technology Ambassador Award', by: 'El Pollo Loco GM Conference', when: '2024' },
-  { name: 'Food Protection Manager', by: 'ServSafe', when: '2023 to 2028', id: '23189657' },
-  {
-    name: 'Pharmacy Technician License',
-    by: 'California State Board of Pharmacy',
-    when: '2019 to 2021',
-    id: 'TCH 174996',
-    verifyUrl: 'https://search.dca.ca.gov/details/7200/TCH/174996/cc162d79f710f6593ffa9777af37ba7a',
-  },
-  { name: 'National Pharmacy Technician Certification', by: 'PTCB', when: '2019 to 2023', id: '30098646' },
   { name: 'Health Care Career Scholarship', by: 'Kaiser Permanente', when: '2018' },
   { name: 'Salutatorian', by: 'Sunset High School', when: '2018' },
   { name: 'Beat the Odds Scholarship', by: 'Stand for Children Oregon', when: '2017' },
@@ -123,7 +129,7 @@ const CREDENTIALS: { name: string; by: string; when: string; id?: string; verify
 /** "I'm hiring": who he is, the fields he knows, what he's best at. */
 export function RecruiterView(): React.JSX.Element {
   return (
-    <main className="mx-auto max-w-4xl px-6 sm:px-10 pt-12 sm:pt-16 pb-10">
+    <main className="editorial-folio mx-auto my-3 sm:my-6 w-[calc(100%-1.25rem)] sm:w-[calc(100%-3rem)] max-w-4xl rounded-2xl px-5 sm:px-10 pt-8 sm:pt-12 pb-10">
       <header className="space-y-6">
         <EditorialReveal delay={0.04} y={10}>
           <p
@@ -155,9 +161,9 @@ export function RecruiterView(): React.JSX.Element {
         >
           <span style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
             CTO at Lumina Trading LLC, building and running the digital
-            infrastructure for 8+ companies. Before that, a restaurant general
-            manager who owned the P&amp;L, the hiring and the training. So he
-            builds software for the people who actually use it.
+            infrastructure for 8+ companies. His experience running restaurants,
+            from managing the P&amp;L to hiring and training staff, shapes the
+            software he builds for people doing the work.
           </span>
         </EditorialReveal>
 
@@ -180,7 +186,7 @@ export function RecruiterView(): React.JSX.Element {
               Full background
             </Link>
             <a
-              href="https://linkedin.com/in/calum-nguyen"
+              href="https://www.linkedin.com/in/calum-nguyen/"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 px-2 py-2.5 text-sm font-medium transition-colors hover:text-[var(--ink)]"
@@ -226,7 +232,7 @@ export function RecruiterView(): React.JSX.Element {
           Industries
         </h2>
         <ul className="border-t" style={{ borderColor: 'var(--border)' }}>
-          {INDUSTRIES.map(({ name, where, detail, link, Icon }) => (
+          {INDUSTRIES.map(({ name, where, detail, credentials, link, Icon }) => (
             <li
               key={name}
               className="grid grid-cols-[auto_1fr] gap-x-3 sm:gap-x-4 border-b py-5"
@@ -254,6 +260,27 @@ export function RecruiterView(): React.JSX.Element {
                 >
                   {detail}
                 </p>
+                {credentials ? (
+                  <ul className="mt-4 space-y-3 border-l pl-3" style={{ borderColor: 'var(--border-strong)', fontFamily: 'var(--font-ui)' }}>
+                    {credentials.map((credential) => (
+                      <li key={credential.name} className="text-[13px] leading-relaxed">
+                        <p className="font-medium" style={{ color: 'var(--ink)' }}>{credential.name}</p>
+                        <p style={{ color: 'var(--muted)' }}>{credential.detail}</p>
+                        {credential.verifyUrl ? (
+                          <a
+                            href={credential.verifyUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 py-1.5 underline underline-offset-4"
+                            style={{ color: 'var(--ink)' }}
+                          >
+                            Verify with the state board <ArrowUpRight className="size-3" aria-hidden="true" />
+                          </a>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
                 {link ? (
                   <Link
                     href={link.href}
@@ -269,14 +296,14 @@ export function RecruiterView(): React.JSX.Element {
         </ul>
       </section>
 
-      {/* Expert at */}
+      {/* Expertise */}
       <section className="mt-14" aria-labelledby="expert-heading">
         <h2
           id="expert-heading"
           className="mb-4 text-[13px] font-medium"
           style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent-rose)' }}
         >
-          Expert at
+          What Calum does well
         </h2>
         <ol className="border-t" style={{ borderColor: 'var(--border)' }}>
           {EXPERTISE.map((item, i) => (
@@ -310,17 +337,17 @@ export function RecruiterView(): React.JSX.Element {
         </ol>
       </section>
 
-      {/* Licenses & recognition */}
-      <section className="mt-14" aria-labelledby="credentials-heading">
+      {/* Recognition */}
+      <section className="mt-14" aria-labelledby="recognition-heading">
         <h2
-          id="credentials-heading"
+          id="recognition-heading"
           className="mb-4 text-[13px] font-medium"
           style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent-rose)' }}
         >
-          Licenses &amp; recognition
+          Recognition
         </h2>
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 border-t" style={{ borderColor: 'var(--border)' }}>
-          {CREDENTIALS.map((c) => (
+          {RECOGNITION.map((c) => (
             <li key={c.name} className="flex items-baseline justify-between gap-4 border-b py-3.5" style={{ borderColor: 'var(--border)' }}>
               <span className="min-w-0">
                 <span className="block text-[16px] leading-snug" style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>
@@ -329,22 +356,6 @@ export function RecruiterView(): React.JSX.Element {
                 <span className="block text-[12.5px]" style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}>
                   {c.by}
                 </span>
-                {c.id ? (
-                  <span className="block text-[12px] tabular-nums" style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}>
-                    ID {c.id}
-                  </span>
-                ) : null}
-                {c.verifyUrl ? (
-                  <a
-                    href={c.verifyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 py-1.5 text-[12.5px] underline underline-offset-4"
-                    style={{ fontFamily: 'var(--font-ui)', color: 'var(--ink)' }}
-                  >
-                    Verify with the state board <ArrowUpRight className="size-3" aria-hidden="true" />
-                  </a>
-                ) : null}
               </span>
               <span className="shrink-0 text-[12.5px] tabular-nums" style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}>
                 {c.when}
@@ -361,7 +372,7 @@ export function RecruiterView(): React.JSX.Element {
           className="mb-4 text-[13px] font-medium"
           style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent-rose)' }}
         >
-          Recommended by a CFO
+          Recommendation
         </h2>
         <figure className="border-l-2 pl-5 sm:pl-6" style={{ borderColor: 'var(--accent-rose)' }}>
           <Quote className="size-5" style={{ color: 'var(--accent-rose)' }} aria-hidden="true" />
@@ -379,7 +390,7 @@ export function RecruiterView(): React.JSX.Element {
             </p>
           </blockquote>
           <figcaption className="mt-4 text-[13px]" style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}>
-            <span style={{ color: 'var(--ink)' }}>Nik Rupp</span>, CFO/EVP Finance, Papa Murphy’s International ·
+            <span style={{ color: 'var(--ink)' }}>Nik R.</span>, Former CFO at Papa Murphy’s International ·
             LinkedIn recommendation, February 2021
           </figcaption>
         </figure>

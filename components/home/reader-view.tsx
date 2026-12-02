@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -17,6 +16,12 @@ import { RotatingQuote } from '@/components/audience/rotating-quote';
 import { SaveButton } from '@/components/account/save-button';
 import { useAccount } from '@/components/account/account-provider';
 import {
+  Pagination,
+  pageSlice,
+  useWritingListState,
+  type WritingFilter,
+} from '@/components/editorial/pagination';
+import {
   formatIndexNumber,
   isLiterary,
   kindLabel,
@@ -24,19 +29,9 @@ import {
   type WritingSummary,
 } from '@/lib/writings';
 
-type CategoryTab = 'all' | 'note' | 'poem';
+type CategoryTab = WritingFilter;
 
 const PAGE_SIZE = 10;
-const TABS: CategoryTab[] = ['all', 'note', 'poem'];
-
-/** Page numbers to show: all of them when few, else 1 … around … last. */
-function pageWindow(current: number, pages: number): (number | null)[] {
-  if (pages <= 5) return Array.from({ length: pages }, (_, i) => i + 1);
-  const from = Math.max(2, Math.min(current - 1, pages - 3));
-  const to = Math.min(pages - 1, Math.max(current + 1, 4));
-  const middle = Array.from({ length: to - from + 1 }, (_, i) => from + i);
-  return [1, ...(from > 2 ? [null] : []), ...middle, ...(to < pages - 1 ? [null] : []), pages];
-}
 
 interface ReaderViewProps {
   writings: WritingSummary[];
@@ -46,21 +41,8 @@ interface ReaderViewProps {
 export function ReaderView({ writings }: ReaderViewProps): React.JSX.Element {
   const router = useRouter();
   const { email, saved, openSignIn } = useAccount();
-  const [category, setCategory] = useState<CategoryTab>('all');
-  const [page, setPage] = useState(1);
+  const { filter: category, page, pickFilter: pickCategory, setPage } = useWritingListState();
   const listTop = useRef<HTMLDivElement>(null);
-
-  // Start from ?type=…&page=N so a refresh, a shared link, or coming back
-  // from a piece lands on the same page of the list.
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const type = params.get('type');
-    const n = Number(params.get('page'));
-    /* eslint-disable react-hooks/set-state-in-effect */
-    if (TABS.includes(type as CategoryTab)) setCategory(type as CategoryTab);
-    if (Number.isInteger(n) && n > 1) setPage(n);
-    /* eslint-enable react-hooks/set-state-in-effect */
-  }, []);
 
   const literary = useMemo(
     () => writings.filter((w) => isLiterary(w.kind)),
@@ -86,35 +68,11 @@ export function ReaderView({ writings }: ReaderViewProps): React.JSX.Element {
     [literary, category],
   );
 
-  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const current = Math.min(page, pages);
-  const firstIndex = (current - 1) * PAGE_SIZE;
-  const shown = filtered.slice(firstIndex, firstIndex + PAGE_SIZE);
+  const { pages, current, start: firstIndex, end } = pageSlice(filtered.length, page, PAGE_SIZE);
+  const shown = filtered.slice(firstIndex, end);
 
-  const syncUrl = (nextCategory: CategoryTab, nextPage: number): void => {
-    const params = new URLSearchParams(window.location.search);
-    params.delete('type');
-    params.delete('page');
-    if (nextCategory !== 'all') params.set('type', nextCategory);
-    if (nextPage > 1) params.set('page', String(nextPage));
-    const query = params.toString();
-    window.history.replaceState(
-      window.history.state,
-      '',
-      `${window.location.pathname}${query ? `?${query}` : ''}`,
-    );
-  };
-
-  const pickCategory = (next: CategoryTab): void => {
-    setCategory(next);
-    setPage(1);
-    syncUrl(next, 1);
-  };
-
-  const goTo = (n: number): void => {
-    const next = Math.min(Math.max(1, n), pages);
+  const goTo = (next: number): void => {
     setPage(next);
-    syncUrl(category, next);
     // Back to the top of the list, not the top of the page.
     listTop.current?.scrollIntoView({ block: 'start' });
   };
@@ -128,7 +86,7 @@ export function ReaderView({ writings }: ReaderViewProps): React.JSX.Element {
   const latest = literary[0];
 
   return (
-    <main className="mx-auto max-w-3xl px-6 sm:px-10 pt-12 sm:pt-16 pb-10">
+    <main className="editorial-folio mx-auto my-3 sm:my-6 w-[calc(100%-1.25rem)] sm:w-[calc(100%-3rem)] max-w-3xl rounded-2xl px-5 sm:px-10 pt-8 sm:pt-12 pb-10">
       <header>
         <EditorialReveal delay={0.04} y={10}>
           <h1
@@ -322,85 +280,7 @@ export function ReaderView({ writings }: ReaderViewProps): React.JSX.Element {
         ))}
       </ul>
 
-      {pages > 1 ? (
-        <nav
-          className="mt-4 flex items-center justify-between gap-2 border-t pt-6"
-          style={{ borderColor: 'var(--border)', fontFamily: 'var(--font-ui)' }}
-          aria-label="Writing pages"
-        >
-          <button
-            type="button"
-            onClick={() => {
-              goTo(current - 1);
-            }}
-            disabled={current === 1}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 text-sm font-medium transition-colors hover:text-[var(--accent-rose)] disabled:pointer-events-none disabled:opacity-35 cursor-pointer"
-            style={{ color: 'var(--ink)' }}
-            aria-label="Newer pieces"
-          >
-            <ChevronLeft className="size-4" aria-hidden="true" />
-            <span className="hidden sm:inline" aria-hidden="true">
-              Newer
-            </span>
-          </button>
-
-          <ol className="flex items-center gap-1">
-            {pageWindow(current, pages).map((n, i) => {
-              if (n === null) {
-                return (
-                  <li
-                    key={`gap-${String(i)}`}
-                    className="w-6 text-center text-sm"
-                    style={{ color: 'var(--muted)' }}
-                    aria-hidden="true"
-                  >
-                    …
-                  </li>
-                );
-              }
-              const active = n === current;
-              return (
-                <li key={n}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      goTo(n);
-                    }}
-                    className="flex size-11 items-center justify-center rounded-full text-sm tabular-nums transition-colors hover:text-[var(--ink)] cursor-pointer"
-                    style={{
-                      color: active ? 'var(--ink)' : 'var(--muted)',
-                      backgroundColor: active
-                        ? 'color-mix(in srgb, var(--ink) 9%, transparent)'
-                        : undefined,
-                      fontWeight: active ? 600 : 400,
-                    }}
-                    aria-label={`Page ${String(n)}`}
-                    aria-current={active ? 'page' : undefined}
-                  >
-                    {n}
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-
-          <button
-            type="button"
-            onClick={() => {
-              goTo(current + 1);
-            }}
-            disabled={current === pages}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 text-sm font-medium transition-colors hover:text-[var(--accent-rose)] disabled:pointer-events-none disabled:opacity-35 cursor-pointer"
-            style={{ color: 'var(--ink)' }}
-            aria-label="Older pieces"
-          >
-            <span className="hidden sm:inline" aria-hidden="true">
-              Older
-            </span>
-            <ChevronRight className="size-4" aria-hidden="true" />
-          </button>
-        </nav>
-      ) : null}
+      <Pagination current={current} pages={pages} onChange={goTo} className="mt-4" />
     </main>
   );
 }
