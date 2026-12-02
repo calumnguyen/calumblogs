@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import {
   motion,
   useReducedMotion,
@@ -18,14 +19,15 @@ export interface ClimbingVineScrollProps {
 }
 
 /**
- * Mobile-first asymmetric Philodendron Pink Princess climbing stem sitting behind
- * page content (`-z-10`). Present organically from the start (`scroll = 0`),
- * with gentle spring scroll parallax and mouse depth.
+ * Homepage-only mobile-first asymmetric Philodendron Pink Princess climbing stem
+ * sitting behind page content (`-z-10`). Other routes use their own distinct scenes
+ * in `AmbientCanopy` so every section of the site feels unique.
  */
 export function ClimbingVineScroll({
   paused = false,
   className = '',
-}: ClimbingVineScrollProps): React.JSX.Element {
+}: ClimbingVineScrollProps): React.JSX.Element | null {
+  const pathname = usePathname();
   const { variant } = useVariant();
   const isPaper = variant === 'paper';
   const prefersReduced = useReducedMotion();
@@ -43,6 +45,10 @@ export function ClimbingVineScroll({
 
   const vineY = useTransform(smoothProgress, [0, 1], [12, -24]);
   const vineRotate = useTransform(smoothProgress, [0, 0.5, 1], [-1.5, 1.5, -0.5]);
+
+  if (pathname !== '/') {
+    return null;
+  }
 
   const opacityClass = isPaper ? 'opacity-85' : 'opacity-90';
   const positionClass =

@@ -49,11 +49,31 @@
   --font-mono: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
 }
 
+html[data-reading-mode="true"] {
+  --bg: #080808;
+  --surface: #111110;
+  --surface-elevated: #191816;
+  --ink: #ece6dc;
+  --ink-soft: #cdc5b8;
+  --muted: #8c8478;
+  --accent: #7f9474;
+  --accent-soft: rgba(127, 148, 116, 0.14);
+  --accent-rose: #c95a3e;
+  --accent-rose-soft: rgba(201, 90, 62, 0.14);
+  --accent-amber: #b8945e;
+  --border: rgba(236, 230, 220, 0.09);
+  --border-strong: rgba(236, 230, 220, 0.2);
+  --header-bg: rgba(8, 8, 8, 0.9);
+  --switcher-bg: rgba(17, 17, 16, 0.94);
+  --code-bg: #141311;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
     background-color: var(--bg);
     color: var(--ink);
+    transition: background-color 0.35s ease, color 0.35s ease;
   }
 
   html.lenis,

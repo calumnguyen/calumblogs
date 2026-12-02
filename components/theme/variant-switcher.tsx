@@ -7,6 +7,7 @@ import {
   SunCanopyIcon,
 } from '@/components/botanical/botanical-icons';
 import { useScrollHide } from '@/lib/use-scroll-hide';
+import { isReadingPostPath } from '@/components/botanical/botanical-atmosphere';
 import { useVariant } from './variant-provider';
 
 /** True while a text field has focus on a phone (the keyboard is up). */
@@ -38,7 +39,11 @@ export function VariantSwitcher(): React.JSX.Element | null {
   const typing = useTyping();
   const tucked = scrolledAway || typing;
 
-  if (pathname.startsWith('/write')) {
+  if (
+    pathname.startsWith('/write') ||
+    pathname === '/preview/window' ||
+    isReadingPostPath(pathname)
+  ) {
     return null;
   }
 

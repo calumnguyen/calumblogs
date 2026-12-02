@@ -34,9 +34,17 @@ function useTyping(): boolean {
   return typing;
 }
 
+export function isReadingPostPath(pathname: string): boolean {
+  return (
+    (pathname.startsWith('/blogs/') && pathname !== '/blogs') ||
+    (pathname.startsWith('/work/case-studies/') &&
+      pathname !== '/work/case-studies')
+  );
+}
+
 /**
- * Global botanical atmosphere: smooth scroll, canopy light/fireflies,
- * mobile-first Philodendron flora, and bottom-left motion & breeze controls.
+ * Global botanical atmosphere: smooth scroll, per-route botanical scenes,
+ * pure-black reading mode inside individual posts, and bottom-left controls.
  */
 export function BotanicalAtmosphere(): React.JSX.Element | null {
   const pathname = usePathname();
@@ -45,7 +53,21 @@ export function BotanicalAtmosphere(): React.JSX.Element | null {
   const scrolledAway = useScrollHide();
   const typing = useTyping();
   const tucked = scrolledAway || typing;
-  const { playing: breezeOn, toggle: toggleBreeze } = useNatureAmbience(variant);
+  const isReadingPost = isReadingPostPath(pathname);
+  const { playing: breezeOn, toggle: toggleBreeze } = useNatureAmbience(
+    isReadingPost ? 'midnight' : variant,
+  );
+
+  useEffect(() => {
+    if (isReadingPost) {
+      document.documentElement.dataset.readingMode = 'true';
+    } else {
+      delete document.documentElement.dataset.readingMode;
+    }
+    return () => {
+      delete document.documentElement.dataset.readingMode;
+    };
+  }, [isReadingPost]);
 
   useEffect(() => {
     if (paused) {
@@ -65,8 +87,12 @@ export function BotanicalAtmosphere(): React.JSX.Element | null {
   return (
     <>
       <SmoothScroll />
-      <AmbientCanopy paused={paused} />
-      <ClimbingVineScroll paused={paused} />
+      {isReadingPost ? null : (
+        <>
+          <AmbientCanopy paused={paused} />
+          <ClimbingVineScroll paused={paused} />
+        </>
+      )}
 
       <div
         className="fixed left-3 sm:left-4 z-50 inline-flex items-center rounded-full border p-0.5 shadow-lg backdrop-blur-md transition-[opacity,transform] duration-300 ease-out"
@@ -81,33 +107,37 @@ export function BotanicalAtmosphere(): React.JSX.Element | null {
         role="group"
         aria-label="Botanical atmosphere controls"
       >
-        <button
-          type="button"
-          onClick={() => {
-            setPaused((prev) => !prev);
-          }}
-          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 sm:py-1 text-xs font-medium transition-colors hover:bg-[var(--surface-elevated)] cursor-pointer"
-          style={{
-            fontFamily: 'var(--font-ui)',
-            color: paused ? 'var(--muted)' : 'var(--ink-soft)',
-          }}
-          title={paused ? 'Play ambient botanical motion' : 'Pause ambient botanical motion'}
-          aria-label={paused ? 'Play ambient motion' : 'Pause ambient motion'}
-        >
-          <ScrollVineIcon
-            className="size-3.5 shrink-0"
-            style={{ opacity: paused ? 0.55 : 1 }}
-          />
-          <span className="hidden sm:inline">
-            {paused ? 'Play flora' : 'Pause flora'}
-          </span>
-        </button>
+        {isReadingPost ? null : (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                setPaused((prev) => !prev);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 sm:py-1 text-xs font-medium transition-colors hover:bg-[var(--surface-elevated)] cursor-pointer"
+              style={{
+                fontFamily: 'var(--font-ui)',
+                color: paused ? 'var(--muted)' : 'var(--ink-soft)',
+              }}
+              title={paused ? 'Play ambient botanical motion' : 'Pause ambient botanical motion'}
+              aria-label={paused ? 'Play ambient motion' : 'Pause ambient motion'}
+            >
+              <ScrollVineIcon
+                className="size-3.5 shrink-0"
+                style={{ opacity: paused ? 0.55 : 1 }}
+              />
+              <span className="hidden sm:inline">
+                {paused ? 'Play flora' : 'Pause flora'}
+              </span>
+            </button>
 
-        <span
-          className="h-3.5 w-px"
-          style={{ backgroundColor: 'var(--border)' }}
-          aria-hidden="true"
-        />
+            <span
+              className="h-3.5 w-px"
+              style={{ backgroundColor: 'var(--border)' }}
+              aria-hidden="true"
+            />
+          </>
+        )}
 
         <button
           type="button"

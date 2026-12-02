@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, KeyRound, X } from 'lucide-react';
 import { useDialogFocus } from '@/lib/use-dialog-focus';
 
@@ -392,6 +393,21 @@ export function SignInDialog({
             {error}
           </p>
         ) : null}
+
+        <div
+          className="border-t pt-3 flex items-center justify-between text-[12.5px]"
+          style={{ borderColor: 'var(--border)', fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
+        >
+          <span>Are you Calum?</span>
+          <Link
+            href="/write"
+            onClick={onClose}
+            className="font-medium underline underline-offset-4 transition-colors hover:text-[var(--ink)]"
+            style={{ color: 'var(--ink-soft)' }}
+          >
+            Author room →
+          </Link>
+        </div>
       </div>
     </div>
   );
