@@ -34,7 +34,7 @@ export function SaveButton({
         style={{ color: saved ? 'var(--accent-rose)' : 'var(--muted)' }}
         aria-pressed={saved}
         aria-label={saved ? `Remove “${title}” from saved` : `Save “${title}”`}
-        title={saved ? 'Saved' : 'Save for later'}
+        title={saved ? 'Saved' : 'Save for favorite'}
       >
         <PressedFlowerIcon className={`size-4 ${saved ? 'scale-110' : ''} transition-transform`} />
       </button>
@@ -56,7 +56,7 @@ export function SaveButton({
       aria-pressed={saved}
     >
       <PressedFlowerIcon className="size-3.5" />
-      <span>{saved ? 'Saved' : 'Save for later'}</span>
+      <span>{saved ? 'Saved' : 'Save for favorite'}</span>
     </button>
   );
 }
