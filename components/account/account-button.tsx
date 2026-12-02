@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Bookmark, Inbox, KeyRound, LogOut, PenLine, UserRound } from 'lucide-react';
+import { Bookmark, Inbox, KeyRound, LogOut, Mail, PenLine, UserRound } from 'lucide-react';
 import { useAccount } from './account-provider';
 
 interface MenuItem {
@@ -10,12 +10,14 @@ interface MenuItem {
   label: string;
   icon: React.ReactNode;
   badge?: number;
+  /** Badge means "new", not just a count. */
+  alert?: boolean;
 }
 
 const iconClass = 'size-4 shrink-0';
 
 export function AccountButton(): React.JSX.Element | null {
-  const { email, author, saved, profile, openSignIn, signOut } = useAccount();
+  const { email, author, saved, profile, unreadMessages, openSignIn, signOut } = useAccount();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -75,11 +77,23 @@ export function AccountButton(): React.JSX.Element | null {
     ...(email
       ? [
           {
-            href: '/account#saved',
+            href: '/saved',
             label: 'Saved',
             icon: <Bookmark className={iconClass} />,
             badge: saved.length,
           },
+          // The author's conversations live in the writing room's inbox.
+          ...(author
+            ? []
+            : [
+                {
+                  href: '/messages',
+                  label: 'Messages',
+                  icon: <Mail className={iconClass} />,
+                  badge: unreadMessages,
+                  alert: unreadMessages > 0,
+                },
+              ]),
           { href: '/account', label: 'Account', icon: <UserRound className={iconClass} /> },
         ]
       : []),
@@ -105,9 +119,16 @@ export function AccountButton(): React.JSX.Element | null {
         }}
         aria-expanded={open}
         aria-controls="account-panel"
-        aria-label={author ? 'Author menu' : 'Account menu'}
+        aria-label={`${author ? 'Author menu' : 'Account menu'}${unreadMessages > 0 ? ', new reply' : ''}`}
       >
         {initial}
+        {unreadMessages > 0 ? (
+          <span
+            className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2"
+            style={{ backgroundColor: 'var(--accent-rose)', borderColor: 'var(--bg)' }}
+            aria-hidden="true"
+          />
+        ) : null}
       </button>
 
       {open ? (
@@ -136,8 +157,16 @@ export function AccountButton(): React.JSX.Element | null {
                   </span>
                   <span className="flex-1">{item.label}</span>
                   {item.badge ? (
-                    <span className="tabular-nums text-[12px]" style={{ color: 'var(--muted)' }}>
+                    <span
+                      className={item.alert ? 'min-w-5 rounded-full px-1.5 text-center text-[11px] leading-5 tabular-nums' : 'tabular-nums text-[12px]'}
+                      style={
+                        item.alert
+                          ? { backgroundColor: 'color-mix(in srgb, var(--accent-rose) 22%, transparent)', color: 'var(--ink)' }
+                          : { color: 'var(--muted)' }
+                      }
+                    >
                       {item.badge}
+                      {item.alert ? <span className="sr-only"> new</span> : null}
                     </span>
                   ) : null}
                 </Link>

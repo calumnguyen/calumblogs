@@ -43,12 +43,21 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
       "Build and manage digital infrastructure for over 8 companies within the Lumina Trading LLC ecosystem.",
   },
   {
+    period: "2025",
+    role: "GVP Department",
+    company: "BIN Corporation Group",
+    location: "Ho Chi Minh City, Vietnam",
+    summary:
+      "Joined the GVP department at BIN Corporation Group after moving back to Ho Chi Minh City.",
+  },
+  {
     period: "Aug 2023 — Apr 2025",
     role: "General Manager",
     company: "El Pollo Loco",
     location: "California",
     summary:
       "Managed 50+ employees, P&L, training, daily operations, and compliance across two locations.",
+    highlights: ["Technology Ambassador Award, El Pollo Loco GM Conference 2024."],
   },
   {
     period: "Jan 2023 — Aug 2023",
@@ -57,6 +66,7 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
     location: "California",
     summary:
       "Executed daily operations, P&L oversight, and served as communication and training liaison between corporate and store teams.",
+    highlights: ["Two team members followed him to his next job for continued mentorship."],
   },
   {
     period: "Feb 2022 — Nov 2022",
@@ -67,6 +77,7 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
       "Managed pre-litigation settlement workflows across 40+ cases monthly.",
     highlights: [
       "Executed over 300 Settlement Agreements totaling more than $500,000 in disbursements.",
+      "Redlined agreements and negotiated terms with opposing counsel.",
     ],
   },
   {
@@ -86,7 +97,31 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
       "Bilingual Vietnamese/English specialist assisting community members with state benefits, healthcare, and food assistance.",
   },
   {
-    period: "Aug 2016 — Aug 2018",
+    period: "Apr 2020 — Jul 2021",
+    role: "Head of Growth",
+    company: "Sutygon",
+    location: "Da Nang, Vietnam",
+    summary:
+      "Led digital business development, customer experience, and marketing strategy.",
+    highlights: [
+      "Launched a customer loyalty program that added about 1,800 members in a year.",
+      "Lifted in-store customer retention by 27% in Q4 2020.",
+    ],
+  },
+  {
+    period: "Jan 2018 — Feb 2020",
+    role: "Organizer",
+    company: "March For Our Lives",
+    location: "Portland, Oregon",
+    summary:
+      "Ran logistics, outreach, and press for March for Our Lives Portland, and spoke to 10,000+ people at the rally.",
+    highlights: [
+      "Reached out to about 185 organizations and planned town halls with 20 elected officials.",
+      "Visited 8 schools to talk with students about gun violence prevention.",
+    ],
+  },
+  {
+    period: "Aug 2016 — May 2018",
     role: "Designated Hitter",
     company: "Walgreens",
     location: "Oregon, USA",

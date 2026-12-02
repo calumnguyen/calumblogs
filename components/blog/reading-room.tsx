@@ -106,7 +106,7 @@ export function ReadingRoom({
         <div className="mb-8 flex items-center justify-between gap-4">
           <Link
             href={post.kind === 'archive' ? '/about' : '/blogs'}
-            className="inline-flex items-center gap-1.5 text-sm font-medium transition-colors hover:text-[var(--ink)]"
+            className="-my-2 -ml-1 inline-flex items-center gap-1.5 px-1 py-2.5 text-sm font-medium transition-colors hover:text-[var(--ink)]"
             style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
           >
             <ArrowLeft className="size-3.5" />
@@ -232,7 +232,7 @@ export function ReadingRoom({
             <SaveButton slug={post.slug} title={post.title} />
             <Link
               href="/contact"
-              className="underline underline-offset-4 hover:text-[var(--ink)]"
+              className="inline-block py-2.5 underline underline-offset-4 hover:text-[var(--ink)]"
             >
               Write back to Calum
             </Link>

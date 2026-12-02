@@ -108,7 +108,7 @@ export function RotatingQuote({
       >
         <Link
           href={`/blogs/${quote.slug}`}
-          className="transition-colors hover:text-[var(--accent-rose)]"
+          className="inline-block py-2 transition-colors hover:text-[var(--accent-rose)]"
         >
           — {quote.source}
         </Link>
@@ -118,7 +118,7 @@ export function RotatingQuote({
             setStopped((v) => !v);
           }}
           aria-label={stopped ? 'Resume rotating quotes' : 'Pause rotating quotes'}
-          className="-mx-1 inline-flex size-7 items-center justify-center rounded-full transition-colors hover:text-[var(--ink)] cursor-pointer"
+          className="-mx-1 inline-flex size-9 items-center justify-center rounded-full transition-colors hover:text-[var(--ink)] cursor-pointer"
         >
           {stopped ? (
             <Play className="size-3" aria-hidden="true" />

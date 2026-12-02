@@ -75,7 +75,7 @@ export function CaseStudyArticle({
               href={study.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 hover:text-[var(--ink)]"
+              className="-my-2 inline-flex items-center gap-1 py-2 hover:text-[var(--ink)]"
             >
               {host(study.url)} <ArrowUpRight className="size-3" />
             </a>

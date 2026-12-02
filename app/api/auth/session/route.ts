@@ -5,15 +5,13 @@ import {
   revokeCurrentSession,
   sessionCookieOptions,
 } from "@/lib/visitor-auth";
-import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { isAuthorEmail } from "@/lib/admin-auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(): Promise<NextResponse> {
-  const [email, author] = await Promise.all([
-    getVisitorEmail(),
-    isAdminAuthenticated(),
-  ]);
+  const email = await getVisitorEmail();
+  const author = isAuthorEmail(email);
   return NextResponse.json(
     { email, author },
     { headers: { "Cache-Control": "no-store" } },

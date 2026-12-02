@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Check, KeyRound } from 'lucide-react';
 import { useAccount } from '@/components/account/account-provider';
@@ -120,7 +121,14 @@ export function ContactForm({
           className="text-2xl font-normal"
           style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
         >
-          Sent. Calum will write back to {email}.
+          Sent.
+        </p>
+        <p className="text-sm" style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
+          Calum’s reply will show up in{' '}
+          <Link href="/messages" className="underline underline-offset-4" style={{ color: 'var(--ink)' }}>
+            your messages
+          </Link>
+          .
         </p>
         <button
           type="button"
