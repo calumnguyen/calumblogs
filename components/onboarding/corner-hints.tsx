@@ -17,8 +17,8 @@ const TIPS: Tip[] = [
   {
     selector: '[aria-label="Botanical atmosphere controls"]',
     side: 'left',
-    title: 'Plants & breeze',
-    text: 'Pause the moving plants, or play a soft breeze sound.',
+    title: 'Plants and sound',
+    text: 'Use Pause plants to stop the animation. Open Sounds to mix layers, then use Mute to silence the mix.',
   },
   {
     selector: '.variant-switcher',

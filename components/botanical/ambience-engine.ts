@@ -4,6 +4,9 @@
  * audio files, no loops you can hear repeat.
  */
 
+export const AMBIENCE_LAYERS = ['Breeze', 'Rain', 'Waves', 'Birds', 'Raindrops'] as const;
+export type AmbienceLayer = typeof AMBIENCE_LAYERS[number];
+
 export type AmbienceMood = 'night' | 'day';
 
 /** Seconds between bird songs (min, max): lively by day, sparse at night. */
@@ -70,6 +73,9 @@ export class AmbienceEngine {
   private readonly master: GainNode;
   private readonly out: GainNode;
   private readonly birdBus: GainNode;
+  private readonly windBus: GainNode;
+  private readonly waveBus: GainNode;
+  private readonly dropBus: GainNode;
   private readonly windGain: GainNode;
   private readonly windFilter: BiquadFilterNode;
   private readonly rainBus: GainNode;
@@ -81,6 +87,7 @@ export class AmbienceEngine {
   private timers: number[] = [];
   private mood: AmbienceMood;
   private running = false;
+  private suspendTimer: number | undefined;
 
   private constructor(ctx: AudioContext, mood: AmbienceMood) {
     this.ctx = ctx;
@@ -94,6 +101,10 @@ export class AmbienceEngine {
     limiter.connect(this.master).connect(ctx.destination);
     this.out = ctx.createGain();
     this.out.connect(limiter);
+    this.windBus = ctx.createGain();
+    this.waveBus = ctx.createGain();
+    this.dropBus = ctx.createGain();
+    for (const bus of [this.windBus, this.waveBus, this.dropBus]) bus.connect(this.out);
 
     // Birds: dry plus a touch of a small room.
     this.birdBus = ctx.createGain();
@@ -114,7 +125,7 @@ export class AmbienceEngine {
     this.windFilter.Q.value = 0.7;
     this.windGain = ctx.createGain();
     this.windGain.gain.value = 0.012;
-    wind.connect(this.windFilter).connect(this.windGain).connect(this.out);
+    wind.connect(this.windFilter).connect(this.windGain).connect(this.windBus);
     this.sources.push(wind);
 
     // Rain: a soft hush on the leaves (two beds, left and right) plus
@@ -181,7 +192,7 @@ export class AmbienceEngine {
       panner.pan.value = pan;
       body.connect(filter).connect(gain).connect(panner);
       foamSrc.connect(foamFilter).connect(foam).connect(panner);
-      panner.connect(this.out);
+      panner.connect(this.waveBus);
 
       this.waves.push({ gain, filter, foam });
       this.sources.push(body, foamSrc);
@@ -198,11 +209,12 @@ export class AmbienceEngine {
   start(): void {
     if (this.running) return;
     this.running = true;
+    window.clearTimeout(this.suspendTimer);
     void this.ctx.resume();
     const now = this.ctx.currentTime;
     this.master.gain.cancelScheduledValues(now);
     this.master.gain.setValueAtTime(Math.max(0.0001, this.master.gain.value), now);
-    this.master.gain.linearRampToValueAtTime(MASTER_LEVEL, now + 2.5);
+    this.master.gain.linearRampToValueAtTime(MASTER_LEVEL, now + 0.35);
     this.waves.forEach((wave, i) => {
       this.later(() => {
         this.rollWave(wave);
@@ -224,10 +236,17 @@ export class AmbienceEngine {
     const now = this.ctx.currentTime;
     this.master.gain.cancelScheduledValues(now);
     this.master.gain.setValueAtTime(this.master.gain.value, now);
-    this.master.gain.linearRampToValueAtTime(0.0001, now + 1.2);
-    window.setTimeout(() => {
+    this.master.gain.linearRampToValueAtTime(0.0001, now + 0.12);
+    this.suspendTimer = window.setTimeout(() => {
       if (!this.running) void this.ctx.suspend();
-    }, 1400);
+    }, 160);
+  }
+
+  setLayers(active: readonly AmbienceLayer[]): void {
+    const buses = [this.windBus, this.rainBus, this.waveBus, this.birdBus, this.dropBus];
+    AMBIENCE_LAYERS.forEach((layer, index) => {
+      buses[index]?.gain.setTargetAtTime(active.includes(layer) ? 1 : 0, this.ctx.currentTime, 0.08);
+    });
   }
 
   setMood(mood: AmbienceMood): void {
@@ -236,6 +255,7 @@ export class AmbienceEngine {
 
   dispose(): void {
     this.running = false;
+    window.clearTimeout(this.suspendTimer);
     for (const t of this.timers) window.clearTimeout(t);
     this.timers = [];
     for (const s of this.sources) {
@@ -335,7 +355,7 @@ export class AmbienceEngine {
     env.gain.exponentialRampToValueAtTime(0.0001, t + length);
     const panner = ctx.createStereoPanner();
     panner.pan.value = rand(-0.9, 0.9);
-    src.connect(tone).connect(env).connect(panner).connect(this.rainBus);
+    src.connect(tone).connect(env).connect(panner).connect(this.dropBus);
     src.start(t);
     src.stop(t + length + 0.02);
   }
@@ -355,7 +375,7 @@ export class AmbienceEngine {
     env.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
     const panner = ctx.createStereoPanner();
     panner.pan.value = rand(-0.7, 0.7);
-    osc.connect(env).connect(panner).connect(this.rainBus);
+    osc.connect(env).connect(panner).connect(this.dropBus);
     osc.start(t);
     osc.stop(t + 0.12);
   }

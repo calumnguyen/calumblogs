@@ -8,6 +8,7 @@ import { AudienceSwitch } from '@/components/audience/audience-switch';
 import { AccountButton } from '@/components/account/account-button';
 import { AUDIENCE_HOME, type Audience } from '@/lib/audience';
 import { useScrollHide } from '@/lib/use-scroll-hide';
+import { MementoDefinition } from './memento-definition';
 import { MementoLogo } from './memento-logo';
 import {
   BriefcaseFernIcon,
@@ -123,21 +124,12 @@ export function SiteHeader(): React.JSX.Element {
         even tab bar (icon over label). From `sm` up it all sits on one line.
       */}
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2.5 sm:gap-x-6 gap-y-1 px-5 sm:px-10 lg:px-12 pt-2.5 pb-1.5 sm:py-4">
-        <Link
-          // Straight to this visitor's own page: skips the `/` redirect, which
-          // the router may have prefetched under an earlier choice.
-          href={audience ? AUDIENCE_HOME[audience] : '/'}
-          className="order-1 mr-auto flex min-w-0 items-center gap-2.5 py-1 transition-opacity hover:opacity-75"
-          style={{ color: 'var(--ink)' }}
-        >
-          <MementoLogo className="size-6 shrink-0" />
-          <span
-            className="text-lg min-[360px]:text-xl sm:text-2xl italic tracking-tight whitespace-nowrap"
-            style={{ fontFamily: 'var(--font-body)', color: 'var(--ink)' }}
-          >
-            memento-mori
-          </span>
-        </Link>
+        <div className="order-1 mr-auto flex min-w-0 items-center gap-2.5 py-1">
+          <Link href={audience ? AUDIENCE_HOME[audience] : '/'} aria-label="Home" className="shrink-0 hover:opacity-75">
+            <MementoLogo className="size-6" />
+          </Link>
+          <MementoDefinition />
+        </div>
 
         <div className="order-2 shrink-0 sm:order-4">
           <AudienceSwitch />

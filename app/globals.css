@@ -360,3 +360,11 @@ main:focus {
     border-color 0.3s ease,
     box-shadow 0.3s ease;
 }
+
+.civic-page {
+  position: relative;
+  isolation: isolate;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-family: var(--font-ui);
+}

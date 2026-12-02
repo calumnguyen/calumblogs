@@ -6,6 +6,7 @@ import { SignInPrompt } from "@/components/write/sign-in-prompt";
 import { isAuthorEmail } from "@/lib/admin-auth";
 import { getVisitorEmail } from "@/lib/visitor-auth";
 import { authorPosts } from "@/lib/author-posts";
+import { hasHobbyStorage } from "@/lib/hobby-store";
 import { publishTarget } from "@/lib/github-publish";
 import type { Metadata } from "next";
 
@@ -34,6 +35,7 @@ export default async function WritePage(): Promise<React.JSX.Element> {
         {authed ? (
           <AuthorRoom
             posts={authorPosts()}
+            hobbiesAvailable={hasHobbyStorage()}
             publishing={{
               configured: target.configured,
               repo: target.repo,

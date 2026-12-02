@@ -37,3 +37,13 @@ export function spotifyEmbed(url: string): string | null {
   const m = /open\.spotify\.com\/(playlist|album|track)\/([A-Za-z0-9]+)/.exec(url);
   return m ? `https://open.spotify.com/embed/${m[1] ?? 'playlist'}/${m[2] ?? ''}?theme=0` : null;
 }
+
+export type HobbyEntry = {
+  id: string;
+  name: string;
+  cover: string;
+  createdAt: number;
+} & (
+  | { kind: 'song' | 'album'; artists: string }
+  | { kind: 'eyeing' | 'attended'; location: string; dates: string }
+);

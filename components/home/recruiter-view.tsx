@@ -63,12 +63,12 @@ const INDUSTRIES: Industry[] = [
     credentials: [
       {
         name: 'California Pharmacy Technician License',
-        detail: 'California State Board of Pharmacy · Oct 2019 to Jun 2021 · TCH 174996',
+        detail: 'California State Board of Pharmacy · Expired Jun 2021 · TCH 174996',
         verifyUrl: 'https://search.dca.ca.gov/details/7200/TCH/174996/cc162d79f710f6593ffa9777af37ba7a',
       },
       {
         name: 'National Pharmacy Technician Certification',
-        detail: 'PTCB · May 2019 to May 2023 · ID 30098646',
+        detail: 'PTCB · Expired May 2023 · ID 30098646',
       },
     ],
     Icon: Pill,

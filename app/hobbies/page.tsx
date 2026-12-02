@@ -2,7 +2,9 @@ import { SiteHeader } from "@/components/editorial/site-header";
 import { SiteFooter } from "@/components/editorial/site-footer";
 import { ClaimAudience } from "@/components/audience/audience-provider";
 import { ArrowUpRight, CalendarDays, Gamepad2, Music2 } from "lucide-react";
-import { HOBBIES, spotifyEmbed } from "@/lib/hobbies";
+import Image from "next/image";
+import { hobbyEntries } from "@/lib/hobby-store";
+import { HOBBIES, spotifyEmbed, type HobbyEntry } from "@/lib/hobbies";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -30,7 +32,31 @@ function Empty({ text }: { text: string }): React.JSX.Element {
   );
 }
 
-export default function HobbiesPage(): React.JSX.Element {
+function Entries({ entries }: { entries: HobbyEntry[] }): React.JSX.Element {
+  return (
+    <ul className="divide-y border-y border-[var(--border)]">
+      {entries.map((entry) => (
+        <li key={entry.id} className="flex items-center gap-4 py-3">
+          <Image src={entry.cover} alt="" width={64} height={64} unoptimized className="size-16 rounded object-cover" />
+          <div className="min-w-0">
+            <p className="break-words font-medium">{entry.name}</p>
+            <p className="break-words text-sm text-[var(--muted)]">
+              {"artists" in entry ? `${entry.artists} · ${entry.kind === "album" ? "Album" : "Song"}` : `${entry.location} · ${entry.dates}`}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export const dynamic = "force-dynamic";
+
+export default async function HobbiesPage(): Promise<React.JSX.Element> {
+  const entries = await hobbyEntries();
+  const music = entries.filter((entry) => entry.kind === "song" || entry.kind === "album");
+  const eyeing = entries.filter((entry) => entry.kind === "eyeing");
+  const attended = entries.filter((entry) => entry.kind === "attended");
   const embed = spotifyEmbed(HOBBIES.spotifyPlaylistUrl);
   const iconClass = "size-4";
   return (
@@ -63,9 +89,8 @@ export default function HobbiesPage(): React.JSX.Element {
               loading="lazy"
               allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
             />
-          ) : (
-            <Empty text="Playlist coming soon." />
-          )}
+          ) : music.length === 0 ? <Empty text="No music added yet." /> : null}
+          {music.length > 0 ? <Entries entries={music} /> : null}
         </section>
 
         <section className="mt-12" aria-labelledby="games-heading">
@@ -111,8 +136,9 @@ export default function HobbiesPage(): React.JSX.Element {
           <SectionTitle id="events-heading" icon={<CalendarDays className={iconClass} aria-hidden="true" />}>
             Events I’m eyeing
           </SectionTitle>
+          {eyeing.length > 0 ? <Entries entries={eyeing} /> : null}
           {HOBBIES.events.length === 0 ? (
-            <Empty text="Nothing on the calendar yet." />
+            eyeing.length === 0 ? <Empty text="Nothing on the calendar yet." /> : null
           ) : (
             <ul className="divide-y border-y" style={{ borderColor: "var(--border)" }}>
               {HOBBIES.events.map((e) => (
@@ -134,6 +160,12 @@ export default function HobbiesPage(): React.JSX.Element {
               ))}
             </ul>
           )}
+        </section>
+        <section className="mt-12" aria-labelledby="attended-heading">
+          <SectionTitle id="attended-heading" icon={<CalendarDays className={iconClass} aria-hidden="true" />}>
+            Events attended
+          </SectionTitle>
+          {attended.length > 0 ? <Entries entries={attended} /> : <Empty text="No past events added yet." />}
         </section>
       </main>
       <SiteFooter />

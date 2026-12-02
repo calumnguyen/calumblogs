@@ -42,7 +42,7 @@ export function CookieBanner(): React.JSX.Element | null {
       <div className="flex items-start gap-3">
         <Cookie className="mt-0.5 size-5 shrink-0" style={{ color: 'var(--accent-amber)' }} aria-hidden="true" />
         <p className="text-[14px] leading-relaxed" style={{ color: 'var(--ink-soft)' }}>
-          We only use cookies needed to keep you signed in and remember your choices. No ads, no
+          This site only uses cookies needed to keep you signed in and remember your choices. No ads, no
           tracking.{' '}
           <Link href="/privacy" className="underline underline-offset-4" style={{ color: 'var(--ink)' }}>
             Details

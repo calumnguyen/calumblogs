@@ -46,6 +46,7 @@ interface DraftEditorProps {
   takenSlugs: string[];
   onSave: (draft: AuthorDraft) => void;
   onDelete: (id: string) => void;
+  onCancelEdit: () => void;
   notify: (message: string) => void;
 }
 
@@ -204,6 +205,7 @@ export function DraftEditor({
   takenSlugs,
   onSave,
   onDelete,
+  onCancelEdit,
   notify,
 }: DraftEditorProps): React.JSX.Element {
   const [draft, setDraft] = useState<AuthorDraft>(initial);
@@ -686,6 +688,11 @@ export function DraftEditor({
               >
                 <Trash2 className="size-4" />
               </button>
+              {draft.editingSlug ? (
+                <button type="button" onClick={onCancelEdit} className="shrink-0 rounded-full border border-[var(--border)] px-3 py-2 text-sm cursor-pointer" title="Return to Pieces. Your draft stays saved.">
+                  Cancel edit
+                </button>
+              ) : null}
               <button
                 type="button"
                 onClick={() => {
