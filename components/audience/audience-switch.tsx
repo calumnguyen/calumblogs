@@ -10,36 +10,36 @@ import { useAudience } from './audience-provider';
 export function AudienceSwitch(): React.JSX.Element | null {
   const { audience, setAudience } = useAudience();
   const router = useRouter();
-  const [open, setOpen] = useState(false);
-  /** On phones the menu docks full-width under the button instead. */
-  const [dock, setDock] = useState<number | null>(null);
+  const [panelLayout, setPanelLayout] = useState<{ left?: number; width?: number; maxHeight: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!panelLayout) return;
     const onDown = (e: MouseEvent): void => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      if (ref.current && !ref.current.contains(e.target as Node)) setPanelLayout(null);
     };
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
-        setOpen(false);
+        setPanelLayout(null);
         triggerRef.current?.focus();
       }
     };
-    // A docked (phone) menu would drift from its button on scroll.
     const onScroll = (): void => {
-      if (dock !== null) setOpen(false);
+      if (panelLayout.left !== undefined) setPanelLayout(null);
     };
+    const onResize = (): void => { setPanelLayout(null); };
     window.addEventListener('mousedown', onDown);
     window.addEventListener('keydown', onKey);
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
     return () => {
       window.removeEventListener('mousedown', onDown);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
     };
-  }, [open, dock]);
+  }, [panelLayout]);
 
   if (!audience) return null;
 
@@ -52,8 +52,12 @@ export function AudienceSwitch(): React.JSX.Element | null {
         type="button"
         onClick={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
-          setDock(window.innerWidth < 640 ? rect.bottom + 8 : null);
-          setOpen((v) => !v);
+          const mobile = window.innerWidth < 640;
+          setPanelLayout(panelLayout ? null : {
+            left: mobile ? 16 - rect.left : undefined,
+            width: mobile ? window.innerWidth - 32 : undefined,
+            maxHeight: Math.max(0, window.innerHeight - rect.bottom - 20),
+          });
         }}
         className="relative inline-flex items-center gap-1 sm:gap-1.5 rounded-full border px-2.5 sm:px-3 py-1 text-xs before:absolute before:-inset-y-2 before:-inset-x-1 before:content-[''] font-medium transition-colors hover:border-[var(--border-strong)] cursor-pointer"
         style={{
@@ -61,7 +65,7 @@ export function AudienceSwitch(): React.JSX.Element | null {
           borderColor: 'var(--border)',
           color: 'var(--ink-soft)',
         }}
-        aria-expanded={open}
+        aria-expanded={Boolean(panelLayout)}
         aria-controls="audience-panel"
         aria-label={`Here as ${current.short}. Change what you see`}
       >
@@ -72,18 +76,14 @@ export function AudienceSwitch(): React.JSX.Element | null {
         <ChevronDown className="size-3" aria-hidden="true" />
       </button>
 
-      {open ? (
+      {panelLayout ? (
         <div
           id="audience-panel"
           role="group"
           aria-label="What brings you here?"
-          className={
-            dock === null
-              ? 'absolute right-0 top-full mt-2 w-72 rounded-md border p-1.5 shadow-xl z-50'
-              : 'fixed inset-x-4 z-50 rounded-xl border p-1.5 shadow-2xl'
-          }
+          className="absolute top-full z-50 mt-2 overflow-y-auto overscroll-contain rounded-xl border p-1.5 shadow-xl sm:right-0 sm:w-72 sm:rounded-md"
           style={{
-            top: dock ?? undefined,
+            ...panelLayout,
             backgroundColor: 'var(--surface)',
             borderColor: 'var(--border-strong)',
             fontFamily: 'var(--font-ui)',
@@ -100,7 +100,7 @@ export function AudienceSwitch(): React.JSX.Element | null {
                 type="button"
                 aria-pressed={active}
                 onClick={() => {
-                  setOpen(false);
+                  setPanelLayout(null);
                   setAudience(opt.id);
                   const home = AUDIENCE_HOME[opt.id];
                   // `/` decides server-side from the cookie; a client
@@ -128,7 +128,7 @@ export function AudienceSwitch(): React.JSX.Element | null {
           <button
             type="button"
             onClick={() => {
-              setOpen(false);
+              setPanelLayout(null);
               setAudience(null);
               window.location.assign('/');
             }}

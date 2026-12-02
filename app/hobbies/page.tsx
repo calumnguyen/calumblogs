@@ -1,5 +1,6 @@
 import { SiteHeader } from "@/components/editorial/site-header";
 import { SiteFooter } from "@/components/editorial/site-footer";
+import { ClaimAudience } from "@/components/audience/audience-provider";
 import { ArrowUpRight, CalendarDays, Gamepad2, Music2 } from "lucide-react";
 import { HOBBIES, spotifyEmbed } from "@/lib/hobbies";
 import type { Metadata } from "next";
@@ -34,8 +35,12 @@ export default function HobbiesPage(): React.JSX.Element {
   const iconClass = "size-4";
   return (
     <div className="min-h-screen flex flex-col">
+      <ClaimAudience audience="hobbies" />
       <SiteHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-5 sm:px-10 pt-10 sm:pt-16 pb-10">
+      <main className="editorial-folio mx-auto my-3 sm:my-6 w-[calc(100%-1.25rem)] sm:w-[calc(100%-3rem)] max-w-3xl flex-1 rounded-2xl px-5 sm:px-10 pt-8 sm:pt-12 pb-10">
+        <p className="mb-3 text-[13px] font-medium" style={{ ...ui, color: "var(--accent)" }}>
+          Hobbies
+        </p>
         <h1
           className="text-[2.25rem] sm:text-6xl font-normal leading-[1.05] tracking-[-0.025em]"
           style={{ fontFamily: "var(--font-display)", color: "var(--ink)" }}

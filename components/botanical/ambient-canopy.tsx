@@ -40,6 +40,7 @@ const SCENE_CONFIG: Record<
   BotanicalScene,
   {
     src: string;
+    bgSrc: string;
     wrapperClass: string;
     objectPosition: string;
     originClass: string;
@@ -50,6 +51,7 @@ const SCENE_CONFIG: Record<
 > = {
   home: {
     src: '/botanical/philodendron-top.png',
+    bgSrc: '/botanical/bg-greenhouse.jpg',
     wrapperClass:
       'top-[5.5rem] -right-14 w-48 h-48 sm:top-[4.5rem] sm:-right-10 sm:w-72 sm:h-72 lg:w-[24rem] lg:h-[24rem]',
     objectPosition: 'object-right-top',
@@ -61,6 +63,7 @@ const SCENE_CONFIG: Record<
   },
   blogs: {
     src: '/botanical/monstera-blogs.png',
+    bgSrc: '/botanical/bg-greenhouse.jpg',
     wrapperClass:
       'top-[5.5rem] -left-10 w-52 h-52 sm:top-[4.5rem] sm:-left-6 sm:w-72 sm:h-72 lg:w-[24rem] lg:h-[24rem] [mask-image:radial-gradient(ellipse_92%_92%_at_12%_12%,black_38%,rgba(0,0,0,0.28)_68%,transparent_100%)] sm:[mask-image:none]',
     objectPosition: 'object-left-top',
@@ -73,6 +76,7 @@ const SCENE_CONFIG: Record<
   },
   work: {
     src: '/botanical/anthurium-work.png',
+    bgSrc: '/botanical/bg-conservatory.jpg',
     wrapperClass:
       '-bottom-6 -right-10 w-52 h-52 sm:-bottom-8 sm:-right-8 sm:w-72 sm:h-72 lg:w-[24rem] lg:h-[24rem] [mask-image:radial-gradient(ellipse_92%_92%_at_88%_88%,black_40%,rgba(0,0,0,0.28)_70%,transparent_100%)] sm:[mask-image:none]',
     objectPosition: 'object-right-bottom',
@@ -85,6 +89,7 @@ const SCENE_CONFIG: Record<
   },
   contact: {
     src: '/botanical/poppy-contact.png',
+    bgSrc: '/botanical/bg-conservatory.jpg',
     wrapperClass:
       '-bottom-4 -right-8 w-52 h-52 sm:-bottom-6 sm:-right-6 sm:w-72 sm:h-72 lg:w-[23rem] lg:h-[23rem] [mask-image:radial-gradient(ellipse_92%_92%_at_88%_88%,black_40%,rgba(0,0,0,0.28)_70%,transparent_100%)] sm:[mask-image:none]',
     objectPosition: 'object-right-bottom',
@@ -199,6 +204,27 @@ export function AmbientCanopy({
         data-botanical-paused={paused ? 'true' : undefined}
         className={`pointer-events-none fixed inset-0 -z-10 overflow-hidden ${className}`}
       >
+        {/* Route-matched atmospheric botanical backdrop */}
+        <Image
+          src={cfg.bgSrc}
+          alt=""
+          fill
+          unoptimized
+          priority={false}
+          sizes="100vw"
+          className={`object-cover object-center transition-opacity duration-500 ${
+            isPaper ? 'opacity-45' : 'opacity-55'
+          }`}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background: isPaper
+              ? 'linear-gradient(180deg, rgba(245, 239, 228, 0.56) 0%, rgba(245, 239, 228, 0.70) 55%, rgba(237, 229, 214, 0.78) 100%)'
+              : 'linear-gradient(180deg, rgba(18, 17, 15, 0.52) 0%, rgba(18, 17, 15, 0.66) 55%, rgba(14, 13, 11, 0.76) 100%)',
+          }}
+        />
+
         {/* Route-tuned ambient glow orbs */}
         <div
           className="botanical-ambient botanical-breathe absolute -top-32 -left-28 h-[34rem] w-[34rem] rounded-full blur-3xl"

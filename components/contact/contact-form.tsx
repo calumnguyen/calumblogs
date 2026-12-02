@@ -27,7 +27,7 @@ interface ContactFormProps {
 
 /**
  * Write to Calum without leaving the site. Sending needs a magic-key sign-in
- * (so he can reply to a real inbox); the draft survives the round-trip.
+ * so he can reply in Messages. The draft survives the round-trip.
  */
 export function ContactForm({
   defaultTopic = 'hello',
@@ -39,7 +39,7 @@ export function ContactForm({
     message: '',
   });
   const [status, setStatus] = useState<
-    'idle' | 'sending' | 'sent' | 'error'
+    'idle' | 'sending' | 'sent' | 'sent-by-email' | 'error'
   >('idle');
   const [error, setError] = useState('');
 
@@ -79,7 +79,7 @@ export function ContactForm({
     e.preventDefault();
     if (!email) {
       openSignIn(
-        'Sign in with a one-time key so Calum can reply to you. Your message is kept as a draft.',
+        'Verify your email with a one-time key to send this message. Your draft will be here when you return.',
       );
       return;
     }
@@ -91,13 +91,13 @@ export function ContactForm({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(draft),
       });
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as { error?: string; stored?: boolean };
       if (!res.ok) {
         setError(data.error ?? 'Could not send. Try again.');
         setStatus('error');
         return;
       }
-      setStatus('sent');
+      setStatus(data.stored === false ? 'sent-by-email' : 'sent');
       setDraft((d) => ({ ...d, message: '' }));
       try {
         window.localStorage.removeItem(DRAFT_KEY);
@@ -110,26 +110,26 @@ export function ContactForm({
     }
   };
 
-  if (status === 'sent') {
+  if (status === 'sent' || status === 'sent-by-email') {
     return (
-      <div
-        className="rounded-md border p-7 space-y-3"
-        style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
-      >
-        <Check className="size-5" style={{ color: 'var(--accent)' }} />
-        <p
-          className="text-2xl font-normal"
-          style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
-        >
-          Sent.
-        </p>
-        <p className="text-sm" style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
-          Calum’s reply will show up in{' '}
-          <Link href="/messages" className="underline underline-offset-4" style={{ color: 'var(--ink)' }}>
-            your messages
-          </Link>
-          .
-        </p>
+      <div className="space-y-3 py-2">
+        <div role="status" className="space-y-2">
+          <p className="flex items-center gap-2 text-xl" style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>
+            <Check className="size-5" style={{ color: 'var(--accent)' }} aria-hidden="true" />
+            Message sent
+          </p>
+          <p className="text-sm" style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
+            {status === 'sent-by-email' ? 'Your message was sent to Calum by email.' : (
+              <>
+                Open{' '}
+                <Link href="/messages" className="underline underline-offset-4" style={{ color: 'var(--ink)' }}>
+                  My messages
+                </Link>{' '}
+                to see this conversation and any replies.
+              </>
+            )}
+          </p>
+        </div>
         <button
           type="button"
           onClick={() => {
@@ -215,25 +215,25 @@ export function ContactForm({
         aria-label="Message"
       />
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p
-          className="inline-flex items-center gap-1.5 text-[12px]"
+          className="inline-flex min-w-0 items-center gap-1.5 text-[12px]"
           style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
         >
-          <KeyRound className="size-3.5" />
+          <KeyRound className="size-3.5 shrink-0" aria-hidden="true" />
           {email ? (
-            <span>
-              Replies go to <span style={{ color: 'var(--ink-soft)' }}>{email}</span>
+            <span className="[overflow-wrap:anywhere]">
+              Signed in as <span style={{ color: 'var(--ink-soft)' }}>{email}</span>
             </span>
           ) : (
-            <span>No password. You’ll get a one-time magic key.</span>
+            <span>Use a one-time email key to sign in and send.</span>
           )}
         </p>
 
         <button
           type="submit"
           disabled={status === 'sending' || draft.message.trim().length < 2}
-          className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer sm:w-auto"
           style={{
             fontFamily: 'var(--font-ui)',
             backgroundColor: 'var(--ink)',
@@ -244,10 +244,10 @@ export function ContactForm({
             {status === 'sending'
               ? 'Sending…'
               : email
-                ? 'Send to Calum'
-                : 'Continue with email'}
+                ? 'Send message'
+                : 'Verify email to continue'}
           </span>
-          <ArrowRight className="size-3.5" />
+          <ArrowRight className="size-3.5" aria-hidden="true" />
         </button>
       </div>
 

@@ -1,6 +1,5 @@
 /**
- * Content for /activism. Every fact here comes from the sources listed in
- * `coverage`; keep it that way when editing.
+ * Content for /activism. The coverage links document the march and Calum’s speech.
  */
 
 export interface Coverage {
@@ -16,7 +15,11 @@ export const ACTIVISM = {
   title: 'Enough is Enough',
   cause: 'Gun safety',
   intro:
-    'On March 24, 2018, Calum Nguyen, then a student at Sunset High School, was one of the students who organized March for Our Lives Portland. Marchers walked from the North Park Blocks to Pioneer Courthouse Square, where he gave the first speech.',
+    'On March 24, 2018, Portland students led a march for gun safety from the North Park Blocks to Pioneer Courthouse Square. It was part of the national March for Our Lives.',
+  role: {
+    title: 'Student organizer · March for Our Lives Portland',
+    detail: 'While at Sunset High School, Calum helped organize the march, coordinating logistics, community outreach, and press. He opened the speeches at Pioneer Courthouse Square.',
+  },
   quote: {
     text: 'If you do not value us and our right to live, we will vote you out because enough is enough!',
     by: 'Calum Nguyen, Pioneer Courthouse Square',
@@ -28,8 +31,6 @@ export const ACTIVISM = {
     { label: 'Where', value: 'Portland, Oregon' },
     { label: 'Turnout', value: 'About 12,000 (police estimate)' },
   ],
-  /** Anything Calum wants to add in his own words. Blank lines split paragraphs. */
-  role: '',
   coverage: [
     {
       kind: 'Video',

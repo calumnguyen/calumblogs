@@ -48,7 +48,7 @@ export function DossierView({
   const showProjects = activeTab === 'overview' || activeTab === 'projects';
 
   return (
-    <main className="mx-auto max-w-6xl px-6 sm:px-10 lg:px-12 pt-12 sm:pt-16 pb-12">
+    <main className="editorial-folio mx-auto my-3 sm:my-6 w-[calc(100%-1.25rem)] sm:w-[calc(100%-3rem)] max-w-6xl rounded-2xl px-5 sm:px-10 lg:px-12 pt-8 sm:pt-12 pb-12">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
         {/* Sticky Left Column: Intro + Tabs */}
         <header className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start space-y-5">

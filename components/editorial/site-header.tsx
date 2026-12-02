@@ -62,6 +62,8 @@ function navFor(audience: Audience | null | undefined, pathname: string): NavIte
         CONTACT,
       ];
     case 'contact':
+    case 'activism':
+    case 'hobbies':
       return [];
     case 'all':
       return [WRITING, WORK, CONTACT];
