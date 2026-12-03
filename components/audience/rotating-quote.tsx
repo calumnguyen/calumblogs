@@ -17,6 +17,8 @@ interface RotatingQuoteProps {
   size?: 'lg' | 'sm';
   intervalMs?: number;
   align?: 'center' | 'left';
+  /** Lines from the author room; the built-in ones until they arrive. */
+  quotes?: QuoteLine[];
 }
 
 /** One line of Calum's writing at a time, softly swapping. Click to skip. */
@@ -24,7 +26,11 @@ export function RotatingQuote({
   size = 'lg',
   intervalMs = 6500,
   align = 'center',
+  quotes,
 }: RotatingQuoteProps): React.JSX.Element {
+  const lines = quotes ?? QUOTE_LINES;
+  const count = Math.max(lines.length, 1);
+  const several = lines.length > 1;
   const [index, setIndex] = useState(0);
   /** Paused by hover or keyboard focus (temporary). */
   const [hovering, setHovering] = useState(false);
@@ -40,16 +46,16 @@ export function RotatingQuote({
   }, []);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || !several) return;
     const id = window.setInterval(() => {
-      setIndex((i) => (i + 1) % QUOTE_LINES.length);
+      setIndex((i) => (i + 1) % count);
     }, intervalMs);
     return () => {
       window.clearInterval(id);
     };
-  }, [paused, intervalMs]);
+  }, [paused, several, intervalMs, count]);
 
-  const quote = QUOTE_LINES[index % QUOTE_LINES.length] ?? FALLBACK;
+  const quote = lines[index % count] ?? FALLBACK;
   const isLarge = size === 'lg';
 
   return (
@@ -73,7 +79,7 @@ export function RotatingQuote({
       >
         <AnimatePresence mode="wait">
           <motion.blockquote
-            key={quote.slug}
+            key={`${String(index % count)}-${quote.text}`}
             initial={{ opacity: 0, y: 6, filter: 'blur(4px)' }}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             exit={{ opacity: 0, y: -6, filter: 'blur(4px)' }}
@@ -91,7 +97,7 @@ export function RotatingQuote({
               className="cursor-pointer text-inherit italic"
               style={{ textAlign: 'inherit' }}
               onClick={() => {
-                setIndex((i) => (i + 1) % QUOTE_LINES.length);
+                setIndex((i) => (i + 1) % count);
               }}
               title="Another line"
               aria-label={`“${quote.text}”. Show another line`}
@@ -113,32 +119,36 @@ export function RotatingQuote({
           <span className="h-px w-5 bg-current opacity-60" aria-hidden="true" />
           {quote.source}
         </Link>
-        <button
-          type="button"
-          onClick={() => {
-            setStopped((v) => !v);
-          }}
-          aria-label={stopped ? 'Resume rotating quotes' : 'Pause rotating quotes'}
-          className="-mx-1 inline-flex size-9 items-center justify-center rounded-full transition-colors hover:text-[var(--ink)] cursor-pointer"
-        >
-          {stopped ? (
-            <Play className="size-3" aria-hidden="true" />
-          ) : (
-            <Pause className="size-3" aria-hidden="true" />
-          )}
-        </button>
-        <span className="flex gap-1" aria-hidden="true">
-          {QUOTE_LINES.map((q, i) => (
-            <span
-              key={q.slug}
-              className="h-[3px] rounded-full transition-all duration-500"
-              style={{
-                width: i === index ? 14 : 4,
-                backgroundColor: i === index ? 'var(--accent-rose)' : 'var(--border-strong)',
+        {several ? (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                setStopped((v) => !v);
               }}
-            />
-          ))}
-        </span>
+              aria-label={stopped ? 'Resume rotating quotes' : 'Pause rotating quotes'}
+              className="-mx-1 inline-flex size-9 items-center justify-center rounded-full transition-colors hover:text-[var(--ink)] cursor-pointer"
+            >
+              {stopped ? (
+                <Play className="size-3" aria-hidden="true" />
+              ) : (
+                <Pause className="size-3" aria-hidden="true" />
+              )}
+            </button>
+            <span className="flex gap-1" aria-hidden="true">
+              {lines.map((q, i) => (
+                <span
+                  key={`${String(i)}-${q.slug}`}
+                  className="h-[3px] rounded-full transition-all duration-500"
+                  style={{
+                    width: i === index % count ? 14 : 4,
+                    backgroundColor: i === index % count ? 'var(--accent-rose)' : 'var(--border-strong)',
+                  }}
+                />
+              ))}
+            </span>
+          </>
+        ) : null}
       </figcaption>
     </figure>
   );

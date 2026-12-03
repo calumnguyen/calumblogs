@@ -1,9 +1,10 @@
 import { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/seo-config";
 import { allCaseStudies } from "@/lib/case-studies";
+import { getPieceSettings } from "@/lib/piece-settings";
 import { CASE_STUDIES_PATH, caseStudyHref } from "@/lib/case-study-links";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = siteConfig.url;
   
   // Get current date for lastModified
@@ -58,7 +59,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
-    ...allCaseStudies().map((c) => ({
+    ...allCaseStudies(await getPieceSettings()).map((c) => ({
       url: `${baseUrl}${caseStudyHref(c.slug)}`,
       lastModified: c.date ? new Date(c.date) : currentDate,
       changeFrequency: "yearly" as const,

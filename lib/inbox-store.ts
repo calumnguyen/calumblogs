@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { redis, redisConfig } from "@/lib/redis-store";
+import type { SharedPiece } from "@/lib/shared-piece";
 
 /**
  * The author's inbox: every message sent from the contact form.
@@ -30,6 +31,8 @@ export interface InboxMessage {
   name: string;
   topic: string;
   message: string;
+  /** The piece this conversation started from, shown as a card. */
+  piece?: SharedPiece;
   read: boolean;
   archived: boolean;
   replies?: ThreadReply[];
@@ -124,7 +127,7 @@ async function putMessage(m: InboxMessage): Promise<void> {
 }
 
 export async function addMessage(
-  input: Pick<InboxMessage, "email" | "name" | "topic" | "message">,
+  input: Pick<InboxMessage, "email" | "name" | "topic" | "message" | "piece">,
 ): Promise<InboxMessage> {
   const m: InboxMessage = {
     ...input,

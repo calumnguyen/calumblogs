@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/editorial/site-footer";
 import { ClaimAudience } from "@/components/audience/audience-provider";
 import { CaseStudyList } from "@/components/work/case-study-list";
 import { allCaseStudies } from "@/lib/case-studies";
+import { getPieceSettings } from "@/lib/piece-settings";
 import { CASE_STUDIES_PATH } from "@/lib/case-study-links";
 import type { Metadata } from "next";
 
@@ -14,8 +15,8 @@ export const metadata: Metadata = {
   alternates: { canonical: CASE_STUDIES_PATH },
 };
 
-export default function CaseStudiesPage(): React.JSX.Element {
-  const items = allCaseStudies();
+export default async function CaseStudiesPage(): Promise<React.JSX.Element> {
+  const items = allCaseStudies(await getPieceSettings());
   return (
     <div className="min-h-screen flex flex-col">
       <ClaimAudience audience="recruiter" />

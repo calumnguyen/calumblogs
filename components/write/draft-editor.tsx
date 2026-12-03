@@ -15,6 +15,8 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { FormatToolbar } from './format-toolbar';
+import { MarkdownPreview } from './markdown-preview';
 import {
   SLUG_PATTERN,
   buildMdx,
@@ -294,10 +296,6 @@ export function DraftEditor({
   );
   const address = piecePath(draft.kind, slug);
 
-  const paragraphs = draft.body
-    .split(/\n{2,}/)
-    .map((b) => b.trim())
-    .filter(Boolean);
 
   const download = (): void => {
     const blob = new Blob([mdx], { type: 'text/markdown;charset=utf-8' });
@@ -568,6 +566,7 @@ export function DraftEditor({
       >
         {mode === 'write' ? (
           <div className="space-y-5">
+            <FormatToolbar area={bodyRef} />
             <input
               value={draft.title}
               onChange={(e) => {
@@ -623,12 +622,8 @@ export function DraftEditor({
               {draft.title || 'Untitled'}
             </h2>
             <div className={isPoem ? 'poem-body' : 'prose-editorial'}>
-              {paragraphs.length > 0 ? (
-                paragraphs.map((block, i) => (
-                  <p key={i} className="whitespace-pre-line">
-                    {block}
-                  </p>
-                ))
+              {draft.body.trim() ? (
+                <MarkdownPreview source={draft.body} />
               ) : (
                 <p style={{ color: 'var(--muted)' }}>Nothing written yet.</p>
               )}

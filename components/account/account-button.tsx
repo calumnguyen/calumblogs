@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Bookmark, Inbox, KeyRound, LogOut, Mail, PenLine, UserRound } from 'lucide-react';
+import { Bookmark, Inbox, KeyRound, LogOut, Mail, Music2, PenLine, Quote, UserRound } from 'lucide-react';
 import { useAccount } from './account-provider';
 
 interface MenuItem {
@@ -71,7 +71,9 @@ export function AccountButton(): React.JSX.Element | null {
     ...(author
       ? [
           { href: '/write', label: 'Writing room', icon: <PenLine className={iconClass} /> },
-          { href: '/write?tab=inbox', label: 'Inbox', icon: <Inbox className={iconClass} /> },
+          { href: '/write/inbox', label: 'Inbox', icon: <Inbox className={iconClass} /> },
+          { href: '/write/hobbies', label: 'Hobbies', icon: <Music2 className={iconClass} /> },
+          { href: '/write/quotes', label: 'Quotes', icon: <Quote className={iconClass} /> },
         ]
       : []),
     ...(email

@@ -145,3 +145,17 @@ export function kindLabel(kind: WritingKind): string {
 export function isLiterary(kind: WritingKind): boolean {
   return kind === 'poem' || kind === 'note' || kind === 'essay';
 }
+
+/** The most recently dated piece, whatever order the list is in. */
+export function latestByDate<T extends { date?: string }>(items: T[]): T | undefined {
+  let best: T | undefined;
+  let bestTime = -Infinity;
+  for (const item of items) {
+    const t = item.date ? new Date(item.date).getTime() : 0;
+    if (t > bestTime) {
+      best = item;
+      bestTime = t;
+    }
+  }
+  return best;
+}

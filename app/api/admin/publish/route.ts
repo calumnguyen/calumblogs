@@ -7,6 +7,7 @@ import {
   existingSha,
   publishTarget,
 } from "@/lib/github-publish";
+import { getPieceSettings, hasPieceStorage, savePieceSettings } from "@/lib/piece-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -66,6 +67,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       `${sha ? "content: update" : "content: publish"} ${slug}`,
       sha,
     );
+    await syncSwitches(slug, mdx);
     return NextResponse.json({ ok: true, path, commitUrl, updated: Boolean(sha) });
   } catch (error) {
     console.error("[publish]", error);
@@ -73,5 +75,24 @@ export async function POST(request: Request): Promise<NextResponse> {
       { error: "GitHub didn’t accept that. Try again in a moment." },
       { status: 502 },
     );
+  }
+}
+
+/**
+ * The editor's Featured / Visible choices win right away, without waiting
+ * for the redeploy that picks up the new frontmatter.
+ */
+async function syncSwitches(slug: string, mdx: string): Promise<void> {
+  if (!hasPieceStorage()) return;
+  try {
+    const front = mdx.slice(0, mdx.indexOf("\n---", 4) + 1);
+    const settings = await getPieceSettings();
+    await savePieceSettings({
+      ...settings,
+      featured: { ...settings.featured, [slug]: /^featured:\s*true\s*$/m.test(front) },
+      hidden: { ...settings.hidden, [slug]: /^published:\s*false\s*$/m.test(front) },
+    });
+  } catch (error) {
+    console.error("[publish] Could not sync quick switches", error);
   }
 }

@@ -292,6 +292,9 @@ const components = {
   Signature,
 };
 
+/** The same elements, for previews that render Markdown without MDX. */
+export { components as mdxComponents };
+
 interface MdxProps {
   code: string;
 }

@@ -102,12 +102,7 @@ export function AudienceSwitch(): React.JSX.Element | null {
                 onClick={() => {
                   setPanelLayout(null);
                   setAudience(opt.id);
-                  const home = AUDIENCE_HOME[opt.id];
-                  // `/` decides server-side from the cookie; a client
-                  // navigation could reuse a redirect prefetched under the
-                  // old choice, so load it fresh.
-                  if (home === '/') window.location.assign('/');
-                  else router.push(home);
+                  router.push(AUDIENCE_HOME[opt.id]);
                 }}
                 className="flex w-full items-start gap-2.5 rounded px-2.5 py-2.5 sm:py-2 text-left transition-colors hover:bg-[var(--surface-elevated)] cursor-pointer"
               >

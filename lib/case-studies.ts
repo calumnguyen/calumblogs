@@ -1,9 +1,16 @@
 import { allProjects, type Project } from "contentlayer/generated";
 import { estimateReadingMinutes } from "@/lib/writings";
 import type { CaseStudySummary } from "@/lib/case-study-links";
+import {
+  EMPTY_SETTINGS,
+  isFeatured,
+  isVisible,
+  orderPieces,
+  type PieceSettings,
+} from "@/lib/piece-settings";
 
-function isCaseStudy(p: Project): boolean {
-  return p.kind === "case-study" && p.published !== false;
+function isCaseStudy(p: Project, s: PieceSettings): boolean {
+  return p.kind === "case-study" && isVisible(p, s);
 }
 
 function split(title: string): { company: string; topic: string } {
@@ -28,17 +35,21 @@ function toSummary(p: Project): CaseStudySummary {
   };
 }
 
-/** Published case studies, newest first. */
-export function allCaseStudies(): CaseStudySummary[] {
-  return allProjects
-    .filter(isCaseStudy)
-    .map(toSummary)
-    .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+/** Visible case studies in site order (featured, then manual order, then newest). */
+export function allCaseStudies(settings: PieceSettings = EMPTY_SETTINGS): CaseStudySummary[] {
+  const featured = new Set(allProjects.filter((p) => isFeatured(p, settings)).map((p) => p.slug));
+  return orderPieces(
+    allProjects
+      .filter((p) => isCaseStudy(p, settings))
+      .map((p) => ({ ...toSummary(p), featured: featured.has(p.slug) })),
+    settings,
+  ).map(({ featured: _featured, ...summary }) => summary);
 }
 
 export function findCaseStudy(
   slug: string,
+  settings: PieceSettings = EMPTY_SETTINGS,
 ): { doc: Project; summary: CaseStudySummary } | null {
-  const doc = allProjects.find((p) => p.slug === slug && isCaseStudy(p));
+  const doc = allProjects.find((p) => p.slug === slug && isCaseStudy(p, settings));
   return doc ? { doc, summary: toSummary(doc) } : null;
 }

@@ -4,8 +4,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowUpRight,
+  ChevronDown,
+  ChevronUp,
+  Eye,
   EyeOff,
-  FileText,
   PenLine,
   Plus,
   Search,
@@ -23,22 +25,30 @@ import {
   type AuthorPost,
 } from '@/lib/author-draft';
 import { piecePath } from '@/lib/case-study-links';
+import { orderPieces, type PieceSettings } from '@/lib/piece-order';
+import { latestByDate } from '@/lib/writings';
 import { DraftEditor, type PublishInfo } from './draft-editor';
-import { HobbiesPanel } from './hobbies-panel';
 import { useDrafts } from './use-drafts';
-import { InboxPanel, useInbox } from './inbox-panel';
+import { AuthorHeading, AuthorShell, primaryAction } from './author-shell';
 
-type Tab = 'write' | 'inbox' | 'drafts' | 'library' | 'hobbies';
-const TABS: Tab[] = ['write', 'inbox', 'drafts', 'library', 'hobbies'];
-type LibraryFilter = 'all' | 'note' | 'poem' | 'case-study' | 'archive' | 'hidden';
+type Tab = 'write' | 'drafts' | 'library';
+const TABS: Tab[] = ['write', 'drafts', 'library'];
+type LibraryFilter = 'all' | 'featured' | 'note' | 'poem' | 'case-study' | 'archive' | 'hidden';
 
 interface AuthorRoomProps {
   posts: AuthorPost[];
-  hobbiesAvailable: boolean;
   publishing: PublishInfo;
+  /** Featured / hidden / order switches as they are on the site now. */
+  settings: PieceSettings;
+  /** False when there's nowhere to save the switches (no Redis in production). */
+  switchesAvailable: boolean;
 }
 
 const ui: React.CSSProperties = { fontFamily: 'var(--font-ui)' };
+const pill =
+  'inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[12.5px] transition-colors hover:border-[var(--border-strong)] disabled:opacity-50 disabled:pointer-events-none cursor-pointer';
+const arrowBtn =
+  'inline-flex h-9 w-10 items-center justify-center rounded-full transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--ink)] disabled:pointer-events-none disabled:opacity-25 cursor-pointer';
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -58,46 +68,10 @@ function shortDate(iso?: string): string {
   }).format(new Date(iso));
 }
 
-function Stat({
-  value,
-  label,
-  onClick,
-  highlight = false,
-}: {
-  value: string;
-  label: string;
-  onClick: () => void;
-  highlight?: boolean;
-}): React.JSX.Element {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="min-w-0 rounded-xl border px-3 py-2.5 sm:px-4 sm:py-3 text-left transition-colors hover:border-[var(--border-strong)] cursor-pointer"
-      style={{
-        borderColor: highlight ? 'var(--accent-rose)' : 'var(--border)',
-        backgroundColor: highlight
-          ? 'color-mix(in srgb, var(--accent-rose) 8%, var(--surface))'
-          : 'var(--surface)',
-      }}
-    >
-      <p
-        className="truncate text-lg sm:text-2xl tabular-nums tracking-tight"
-        style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
-      >
-        {value}
-      </p>
-      <p className="mt-0.5 truncate text-[11px] sm:text-[12px]" style={{ ...ui, color: 'var(--muted)' }}>
-        {label}
-      </p>
-    </button>
-  );
-}
-
-export function AuthorRoom({ posts, publishing, hobbiesAvailable }: AuthorRoomProps): React.JSX.Element {
+/** The writing part of the author room: write, drafts, and pieces on the site. */
+export function AuthorRoom({ posts, publishing, settings, switchesAvailable }: AuthorRoomProps): React.JSX.Element {
   const { notify } = useAccount();
   const { drafts, ready, save, remove } = useDrafts();
-  const inbox = useInbox(notify);
   const [tab, setTab] = useState<Tab>('write');
   /** The draft open in the editor. Null until the store has loaded. */
   const [current, setCurrent] = useState<AuthorDraft | null>(null);
@@ -105,9 +79,10 @@ export function AuthorRoom({ posts, publishing, hobbiesAvailable }: AuthorRoomPr
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<LibraryFilter>('all');
   const [loadingSlug, setLoadingSlug] = useState<string | null>(null);
+  const [switches, setSwitches] = useState<PieceSettings>(settings);
 
   // Greeting depends on the visitor's clock, so set it after hydration.
-  // A link like /write?tab=inbox opens straight on that tab.
+  // A link like /write?tab=drafts opens straight on that tab.
   useEffect(() => {
     setHello(greeting());
     const wanted = new URLSearchParams(window.location.search).get('tab');
@@ -123,17 +98,34 @@ export function AuthorRoom({ posts, publishing, hobbiesAvailable }: AuthorRoomPr
 
   const takenSlugs = useMemo(() => posts.map((p) => p.slug), [posts]);
 
+  /** Every piece with the switches applied, in the order the site shows them. */
+  const pieces = useMemo(
+    () =>
+      orderPieces(
+        posts.map((p) => {
+          const hidden = switches.hidden[p.slug];
+          return {
+            ...p,
+            visible: hidden === undefined ? p.visible : !hidden,
+            featured: switches.featured[p.slug] ?? p.featured,
+          };
+        }),
+        switches,
+      ),
+    [posts, switches],
+  );
+
   const stats = useMemo(() => {
-    const live = posts.filter((p) => p.visible);
-    return { live: live.length, latest: live.find((p) => p.date)?.date };
-  }, [posts]);
-  const unread = inbox.messages.filter((m) => !m.read && !m.archived).length;
+    const live = pieces.filter((p) => p.visible);
+    return { live: live.length, latest: latestByDate(live)?.date };
+  }, [pieces]);
 
   const library = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return posts.filter((p) => {
+    return pieces.filter((p) => {
       if (filter === 'hidden' && p.visible) return false;
-      if (filter !== 'all' && filter !== 'hidden' && p.kind !== filter) return false;
+      if (filter === 'featured' && !p.featured) return false;
+      if (filter !== 'all' && filter !== 'hidden' && filter !== 'featured' && p.kind !== filter) return false;
       if (!q) return true;
       return (
         p.title.toLowerCase().includes(q) ||
@@ -141,7 +133,72 @@ export function AuthorRoom({ posts, publishing, hobbiesAvailable }: AuthorRoomPr
         (p.location ?? '').toLowerCase().includes(q)
       );
     });
-  }, [posts, query, filter]);
+  }, [pieces, query, filter]);
+
+  /** Saves one switch; shows it at once and puts it back if saving fails. */
+  const saveSwitch = async (
+    body: Record<string, unknown>,
+    next: PieceSettings,
+    done?: string,
+  ): Promise<void> => {
+    const before = switches;
+    setSwitches(next);
+    try {
+      const res = await fetch('/api/admin/pieces', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setSwitches(before);
+        notify(data.error ?? 'Couldn’t save that. Try again.');
+      } else if (done) {
+        notify(done);
+      }
+    } catch {
+      setSwitches(before);
+      notify('Network hiccup. Try again.');
+    }
+  };
+
+  const toggleFeatured = (p: AuthorPost): void => {
+    const value = !p.featured;
+    void saveSwitch(
+      { slug: p.slug, featured: value },
+      { ...switches, featured: { ...switches.featured, [p.slug]: value } },
+      value ? `“${p.title}” is featured` : `“${p.title}” is no longer featured`,
+    );
+  };
+
+  const toggleVisible = (p: AuthorPost): void => {
+    const value = !p.visible;
+    void saveSwitch(
+      { slug: p.slug, visible: value },
+      { ...switches, hidden: { ...switches.hidden, [p.slug]: !value } },
+      value ? `“${p.title}” is on the site` : `“${p.title}” is hidden from the site`,
+    );
+  };
+
+  // Arrows swap a piece with its neighbour in the list you're looking at.
+  // Featured pieces always sit on top, so a piece can't cross that line.
+  const canReorder = switchesAvailable && query.trim() === '';
+  const neighbour = (index: number, direction: 'up' | 'down'): AuthorPost | undefined => {
+    const here = library[index];
+    const there = library[direction === 'up' ? index - 1 : index + 1];
+    return here && there && here.featured === there.featured ? there : undefined;
+  };
+  const move = (index: number, direction: 'up' | 'down'): void => {
+    const here = library[index];
+    const there = neighbour(index, direction);
+    if (!here || !there) return;
+    const order = pieces.map((p) => p.slug);
+    const a = order.indexOf(here.slug);
+    const b = order.indexOf(there.slug);
+    order[a] = there.slug;
+    order[b] = here.slug;
+    void saveSwitch({ order }, { ...switches, order });
+  };
 
   const openDraft = useCallback((draft: AuthorDraft): void => {
     setCurrent(draft);
@@ -196,65 +253,27 @@ export function AuthorRoom({ posts, publishing, hobbiesAvailable }: AuthorRoomPr
 
   const tabs: { id: Tab; label: string; count?: number; alert?: boolean }[] = [
     { id: 'write', label: 'Write' },
-    { id: 'inbox', label: 'Inbox', count: unread, alert: unread > 0 },
     { id: 'drafts', label: 'Drafts', count: savedDrafts.length },
-    { id: 'library', label: 'Pieces', count: posts.length },
-    { id: 'hobbies', label: 'Hobbies' },
+    { id: 'library', label: 'Pieces', count: stats.live },
   ];
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 sm:px-10 pt-6 sm:pt-12 pb-10 sm:pb-16">
-      {/* Room header */}
-      <div className="mb-5 flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-xs font-medium" style={{ ...ui, color: 'var(--accent)' }}>
-            Writing room
-          </p>
-          <h1
-            className="mt-1 text-[1.7rem] sm:text-4xl leading-tight tracking-tight"
-            style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
-          >
-            {hello}
-          </h1>
-        </div>
-        <div className="flex shrink-0 items-center gap-2 pt-1">
+    <AuthorShell section="writing">
+      <AuthorHeading
+        eyebrow="Writing"
+        title={hello}
+        action={
           <button
             type="button"
             onClick={startNew}
-            className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-opacity hover:opacity-90 cursor-pointer"
+            className={primaryAction}
             style={{ ...ui, backgroundColor: 'var(--ink)', color: 'var(--bg)' }}
           >
-            <Plus className="size-4" />
+            <Plus className="size-4" aria-hidden="true" />
             New piece
           </button>
-        </div>
-      </div>
-
-      {/* At a glance */}
-      <div className="mb-5 sm:mb-6 grid grid-cols-3 gap-2">
-        <Stat
-          value={String(unread)}
-          label={unread === 1 ? 'new message' : 'new messages'}
-          highlight={unread > 0}
-          onClick={() => {
-            setTab('inbox');
-          }}
-        />
-        <Stat
-          value={String(savedDrafts.length)}
-          label={savedDrafts.length === 1 ? 'draft' : 'drafts'}
-          onClick={() => {
-            setTab('drafts');
-          }}
-        />
-        <Stat
-          value={String(stats.live)}
-          label="pieces live"
-          onClick={() => {
-            setTab('library');
-          }}
-        />
-      </div>
+        }
+      />
 
       {/* Tabs */}
       <div
@@ -303,7 +322,7 @@ export function AuthorRoom({ posts, publishing, hobbiesAvailable }: AuthorRoomPr
               }}
             >
               {t.label}
-              {t.count !== undefined && (t.count > 0 || t.id !== 'inbox') ? (
+              {t.count !== undefined ? (
                 <span
                   className={
                     t.alert
@@ -347,8 +366,6 @@ export function AuthorRoom({ posts, publishing, hobbiesAvailable }: AuthorRoomPr
         )
       ) : null}
 
-      {tab === 'inbox' ? <InboxPanel inbox={inbox} /> : null}
-      {tab === 'hobbies' ? <HobbiesPanel available={hobbiesAvailable} /> : null}
 
       {tab === 'drafts' ? (
         <section aria-label="Drafts">
@@ -435,6 +452,7 @@ export function AuthorRoom({ posts, publishing, hobbiesAvailable }: AuthorRoomPr
             {(
               [
                 ['all', 'All'],
+                ['featured', 'Featured'],
                 ['note', 'Notes'],
                 ['poem', 'Poems'],
                 ['case-study', 'Case studies'],
@@ -465,70 +483,149 @@ export function AuthorRoom({ posts, publishing, hobbiesAvailable }: AuthorRoomPr
             })}
           </div>
 
-          {stats.latest ? (
-            <p className="mb-3 text-[12px]" style={{ ...ui, color: 'var(--muted)' }}>
-              Latest piece: {shortDate(stats.latest)} · {library.length} shown
-            </p>
-          ) : null}
+          <p className="mb-3 text-[12px] leading-relaxed" style={{ ...ui, color: 'var(--muted)' }}>
+            {switchesAvailable
+              ? 'Feature, hide and order change the site right away. Featured pieces stay on top.'
+              : 'Connect Redis to feature, hide and order pieces from here.'}
+            {stats.latest ? ` Latest: ${shortDate(stats.latest)}.` : ''}
+            {query.trim() ? ' Clear the search to reorder.' : ''}
+          </p>
 
           {library.length === 0 ? (
             <p className="py-12 text-center text-sm" style={{ ...ui, color: 'var(--muted)' }}>
               Nothing matches that.
             </p>
           ) : (
-            <ul className="divide-y rounded-xl border" style={{ borderColor: 'var(--border)' }}>
-              {library.map((p) => (
-                <li key={p.slug} className="flex items-center gap-2 sm:gap-3 py-3 pl-4 pr-2 sm:pr-4" style={{ borderColor: 'var(--border)' }}>
-                  <FileText className="hidden sm:block size-4 shrink-0" style={{ color: 'var(--muted)' }} />
+            <ol className="divide-y border-y" style={{ borderColor: 'var(--border)' }}>
+              {library.map((p, index) => (
+                <li key={p.slug} className="flex gap-2 py-3" style={{ borderColor: 'var(--border)' }}>
+                  {canReorder ? (
+                    <div className="-ml-2 flex shrink-0 flex-col" style={{ color: 'var(--muted)' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          move(index, 'up');
+                        }}
+                        disabled={!neighbour(index, 'up')}
+                        className={arrowBtn}
+                        aria-label={`Move “${p.title}” up`}
+                      >
+                        <ChevronUp className="size-4" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          move(index, 'down');
+                        }}
+                        disabled={!neighbour(index, 'down')}
+                        className={arrowBtn}
+                        aria-label={`Move “${p.title}” down`}
+                      >
+                        <ChevronDown className="size-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  ) : null}
                   <div className="min-w-0 flex-1">
                     <p
                       className="text-[16px] leading-snug line-clamp-2"
-                      style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+                      style={{
+                        fontFamily: 'var(--font-display)',
+                        color: p.visible ? 'var(--ink)' : 'var(--muted)',
+                      }}
                     >
                       {p.title}
-                      {p.featured ? (
-                        <Star className="ml-1.5 inline size-3.5 align-[-2px]" style={{ color: 'var(--accent-amber)' }} aria-label="Featured" />
-                      ) : null}
-                      {p.visible ? null : (
-                        <EyeOff className="ml-1.5 inline size-3.5 align-[-2px]" style={{ color: 'var(--muted)' }} aria-label="Hidden" />
-                      )}
                     </p>
                     <p className="mt-0.5 truncate text-[12px]" style={{ ...ui, color: 'var(--muted)' }}>
                       {shortDate(p.date)} · {p.kind === 'case-study' ? 'case study' : p.kind} · {p.lang === 'bilingual' ? 'VI/EN' : p.lang.toUpperCase()} · {p.minutes} min
                     </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5" style={ui}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          toggleFeatured(p);
+                        }}
+                        disabled={!switchesAvailable}
+                        aria-pressed={p.featured}
+                        aria-label={`Featured: “${p.title}”`}
+                        className={pill}
+                        style={
+                          p.featured
+                            ? {
+                                borderColor: 'var(--accent-amber)',
+                                backgroundColor: 'color-mix(in srgb, var(--accent-amber) 16%, transparent)',
+                                color: 'var(--ink)',
+                              }
+                            : { borderColor: 'var(--border)', color: 'var(--ink-soft)' }
+                        }
+                      >
+                        <Star
+                          className="size-3.5"
+                          style={{ color: p.featured ? 'var(--accent-amber)' : undefined }}
+                          fill={p.featured ? 'currentColor' : 'none'}
+                          aria-hidden="true"
+                        />
+                        {p.featured ? 'Featured' : 'Feature'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          toggleVisible(p);
+                        }}
+                        disabled={!switchesAvailable}
+                        aria-pressed={p.visible}
+                        aria-label={`Visible on the site: “${p.title}”`}
+                        className={pill}
+                        style={
+                          p.visible
+                            ? { borderColor: 'var(--border)', color: 'var(--ink-soft)' }
+                            : {
+                                borderColor: 'var(--border-strong)',
+                                backgroundColor: 'color-mix(in srgb, var(--ink) 8%, transparent)',
+                                color: 'var(--ink)',
+                              }
+                        }
+                      >
+                        {p.visible ? (
+                          <Eye className="size-3.5" aria-hidden="true" />
+                        ) : (
+                          <EyeOff className="size-3.5" aria-hidden="true" />
+                        )}
+                        {p.visible ? 'Visible' : 'Hidden'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void editPost(p.slug);
+                        }}
+                        disabled={loadingSlug !== null}
+                        aria-label={`Edit “${p.title}”`}
+                        className={pill}
+                        style={{ borderColor: 'var(--border)', color: 'var(--ink-soft)' }}
+                      >
+                        <PenLine className={`size-3.5 ${loadingSlug === p.slug ? 'animate-pulse' : ''}`} aria-hidden="true" />
+                        {loadingSlug === p.slug ? 'Opening…' : 'Edit'}
+                      </button>
+                      {p.visible ? (
+                        <Link
+                          href={piecePath(p.kind, p.slug)}
+                          target="_blank"
+                          className={pill}
+                          style={{ borderColor: 'transparent', color: 'var(--muted)' }}
+                          aria-label={`View “${p.title}” on the site`}
+                        >
+                          View
+                          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                        </Link>
+                      ) : null}
+                    </div>
                   </div>
-                  {p.visible ? (
-                    <Link
-                      href={piecePath(p.kind, p.slug)}
-                      target="_blank"
-                      className="inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--surface-elevated)]"
-                      style={{ color: 'var(--muted)' }}
-                      aria-label={`Open “${p.title}” on the site`}
-                      title="Open on the site"
-                    >
-                      <ArrowUpRight className="size-4" />
-                    </Link>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void editPost(p.slug);
-                    }}
-                    disabled={loadingSlug !== null}
-                    aria-label={`Edit “${p.title}”`}
-                    className="inline-flex size-10 sm:size-auto sm:h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border sm:px-3.5 text-[13px] transition-colors hover:border-[var(--border-strong)] disabled:opacity-50 cursor-pointer"
-                    style={{ ...ui, borderColor: 'var(--border)', color: 'var(--ink-soft)' }}
-                  >
-                    <PenLine className={`size-3.5 ${loadingSlug === p.slug ? 'animate-pulse' : ''}`} />
-                    <span className="hidden sm:inline">{loadingSlug === p.slug ? 'Opening…' : 'Edit'}</span>
-                  </button>
                 </li>
               ))}
-            </ul>
+            </ol>
           )}
         </section>
       ) : null}
       </div>
-    </main>
+    </AuthorShell>
   );
 }
