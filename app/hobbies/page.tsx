@@ -53,7 +53,11 @@ function Entries({ entries }: { entries: HobbyEntry[] }): React.JSX.Element {
 export const dynamic = "force-dynamic";
 
 export default async function HobbiesPage(): Promise<React.JSX.Element> {
-  const entries = await hobbyEntries();
+  const storedEntries = await hobbyEntries().catch((error: unknown) => {
+    console.error("[hobbies] Could not load saved entries", error);
+    return null;
+  });
+  const entries = storedEntries ?? [];
   const music = entries.filter((entry) => entry.kind === "song" || entry.kind === "album");
   const eyeing = entries.filter((entry) => entry.kind === "eyeing");
   const attended = entries.filter((entry) => entry.kind === "attended");
@@ -76,6 +80,11 @@ export default async function HobbiesPage(): Promise<React.JSX.Element> {
         <p className="mt-4 text-base sm:text-lg" style={{ fontFamily: "var(--font-body)", color: "var(--ink-soft)" }}>
           What I’m listening to, playing, and looking forward to.
         </p>
+        {storedEntries === null ? (
+          <p role="status" className="mt-4 text-sm" style={{ ...ui, color: "var(--muted)" }}>
+            Music and event updates are temporarily unavailable.
+          </p>
+        ) : null}
 
         <section className="mt-12" aria-labelledby="music-heading">
           <SectionTitle id="music-heading" icon={<Music2 className={iconClass} aria-hidden="true" />}>
@@ -89,7 +98,7 @@ export default async function HobbiesPage(): Promise<React.JSX.Element> {
               loading="lazy"
               allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
             />
-          ) : music.length === 0 ? <Empty text="No music added yet." /> : null}
+          ) : storedEntries && music.length === 0 ? <Empty text="No music added yet." /> : null}
           {music.length > 0 ? <Entries entries={music} /> : null}
         </section>
 
@@ -138,7 +147,7 @@ export default async function HobbiesPage(): Promise<React.JSX.Element> {
           </SectionTitle>
           {eyeing.length > 0 ? <Entries entries={eyeing} /> : null}
           {HOBBIES.events.length === 0 ? (
-            eyeing.length === 0 ? <Empty text="Nothing on the calendar yet." /> : null
+            storedEntries && eyeing.length === 0 ? <Empty text="Nothing on the calendar yet." /> : null
           ) : (
             <ul className="divide-y border-y" style={{ borderColor: "var(--border)" }}>
               {HOBBIES.events.map((e) => (
@@ -165,7 +174,7 @@ export default async function HobbiesPage(): Promise<React.JSX.Element> {
           <SectionTitle id="attended-heading" icon={<CalendarDays className={iconClass} aria-hidden="true" />}>
             Events attended
           </SectionTitle>
-          {attended.length > 0 ? <Entries entries={attended} /> : <Empty text="No past events added yet." />}
+          {attended.length > 0 ? <Entries entries={attended} /> : storedEntries ? <Empty text="No past events added yet." /> : null}
         </section>
       </main>
       <SiteFooter />
