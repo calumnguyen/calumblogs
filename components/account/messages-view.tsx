@@ -28,6 +28,8 @@ import {
   quietBtn,
   ui,
 } from './account-portal';
+import { PieceCard } from './piece-card';
+import type { SharedPiece } from '@/lib/shared-piece';
 
 interface Reply {
   id: string;
@@ -42,6 +44,7 @@ interface Thread {
   updatedAt: number;
   topic: string;
   message: string;
+  piece?: SharedPiece;
   replies: Reply[];
   unread: boolean;
   archived: boolean;
@@ -270,7 +273,7 @@ export function MessagesView(): React.JSX.Element {
           Messages
         </h1>
         <Link
-          href="/write?tab=inbox"
+          href="/write/inbox"
           className={`${primaryBtn} mt-6`}
           style={{ ...ui, backgroundColor: 'var(--ink)', color: 'var(--bg)' }}
         >
@@ -298,7 +301,7 @@ export function MessagesView(): React.JSX.Element {
             className="mt-4 text-[1.75rem] sm:text-4xl leading-tight tracking-tight outline-none"
             style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
           >
-            {open.topic}
+            {open.piece ? `On “${open.piece.title}”` : open.topic}
           </h1>
 
           {confirmDelete ? (
@@ -411,6 +414,11 @@ export function MessagesView(): React.JSX.Element {
           )}
 
           <ol className="mt-6 space-y-4" aria-label="Conversation">
+            {open.piece ? (
+              <li>
+                <PieceCard piece={open.piece} caption="You wrote back about" align="end" />
+              </li>
+            ) : null}
             <Bubble from="visitor" body={open.message} at={open.createdAt} />
             {open.replies.map((r) => (
               <Bubble key={r.id} from={r.from} body={r.body} at={r.at} />
@@ -596,7 +604,7 @@ export function MessagesView(): React.JSX.Element {
                                 fontWeight: t.unread ? 600 : 400,
                               }}
                             >
-                              {t.topic}
+                              {t.piece ? `On “${t.piece.title}”` : t.topic}
                             </span>
                             <span
                               className="shrink-0 text-[12px] tabular-nums"

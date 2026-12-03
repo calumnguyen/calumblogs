@@ -1,8 +1,6 @@
-import { allProjects } from "contentlayer/generated";
 import { SiteHeader } from "@/components/editorial/site-header";
 import { SiteFooter } from "@/components/editorial/site-footer";
 import { HomeClient } from "@/components/home/home-client";
-import { isLiterary, sortWritings, toWritingSummary } from "@/lib/writings";
 import {
   siteConfig,
   generateOrganizationSchema,
@@ -10,6 +8,7 @@ import {
 } from "@/lib/seo-config";
 import { cookies } from "next/headers";
 import { AUDIENCE_COOKIE, isAudience } from "@/lib/audience";
+import { siteQuotes } from "@/lib/site-pieces";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -39,21 +38,13 @@ export const metadata: Metadata = {
 };
 
 export default async function Home(): Promise<React.JSX.Element> {
-  // The proxy already sent other paths to their own pages; here it's either
-  // the welcome (no choice yet) or "show me everything".
+  // The proxy already sent anyone who chose a path to its page; this is the
+  // welcome for first-time visitors.
   const saved = (await cookies()).get(AUDIENCE_COOKIE)?.value;
   const initialAudience = isAudience(saved) ? saved : null;
 
   const organizationSchema = generateOrganizationSchema();
   const websiteSchema = generateWebSiteSchema();
-
-  const writings = sortWritings(
-    allProjects
-      .filter((p) => p.published !== false)
-      .map(toWritingSummary)
-      // Case studies live on /work; the technical archive on /about.
-      .filter((w) => isLiterary(w.kind)),
-  );
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -71,7 +62,7 @@ export default async function Home(): Promise<React.JSX.Element> {
       />
       <SiteHeader />
       <div className="flex-1">
-        <HomeClient writings={writings} initialAudience={initialAudience} />
+        <HomeClient initialAudience={initialAudience} quotes={initialAudience ? [] : await siteQuotes()} />
       </div>
       <SiteFooter />
     </div>

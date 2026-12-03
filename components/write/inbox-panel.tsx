@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Archive, ArchiveRestore, Mail, MailOpen, RefreshCw, Reply, Trash2 } from 'lucide-react';
 import { relativeTime } from '@/lib/author-draft';
+import { PieceCard } from '@/components/account/piece-card';
+import type { SharedPiece } from '@/lib/shared-piece';
 
 export interface InboxMessage {
   id: string;
@@ -11,6 +13,7 @@ export interface InboxMessage {
   name: string;
   topic: string;
   message: string;
+  piece?: SharedPiece;
   read: boolean;
   archived: boolean;
   replies?: { id: string; from: 'author' | 'visitor'; body: string; at: number }[];
@@ -340,8 +343,8 @@ export function InboxPanel({ inbox }: { inbox: InboxState }): React.JSX.Element 
                         {relativeTime(lastAt(m))}
                       </span>
                     </span>
-                    <span className="mt-0.5 block text-[12px]" style={{ ...ui, color: 'var(--accent)' }}>
-                      {m.topic}
+                    <span className="mt-0.5 block truncate text-[12px]" style={{ ...ui, color: 'var(--accent)' }}>
+                      {m.piece ? `On “${m.piece.title}”` : m.topic}
                     </span>
                     {isOpen ? null : (
                       <span
@@ -367,6 +370,11 @@ export function InboxPanel({ inbox }: { inbox: InboxState }): React.JSX.Element 
                       </a>{' '}
                       · {fullDate(m.createdAt)}
                     </p>
+                    {m.piece ? (
+                      <div className="mt-3">
+                        <PieceCard piece={m.piece} caption={`${m.name || 'They'} wrote back about`} fill />
+                      </div>
+                    ) : null}
                     <p
                       className="mt-3 whitespace-pre-wrap text-[16px] leading-relaxed [overflow-wrap:anywhere]"
                       style={{ fontFamily: 'var(--font-body)', color: 'var(--ink)' }}

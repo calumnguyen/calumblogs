@@ -1,4 +1,5 @@
 import { unreadForVisitor, type InboxMessage, type ThreadReply } from "@/lib/inbox-store";
+import { cleanSharedPiece, type SharedPiece } from "@/lib/shared-piece";
 
 /** What a visitor gets back about their own conversation (no author flags). */
 export interface VisitorThread {
@@ -7,6 +8,7 @@ export interface VisitorThread {
   updatedAt: number;
   topic: string;
   message: string;
+  piece?: SharedPiece;
   replies: ThreadReply[];
   unread: boolean;
   archived: boolean;
@@ -19,6 +21,7 @@ export function toVisitorThread(m: InboxMessage): VisitorThread {
     updatedAt: m.updatedAt ?? m.createdAt,
     topic: m.topic,
     message: m.message,
+    piece: cleanSharedPiece(m.piece),
     replies: m.replies ?? [],
     unread: unreadForVisitor(m),
     archived: Boolean(m.visitorArchived),

@@ -38,12 +38,54 @@ export function spotifyEmbed(url: string): string | null {
   return m ? `https://open.spotify.com/embed/${m[1] ?? 'playlist'}/${m[2] ?? ''}?theme=0` : null;
 }
 
+export type HobbyKind = 'song' | 'album' | 'eyeing' | 'attended';
+
 export type HobbyEntry = {
   id: string;
   name: string;
   cover: string;
   createdAt: number;
+  /** Position within its group; lower comes first. Missing = newest first. */
+  order?: number;
 } & (
   | { kind: 'song' | 'album'; artists: string }
   | { kind: 'eyeing' | 'attended'; location: string; dates: string }
 );
+
+/** The sections /hobbies shows; entries move up and down within these. */
+export type HobbyGroup = 'music' | 'eyeing' | 'attended';
+
+export const HOBBY_GROUPS: { id: HobbyGroup; label: string }[] = [
+  { id: 'music', label: 'On repeat' },
+  { id: 'eyeing', label: 'Events I’m eyeing' },
+  { id: 'attended', label: 'Events I attended' },
+];
+
+export const HOBBY_KIND_LABEL: Record<HobbyKind, string> = {
+  song: 'Song',
+  album: 'Album',
+  eyeing: 'Event I’m eyeing',
+  attended: 'Event I attended',
+};
+
+export function hobbyGroup(kind: HobbyKind): HobbyGroup {
+  return kind === 'song' || kind === 'album' ? 'music' : kind;
+}
+
+export function hobbySortKey(entry: HobbyEntry): number {
+  return entry.order ?? -entry.createdAt;
+}
+
+/** "Artist · Song" or "Place · Dates". */
+export function hobbySubtitle(entry: HobbyEntry): string {
+  return 'artists' in entry
+    ? `${entry.artists} · ${entry.kind === 'album' ? 'Album' : 'Song'}`
+    : `${entry.location} · ${entry.dates}`;
+}
+
+/** An entry's editable fields (Omit that keeps the song/event union intact). */
+export type HobbyFields = HobbyEntry extends infer T
+  ? T extends HobbyEntry
+    ? Omit<T, 'id' | 'createdAt' | 'order'>
+    : never
+  : never;

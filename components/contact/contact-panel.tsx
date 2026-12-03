@@ -8,8 +8,9 @@ import { MailPetalIcon } from '@/components/botanical/botanical-icons';
 import { EditorialReveal } from '@/components/botanical/editorial-reveal';
 import { ContactForm } from './contact-form';
 import { CONTACT_LINKS } from '@/lib/contact-links';
+import type { SharedPiece } from '@/lib/shared-piece';
 
-export function ContactPanel(): React.JSX.Element {
+export function ContactPanel({ piece }: { piece?: SharedPiece }): React.JSX.Element {
   return (
     <main className="editorial-folio mx-auto my-3 sm:my-6 w-[calc(100%-1.25rem)] sm:w-[calc(100%-3rem)] max-w-5xl rounded-2xl px-5 sm:px-10 pt-8 sm:pt-12 pb-12">
       <motion.div
@@ -66,7 +67,7 @@ export function ContactPanel(): React.JSX.Element {
             </Link>
           </header>
           <div className="p-4 sm:p-5">
-            <ContactForm />
+            <ContactForm piece={piece} />
           </div>
         </section>
 

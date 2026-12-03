@@ -320,6 +320,27 @@ main:focus {
     transform-origin: center;
     animation: botanical-flutter 8.5s ease-in-out infinite;
   }
+
+  .sound-sheet {
+    animation: sound-sheet-rise 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sound-sheet-backdrop {
+    animation: sound-sheet-fade 0.2s ease-out;
+  }
+}
+
+@keyframes sound-sheet-rise {
+  from {
+    transform: translateY(1.5rem);
+    opacity: 0;
+  }
+}
+
+@keyframes sound-sheet-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 [data-botanical-paused="true"] .botanical-ambient,

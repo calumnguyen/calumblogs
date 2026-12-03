@@ -27,7 +27,7 @@ export function proxy(request: NextRequest): NextResponse {
   }
 
   const saved = request.cookies.get(AUDIENCE_COOKIE)?.value;
-  if (isAudience(saved) && AUDIENCE_HOME[saved] !== '/') {
+  if (isAudience(saved)) {
     const url = request.nextUrl.clone();
     url.pathname = AUDIENCE_HOME[saved];
     return NextResponse.redirect(url);

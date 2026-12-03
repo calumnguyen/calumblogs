@@ -66,8 +66,6 @@ function navFor(audience: Audience | null | undefined, pathname: string): NavIte
     case 'activism':
     case 'hobbies':
       return [];
-    case 'all':
-      return [WRITING, WORK, CONTACT];
     default:
       // First visit: the welcome screen stands alone.
       return pathname === '/' ? [] : [WRITING, WORK, CONTACT];

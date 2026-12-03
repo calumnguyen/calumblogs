@@ -6,14 +6,13 @@ export const AUDIENCE_STORAGE_KEY = 'calum-audience';
 export const AUDIENCE_QUERY_KEY = 'for';
 export const AUDIENCE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
-/** Each path has its own address. `/` is the welcome (and the full house). */
+/** Each path has its own address. `/` is the welcome screen. */
 export const AUDIENCE_HOME = {
   recruiter: '/work',
   reader: '/blogs',
   contact: '/contact',
   activism: '/activism',
   hobbies: '/hobbies',
-  all: '/',
 } as const;
 
 export type Audience = keyof typeof AUDIENCE_HOME;
@@ -65,13 +64,6 @@ export const AUDIENCE_OPTIONS: AudienceOption[] = [
     hint: 'Music, games, and events',
     short: 'Hobbies',
     peek: [],
-  },
-  {
-    id: 'all',
-    answer: 'I want to know/see everything',
-    hint: 'The whole house, every room open',
-    short: 'Everything',
-    peek: ['Writing', 'Work', 'All of it'],
   },
 ];
 

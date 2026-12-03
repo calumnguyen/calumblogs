@@ -231,7 +231,7 @@ export function ReadingRoom({
           >
             <SaveButton slug={post.slug} title={post.title} />
             <Link
-              href="/contact"
+              href={`/contact?piece=${encodeURIComponent(post.slug)}`}
               className="inline-block py-2.5 underline underline-offset-4 hover:text-[var(--ink)]"
             >
               Write back to Calum

@@ -3,6 +3,7 @@
 import React, { useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 import {
   AudioBreezeIcon,
   CompassMossIcon,
@@ -12,7 +13,9 @@ import {
   VerseSprigIcon,
 } from '@/components/botanical/botanical-icons';
 import { EditorialReveal } from '@/components/botanical/editorial-reveal';
+import type { QuoteLine } from '@/lib/audience';
 import { RotatingQuote } from '@/components/audience/rotating-quote';
+import { StillLifeArtwork } from '@/components/hero/still-life-artwork';
 import { SaveButton } from '@/components/account/save-button';
 import { useAccount } from '@/components/account/account-provider';
 import {
@@ -24,6 +27,7 @@ import {
 import {
   formatIndexNumber,
   isLiterary,
+  latestByDate,
   kindLabel,
   shortLang,
   type WritingSummary,
@@ -35,10 +39,12 @@ const PAGE_SIZE = 10;
 
 interface ReaderViewProps {
   writings: WritingSummary[];
+  /** The rotating lines (managed in the author room). */
+  quotes?: QuoteLine[];
 }
 
 /** "I'm here to read" — just the words: a quote, filters, the list. */
-export function ReaderView({ writings }: ReaderViewProps): React.JSX.Element {
+export function ReaderView({ writings, quotes }: ReaderViewProps): React.JSX.Element {
   const router = useRouter();
   const { email, saved, openSignIn } = useAccount();
   const { filter: category, page, pickFilter: pickCategory, setPage } = useWritingListState();
@@ -83,54 +89,83 @@ export function ReaderView({ writings }: ReaderViewProps): React.JSX.Element {
     if (picked) router.push(`/blogs/${picked.slug}`);
   };
 
-  const latest = literary[0];
+  const latest = latestByDate(literary);
 
   return (
-    <main className="editorial-folio mx-auto my-3 sm:my-6 w-[calc(100%-1.25rem)] sm:w-[calc(100%-3rem)] max-w-3xl rounded-2xl px-5 sm:px-10 pt-8 sm:pt-12 pb-10">
-      <header>
-        <EditorialReveal delay={0.04} y={10}>
-          <h1
-            className="mb-6 inline-flex items-center gap-2 text-[13px] font-medium"
-            style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent)' }}
-          >
-            <ReadingLampIcon className="size-4.5" />
-            <span>The reading room · notes, unsent letters &amp; poems</span>
-          </h1>
-        </EditorialReveal>
-        <EditorialReveal delay={0.16}>
-          <RotatingQuote size="sm" align="left" />
-        </EditorialReveal>
-
-        <EditorialReveal
-          delay={0.32}
-          y={10}
-          className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium"
-        >
-          <div
-            className="flex flex-wrap items-center gap-x-6 gap-y-2"
-            style={{ fontFamily: 'var(--font-ui)' }}
-          >
-            {latest ? (
-              <Link
-                href={`/blogs/${latest.slug}`}
-                className="underline underline-offset-4 hover:opacity-75"
-                style={{ color: 'var(--ink)' }}
-              >
-                Read the latest →
-              </Link>
-            ) : null}
-            <button
-              type="button"
-              onClick={randomEntry}
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent-rose)] cursor-pointer"
-              style={{ color: 'var(--ink-soft)' }}
+    <main className="editorial-folio mx-auto my-3 sm:my-6 w-[calc(100%-1.25rem)] sm:w-[calc(100%-3rem)] max-w-6xl rounded-2xl px-5 sm:px-10 lg:px-12 pt-8 sm:pt-12 pb-10">
+      {/* Hero: a rotating line on the left, the still life on the right. */}
+      <header className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
+        <div className="relative z-10 lg:col-span-6">
+          <EditorialReveal delay={0.04} y={10}>
+            <h1
+              className="inline-flex items-center gap-2 text-[13px] font-medium"
+              style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent)' }}
             >
-              <CompassMossIcon className="size-3.5" />
-              <span>Pick one for me</span>
-            </button>
-          </div>
-        </EditorialReveal>
+              <ReadingLampIcon className="size-4.5" />
+              <span>The reading room · notes, unsent letters &amp; poems</span>
+            </h1>
+          </EditorialReveal>
+
+          <EditorialReveal delay={0.16} className="mt-6 sm:mt-8">
+            <RotatingQuote size="lg" align="left" quotes={quotes} />
+          </EditorialReveal>
+
+          <EditorialReveal as="p" delay={0.3} className="mt-6 max-w-md text-base sm:text-lg leading-relaxed">
+            <span style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
+              Short lived moments. Late-night notes, confessions, and occasional poems by Calum Nguyen.
+            </span>
+          </EditorialReveal>
+
+          <EditorialReveal
+            delay={0.42}
+            y={10}
+            className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium"
+          >
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2" style={{ fontFamily: 'var(--font-ui)' }}>
+              {latest ? (
+                <Link
+                  href={`/blogs/${latest.slug}`}
+                  className="underline underline-offset-4 hover:opacity-75"
+                  style={{ color: 'var(--ink)' }}
+                >
+                  Read the latest →
+                </Link>
+              ) : null}
+              <button
+                type="button"
+                onClick={randomEntry}
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent-rose)] cursor-pointer"
+                style={{ color: 'var(--ink-soft)' }}
+              >
+                <CompassMossIcon className="size-3.5" />
+                <span>Pick one for me</span>
+              </button>
+              <a
+                href="#writings"
+                onClick={(e) => {
+                  e.preventDefault();
+                  listTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="transition-colors hover:text-[var(--ink)]"
+                style={{ color: 'var(--muted)' }}
+              >
+                ↓ {counts.all} entries
+              </a>
+            </div>
+          </EditorialReveal>
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          className="flex justify-center lg:col-span-6 lg:justify-end"
+        >
+          <StillLifeArtwork className="w-full max-w-[380px] sm:max-w-[440px] lg:max-w-[490px]" />
+        </motion.div>
       </header>
+
+      <div className="max-w-3xl">
 
       {/* Saved for later */}
       {email && saved.length > 0 ? (
@@ -188,6 +223,7 @@ export function ReaderView({ writings }: ReaderViewProps): React.JSX.Element {
       {/* Filters */}
       <div
         ref={listTop}
+        id="writings"
         className="mt-12 flex scroll-mt-28 items-center gap-4 sm:gap-6 border-b"
         style={{ borderColor: 'var(--border)', fontFamily: 'var(--font-ui)' }}
       >
@@ -281,6 +317,7 @@ export function ReaderView({ writings }: ReaderViewProps): React.JSX.Element {
       </ul>
 
       <Pagination current={current} pages={pages} onChange={goTo} className="mt-4" />
+      </div>
     </main>
   );
 }

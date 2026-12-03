@@ -4,6 +4,8 @@ import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Check, KeyRound } from 'lucide-react';
 import { useAccount } from '@/components/account/account-provider';
+import { PieceCard } from '@/components/account/piece-card';
+import type { SharedPiece } from '@/lib/shared-piece';
 
 type Topic = 'work' | 'writing' | 'hello';
 
@@ -19,10 +21,14 @@ interface Draft {
   topic: Topic;
   name: string;
   message: string;
+  /** The piece being written back about (kept through the sign-in trip). */
+  piece?: SharedPiece;
 }
 
 interface ContactFormProps {
   defaultTopic?: Topic;
+  /** Opened from a piece's "Write back to Calum": attached as a card. */
+  piece?: SharedPiece;
 }
 
 /**
@@ -31,12 +37,14 @@ interface ContactFormProps {
  */
 export function ContactForm({
   defaultTopic = 'hello',
+  piece,
 }: ContactFormProps): React.JSX.Element {
   const { email, openSignIn, profile } = useAccount();
   const [draft, setDraft] = useState<Draft>({
-    topic: defaultTopic,
+    topic: piece ? 'writing' : defaultTopic,
     name: '',
     message: '',
+    piece,
   });
   const [status, setStatus] = useState<
     'idle' | 'sending' | 'sent' | 'sent-by-email' | 'error'
@@ -47,13 +55,17 @@ export function ContactForm({
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(DRAFT_KEY);
-      // Restoring from localStorage after hydration is intentional here.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (raw) setDraft((d) => ({ ...d, ...(JSON.parse(raw) as Partial<Draft>) }));
+      if (raw) {
+        const saved = JSON.parse(raw) as Partial<Draft>;
+        // Restoring from localStorage after hydration is intentional here.
+        // A piece in the link wins over one left in an older draft.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setDraft((d) => ({ ...d, ...saved, ...(piece ? { piece, topic: 'writing' as const } : {}) }));
+      }
     } catch {
       // ignore
     }
-  }, []);
+  }, [piece]);
 
   // Fill in the name from the visitor's account, if they haven't typed one.
   useEffect(() => {
@@ -89,7 +101,7 @@ export function ContactForm({
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(draft),
+        body: JSON.stringify({ ...draft, piece: draft.piece?.slug }),
       });
       const data = (await res.json()) as { error?: string; stored?: boolean };
       if (!res.ok) {
@@ -98,7 +110,7 @@ export function ContactForm({
         return;
       }
       setStatus(data.stored === false ? 'sent-by-email' : 'sent');
-      setDraft((d) => ({ ...d, message: '' }));
+      setDraft((d) => ({ ...d, message: '', piece: undefined }));
       try {
         window.localStorage.removeItem(DRAFT_KEY);
       } catch {
@@ -194,6 +206,16 @@ export function ContactForm({
         style={fieldStyle}
         aria-label="Your name"
       />
+
+      {draft.piece ? (
+        <PieceCard
+          piece={draft.piece}
+          caption="Writing back about"
+          onRemove={() => {
+            update({ piece: undefined });
+          }}
+        />
+      ) : null}
 
       <textarea
         value={draft.message}

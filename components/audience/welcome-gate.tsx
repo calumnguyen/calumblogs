@@ -5,14 +5,13 @@ import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import {
   BriefcaseFernIcon,
-  CompassMossIcon,
   MailPetalIcon,
   PressedFlowerIcon,
   ReadingLampIcon,
   VerseSprigIcon,
 } from '@/components/botanical/botanical-icons';
 import { VineDivider } from '@/components/botanical/botanical-dividers';
-import { AUDIENCE_OPTIONS, type Audience } from '@/lib/audience';
+import { AUDIENCE_OPTIONS, type Audience, type QuoteLine } from '@/lib/audience';
 import { RotatingQuote } from './rotating-quote';
 
 function greeting(hour: number): string {
@@ -39,7 +38,6 @@ const LOOK: Record<
   contact: { icon: MailPetalIcon, tint: 'var(--accent)' },
   activism: { icon: VerseSprigIcon, tint: 'var(--accent-rose)' },
   hobbies: { icon: PressedFlowerIcon, tint: 'var(--accent-amber)' },
-  all: { icon: CompassMossIcon, tint: 'var(--ink-soft)' },
 };
 
 const soft = (color: string, pct: number): string =>
@@ -47,10 +45,11 @@ const soft = (color: string, pct: number): string =>
 
 interface WelcomeGateProps {
   onChoose: (audience: Audience) => void;
+  quotes?: QuoteLine[];
 }
 
 /** The first thing a new visitor sees: one line of writing, one question. */
-export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
+export function WelcomeGate({ onChoose, quotes }: WelcomeGateProps): React.JSX.Element {
   const [clock, setClock] = useState<{ hello: string; saigon: string } | null>(
     null,
   );
@@ -90,7 +89,7 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
         )}
       </motion.p>
 
-      <RotatingQuote size="lg" />
+      <RotatingQuote size="lg" quotes={quotes} />
 
       <VineDivider variant="sprig" className="hidden sm:flex mt-6 opacity-75" />
 
@@ -130,7 +129,7 @@ export function WelcomeGate({ onChoose }: WelcomeGateProps): React.JSX.Element {
                 onClick={() => {
                   onChoose(opt.id);
                 }}
-                className="welcome-card group relative flex items-center gap-3.5 overflow-hidden rounded-2xl border px-4 py-3.5 text-left sm:flex-col sm:items-stretch sm:gap-0 sm:p-5 transition-colors duration-300 cursor-pointer"
+                className="welcome-card group relative flex items-center sm:last:odd:col-span-2 gap-3.5 overflow-hidden rounded-2xl border px-4 py-3.5 text-left sm:flex-col sm:items-stretch sm:gap-0 sm:p-5 transition-colors duration-300 cursor-pointer"
                 style={
                   {
                     '--tint': tint,

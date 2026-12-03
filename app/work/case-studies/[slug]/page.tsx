@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/editorial/site-footer";
 import { ClaimAudience } from "@/components/audience/audience-provider";
 import { CaseStudyArticle } from "@/components/work/case-study-article";
 import { allCaseStudies, findCaseStudy } from "@/lib/case-studies";
+import { getPieceSettings } from "@/lib/piece-settings";
 import { caseStudyHref } from "@/lib/case-study-links";
 import type { Metadata } from "next";
 
@@ -29,7 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CaseStudyPage({ params }: Props): Promise<React.JSX.Element> {
   const { slug } = await params;
-  const found = findCaseStudy(slug);
+  const settings = await getPieceSettings();
+  const found = findCaseStudy(slug, settings);
   if (!found) notFound();
 
   return (
@@ -37,7 +39,7 @@ export default async function CaseStudyPage({ params }: Props): Promise<React.JS
       <ClaimAudience audience="recruiter" />
       <SiteHeader />
       <div className="flex-1">
-        <CaseStudyArticle study={found.summary} others={allCaseStudies()}>
+        <CaseStudyArticle study={found.summary} others={allCaseStudies(settings)}>
           <Mdx code={found.doc.body.code} />
         </CaseStudyArticle>
       </div>
