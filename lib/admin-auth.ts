@@ -44,31 +44,3 @@ export function verifyAdminPassword(candidate: string): boolean {
   if (!expected) return false;
   return timingSafeEqual(sha256Buffer(candidate), sha256Buffer(expected));
 }
-
-/* Wrong-passcode throttle, per IP (in memory, per server instance). */
-const MAX_FAILS = 5;
-const FAIL_WINDOW_MS = 10 * 60 * 1000;
-const failures = new Map<string, number[]>();
-
-function recentFails(ip: string): number[] {
-  const now = Date.now();
-  const list = (failures.get(ip) ?? []).filter((t) => now - t < FAIL_WINDOW_MS);
-  failures.set(ip, list);
-  return list;
-}
-
-/** Seconds until this IP may try again, or 0. */
-export function authorRetryAfter(ip: string): number {
-  const list = recentFails(ip);
-  if (list.length < MAX_FAILS) return 0;
-  const oldest = list[0] ?? Date.now();
-  return Math.max(1, Math.ceil((oldest + FAIL_WINDOW_MS - Date.now()) / 1000));
-}
-
-export function recordAuthorFailure(ip: string): void {
-  recentFails(ip).push(Date.now());
-}
-
-export function clearAuthorFailures(ip: string): void {
-  failures.delete(ip);
-}
