@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObject } from "@/lib/request-guards";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { addReply } from "@/lib/inbox-store";
 import { cleanBody } from "@/lib/thread-view";
@@ -17,7 +18,7 @@ export async function POST(
   const { id } = await params;
   let raw: { body?: unknown };
   try {
-    raw = (await request.json()) as typeof raw;
+    raw = await readJsonObject(request);
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { clearCrushTries, sameCity, takeCrushTry } from "@/lib/crush-access";
+import { clientIp, readJsonObject, siteOrigin } from "@/lib/request-guards";
+import { sameCity, takeCrushTry } from "@/lib/crush-access";
 import { getCrushSettings } from "@/lib/crush-store";
 import { escapeHtml, isPreviewAllowed, sendMail } from "@/lib/mailer";
 import { RESEND_COOLDOWN_S, createMagicChallenge, normalizeEmail, recordSend } from "@/lib/visitor-auth";
@@ -12,21 +13,23 @@ export const dynamic = "force-dynamic";
  * set, never one typed here). Which answer was wrong is never said.
  */
 export async function POST(request: Request): Promise<NextResponse> {
-  const settings = await getCrushSettings();
-  if (!settings.email) {
-    return NextResponse.json({ error: "This door isn’t open yet." }, { status: 503 });
-  }
-
   let body: { month?: unknown; city?: unknown; email?: unknown };
   try {
-    body = (await request.json()) as typeof body;
+    body = await readJsonObject(request);
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? request.headers.get("x-real-ip") ?? "local";
-  const wait = await takeCrushTry(ip);
+  const ip = clientIp(request);
+  let wait: number;
+  let settings: Awaited<ReturnType<typeof getCrushSettings>>;
+  try {
+    wait = await takeCrushTry(ip);
+    settings = await getCrushSettings();
+  } catch {
+    return NextResponse.json({ error: "This door isn’t open yet." }, { status: 503 });
+  }
+  if (!settings.email) return NextResponse.json({ error: "This door isn’t open yet." }, { status: 503 });
   if (wait > 0) {
     const minutes = Math.ceil(wait / 60);
     return NextResponse.json(
@@ -41,10 +44,9 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (month !== settings.month || !sameCity(city, settings.city) || email !== settings.email) {
     return NextResponse.json({ error: "Hmm, that’s not quite it. Check your answers and try again." }, { status: 401 });
   }
-  await clearCrushTries(ip);
 
   const { challenge, linkToken, code } = createMagicChallenge(settings.email);
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? new URL(request.url).origin;
+  const origin = siteOrigin(request);
   const link = `${origin}/api/auth/verify?token=${encodeURIComponent(linkToken)}&next=${encodeURIComponent("/crush")}`;
   const hello = settings.name ? `Hi ${settings.name},` : "Hi,";
 

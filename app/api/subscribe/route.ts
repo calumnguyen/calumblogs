@@ -1,10 +1,13 @@
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
+import { clientIp, readJsonObject, siteOrigin } from "@/lib/request-guards";
+import { takeRateLimit } from "@/lib/rate-limit";
 import { escapeHtml, isPreviewAllowed, sendMail } from "@/lib/mailer";
 import {
   getSubscriber,
   hasSubscriberStorage,
+  putPendingSubscriber,
   putSubscriber,
-  siteOrigin,
   subscriberToken,
 } from "@/lib/subscribers";
 import { getVisitorEmail, normalizeEmail } from "@/lib/visitor-auth";
@@ -24,34 +27,47 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
   let body: { email?: unknown };
   try {
-    body = (await request.json()) as typeof body;
+    body = await readJsonObject(request);
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
   const email = normalizeEmail(body.email);
   if (!email) return NextResponse.json({ error: "That email doesn’t look right." }, { status: 400 });
 
-  const existing = await getSubscriber(email);
-  if (existing?.confirmed) return NextResponse.json({ ok: true, status: "subscribed" });
-
-  const now = Date.now();
+  let link: string;
   try {
+    const wait = await takeRateLimit(`memento:subscribe:ip:${clientIp(request)}`, 3600, 10);
+    if (wait > 0) {
+      return NextResponse.json(
+        { error: "Couldn’t send the confirm email. Try again in a minute." },
+        { status: 429, headers: { "Retry-After": String(wait) } },
+      );
+    }
+
+    const existing = await getSubscriber(email);
+    if (existing?.confirmed) return NextResponse.json({ ok: true, status: "subscribed" });
+
+    const now = Date.now();
     if ((await getVisitorEmail()) === email) {
       await putSubscriber({ email, confirmed: true, createdAt: existing?.createdAt ?? now, confirmedAt: now });
       return NextResponse.json({ ok: true, status: "subscribed" });
     }
-    // Don't send a pile of confirm emails to one inbox.
-    if (existing && now - existing.createdAt < RESEND_AFTER_MS) {
+    const emailKey = createHash("sha256").update(email).digest("hex");
+    if (
+      (existing && now - existing.createdAt < RESEND_AFTER_MS) ||
+      (await takeRateLimit(`memento:subscribe:email:${emailKey}`, RESEND_AFTER_MS / 1000, 1)) > 0
+    ) {
       return NextResponse.json({ ok: true, status: "pending" });
     }
-    await putSubscriber({ email, confirmed: false, createdAt: now });
-  } catch (error) {
-    console.error("[subscribe] storage", error);
-    return NextResponse.json({ error: "Couldn’t save that. Try again." }, { status: 500 });
+
+    link = `${siteOrigin(request)}/api/subscribe/confirm?token=${encodeURIComponent(subscriberToken("confirm", email))}`;
+    if (!(await putPendingSubscriber({ email, confirmed: false, createdAt: now }))) {
+      return NextResponse.json({ ok: true, status: "subscribed" });
+    }
+  } catch {
+    return NextResponse.json({ error: "Couldn’t save that. Try again." }, { status: 503 });
   }
 
-  const origin = siteOrigin(request);
-  const link = `${origin}/api/subscribe/confirm?token=${encodeURIComponent(subscriberToken("confirm", email))}`;
   const sent = await sendMail({
     to: email,
     subject: "One tap to confirm",

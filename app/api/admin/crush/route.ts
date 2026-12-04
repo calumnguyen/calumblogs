@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObject } from "@/lib/request-guards";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { cleanCrushSettings, getCrushSettings, hasCrushStorage, saveCrushSettings } from "@/lib/crush-store";
 
@@ -21,7 +22,7 @@ export async function PUT(request: Request): Promise<NextResponse> {
   }
   let body: { settings?: unknown };
   try {
-    body = (await request.json()) as typeof body;
+    body = await readJsonObject(request);
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }

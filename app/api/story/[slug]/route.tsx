@@ -1,10 +1,10 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
-import { ImageResponse } from "next/og";
-import { allProjects } from "contentlayer/generated";
-import { getPieceSettings, isVisible } from "@/lib/piece-settings";
-import { siteConfig } from "@/lib/seo-config";
-import { toWritingSummary } from "@/lib/writings";
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { ImageResponse } from 'next/og';
+import { allProjects } from 'contentlayer/generated';
+import { isVisible, readPieceSettings } from '@/lib/piece-settings';
+import { siteConfig } from '@/lib/seo-config';
+import { toWritingSummary } from '@/lib/writings';
 
 /*
  * A 1080×1920 story card for a public piece, made to be shared into an
@@ -17,38 +17,38 @@ const W = 1080;
 const H = 1920;
 
 const KIND_LABEL: Record<string, string> = {
-  poem: "A poem",
-  note: "A note",
-  essay: "An essay",
-  "case-study": "A case study",
-  archive: "From the archive",
+  poem: 'A poem',
+  note: 'A note',
+  essay: 'An essay',
+  'case-study': 'A case study',
+  archive: 'From the archive',
 };
 
-const dir = join(process.cwd(), "assets/story");
-type Fonts = NonNullable<NonNullable<ConstructorParameters<typeof ImageResponse>[1]>["fonts"]>;
+const dir = join(process.cwd(), 'assets/story');
+type Fonts = NonNullable<NonNullable<ConstructorParameters<typeof ImageResponse>[1]>['fonts']>;
 let assets: Promise<{ fonts: Fonts; art: string }> | null = null;
 
 function loadAssets(): NonNullable<typeof assets> {
   assets ??= (async () => {
     const read = (file: string): Promise<Buffer> => readFile(join(dir, file));
     const [titleLatin, titleVi, bodyLatin, bodyVi, uiLatin, uiVi, art] = await Promise.all([
-      read("spectral-latin-500-italic.woff"),
-      read("spectral-vietnamese-500-italic.woff"),
-      read("spectral-latin-400-normal.woff"),
-      read("spectral-vietnamese-400-normal.woff"),
-      read("be-vietnam-pro-latin-500-normal.woff"),
-      read("be-vietnam-pro-vietnamese-500-normal.woff"),
-      read("art.jpg"),
+      read('spectral-latin-500-italic.woff'),
+      read('spectral-vietnamese-500-italic.woff'),
+      read('spectral-latin-400-normal.woff'),
+      read('spectral-vietnamese-400-normal.woff'),
+      read('be-vietnam-pro-latin-500-normal.woff'),
+      read('be-vietnam-pro-vietnamese-500-normal.woff'),
+      read('art.jpg'),
     ]);
     return {
-      art: `data:image/jpeg;base64,${art.toString("base64")}`,
+      art: `data:image/jpeg;base64,${art.toString('base64')}`,
       fonts: [
-        { name: "Spectral", data: titleLatin, weight: 500, style: "italic" },
-        { name: "Spectral", data: titleVi, weight: 500, style: "italic" },
-        { name: "Spectral", data: bodyLatin, weight: 400, style: "normal" },
-        { name: "Spectral", data: bodyVi, weight: 400, style: "normal" },
-        { name: "UI", data: uiLatin, weight: 500, style: "normal" },
-        { name: "UI", data: uiVi, weight: 500, style: "normal" },
+        { name: 'Spectral', data: titleLatin, weight: 500, style: 'italic' },
+        { name: 'Spectral', data: titleVi, weight: 500, style: 'italic' },
+        { name: 'Spectral', data: bodyLatin, weight: 400, style: 'normal' },
+        { name: 'Spectral', data: bodyVi, weight: 400, style: 'normal' },
+        { name: 'UI', data: uiLatin, weight: 500, style: 'normal' },
+        { name: 'UI', data: uiVi, weight: 500, style: 'normal' },
       ],
     };
   })();
@@ -57,15 +57,15 @@ function loadAssets(): NonNullable<typeof assets> {
 
 function excerptOf(text: string, max = 170): string {
   const flat = text
-    .replace(/\s*\n+\s*/g, " / ")
-    .replace(/\s*\/\s*/g, " / ")
-    .replace(/\s+/g, " ")
+    .replace(/\s*\n+\s*/g, ' / ')
+    .replace(/\s*\/\s*/g, ' / ')
+    .replace(/\s+/g, ' ')
     .trim()
     // The renderer drops a plain space before a word set in the Vietnamese subset.
-    .replace(/ \/ /g, " /\u00a0");
+    .replace(/ \/ /g, ' /\u00a0');
   if (flat.length <= max) return flat;
   const cut = flat.slice(0, max);
-  return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), max - 20)).replace(/[\s/,.;:–-]+$/, "")}…`;
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 20)).replace(/[\s/,.;:–-]+$/, '')}…`;
 }
 
 const MARK = `data:image/svg+xml;utf8,${encodeURIComponent(
@@ -75,13 +75,16 @@ const MARK = `data:image/svg+xml;utf8,${encodeURIComponent(
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }): Promise<Response> {
   const { slug } = await params;
   const doc = allProjects.find((p) => p.slug === slug);
-  if (!doc || !isVisible(doc, await getPieceSettings())) {
-    return new Response("Not found", { status: 404 });
+  if (!doc) return new Response('Not found', { status: 404 });
+  const settings = await readPieceSettings().catch(() => null);
+  if (!settings) return new Response('Unavailable', { status: 503 });
+  if (!isVisible(doc, settings)) {
+    return new Response('Not found', { status: 404 });
   }
   const summary = toWritingSummary(doc);
   const { fonts, art } = await loadAssets();
   const excerpt = excerptOf(summary.excerpt ?? summary.description);
-  const site = siteConfig.url.replace(/^https?:\/\//, "");
+  const site = siteConfig.url.replace(/^https?:\/\//, '');
   const titleSize = doc.title.length > 60 ? 64 : doc.title.length > 32 ? 76 : 92;
 
   return new ImageResponse(
@@ -90,56 +93,65 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
         style={{
           width: W,
           height: H,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: "#100e0c",
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#100e0c',
           backgroundImage:
-            "radial-gradient(circle at 50% 18%, rgba(201,90,62,0.38), rgba(16,14,12,0) 55%), radial-gradient(circle at 20% 92%, rgba(120,140,100,0.22), rgba(16,14,12,0) 45%)",
+            'radial-gradient(circle at 50% 18%, rgba(201,90,62,0.38), rgba(16,14,12,0) 55%), radial-gradient(circle at 20% 92%, rgba(120,140,100,0.22), rgba(16,14,12,0) 45%)',
         }}
       >
         <div
           style={{
             width: 880,
-            display: "flex",
-            flexDirection: "column",
-            backgroundColor: "#f8f3ea",
+            display: 'flex',
+            flexDirection: 'column',
+            backgroundColor: '#f8f3ea',
             borderRadius: 44,
             padding: 56,
-            boxShadow: "0 40px 120px rgba(0,0,0,0.55)",
+            boxShadow: '0 40px 120px rgba(0,0,0,0.55)',
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={art} width={768} height={531} style={{ borderRadius: 26, objectFit: "cover" }} alt="" />
-          <div style={{ display: "flex", alignItems: "center", marginTop: 44 }}>
+          <img src={art} width={768} height={531} style={{ borderRadius: 26, objectFit: 'cover' }} alt="" />
+          <div style={{ display: 'flex', alignItems: 'center', marginTop: 44 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={MARK} width={44} height={44} alt="" />
-            <span style={{ marginLeft: 14, fontFamily: "Spectral", fontStyle: "italic", fontWeight: 500, fontSize: 34, color: "#1d1a16" }}>
+            <span
+              style={{
+                marginLeft: 14,
+                fontFamily: 'Spectral',
+                fontStyle: 'italic',
+                fontWeight: 500,
+                fontSize: 34,
+                color: '#1d1a16',
+              }}
+            >
               memento-mori
             </span>
           </div>
           <span
             style={{
               marginTop: 34,
-              fontFamily: "UI",
+              fontFamily: 'UI',
               fontSize: 24,
               letterSpacing: 4,
-              textTransform: "uppercase",
-              color: "#a8422b",
+              textTransform: 'uppercase',
+              color: '#a8422b',
             }}
           >
-            {`${KIND_LABEL[summary.kind] ?? "A piece"} by Calum Nguyen`}
+            {`${KIND_LABEL[summary.kind] ?? 'A piece'} by Calum Nguyen`}
           </span>
           <span
             style={{
               marginTop: 14,
-              fontFamily: "Spectral",
-              fontStyle: "italic",
+              fontFamily: 'Spectral',
+              fontStyle: 'italic',
               fontWeight: 500,
               fontSize: titleSize,
               lineHeight: 1.12,
-              color: "#1d1a16",
+              color: '#1d1a16',
             }}
           >
             {doc.title}
@@ -148,17 +160,19 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
             <span
               style={{
                 marginTop: 26,
-                fontFamily: "Spectral",
+                fontFamily: 'Spectral',
                 fontSize: 34,
                 lineHeight: 1.5,
-                color: "#5a5047",
+                color: '#5a5047',
               }}
             >
               {excerpt}
             </span>
           ) : null}
         </div>
-        <span style={{ marginTop: 56, fontFamily: "UI", fontSize: 30, letterSpacing: 2, color: "rgba(236,230,220,0.72)" }}>
+        <span
+          style={{ marginTop: 56, fontFamily: 'UI', fontSize: 30, letterSpacing: 2, color: 'rgba(236,230,220,0.72)' }}
+        >
           {site}
         </span>
       </div>
@@ -167,7 +181,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
       width: W,
       height: H,
       fonts,
-      headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800" },
+      headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800' },
     },
   );
 }

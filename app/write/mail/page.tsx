@@ -1,21 +1,21 @@
-import type { Metadata } from "next";
-import { allProjects } from "contentlayer/generated";
-import { SiteHeader } from "@/components/editorial/site-header";
-import { SiteFooter } from "@/components/editorial/site-footer";
-import { MailManager, type MailPiece } from "@/components/write/mail-manager";
-import { SignInPrompt } from "@/components/write/sign-in-prompt";
-import { authorAccess } from "@/lib/author-gate";
-import { piecePath } from "@/lib/case-study-links";
-import { isMailConfigured } from "@/lib/mailer";
-import { getPieceSettings, isVisible } from "@/lib/piece-settings";
-import { siteConfig } from "@/lib/seo-config";
-import { hasSubscriberStorage, listSent, listSubscribers } from "@/lib/subscribers";
-import { toWritingSummary } from "@/lib/writings";
+import type { Metadata } from 'next';
+import { allProjects } from 'contentlayer/generated';
+import { SiteHeader } from '@/components/editorial/site-header';
+import { SiteFooter } from '@/components/editorial/site-footer';
+import { MailManager, type MailPiece } from '@/components/write/mail-manager';
+import { SignInPrompt } from '@/components/write/sign-in-prompt';
+import { authorAccess } from '@/lib/author-gate';
+import { piecePath } from '@/lib/case-study-links';
+import { isMailConfigured } from '@/lib/mailer';
+import { getPieceSettings, isVisible } from '@/lib/piece-settings';
+import { siteConfig } from '@/lib/seo-config';
+import { hasSubscriberStorage, listSent, listSubscribers } from '@/lib/subscribers';
+import { toWritingSummary } from '@/lib/writings';
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: "Mail · Author Room",
+  title: 'Mail · Author Room',
   robots: { index: false, follow: false },
 };
 
@@ -24,7 +24,7 @@ async function mailPieces(origin: string): Promise<MailPiece[]> {
   const settings = await getPieceSettings();
   return allProjects
     .filter((p) => isVisible(p, settings))
-    .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))
+    .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
     .map((p) => {
       const summary = toWritingSummary(p);
       return {
@@ -40,12 +40,17 @@ async function mailPieces(origin: string): Promise<MailPiece[]> {
 export default async function AuthorMailPage(): Promise<React.JSX.Element> {
   const access = await authorAccess();
   let body: React.JSX.Element = <SignInPrompt />;
-  if (access === "author") {
-    const origin = (process.env.NEXT_PUBLIC_SITE_URL ?? siteConfig.url).replace(/\/+$/, "");
-    const [pieces, subscribers, sent] = await Promise.all([mailPieces(origin), listSubscribers(), listSent()]);
+  if (access === 'author') {
+    const origin = (process.env.NEXT_PUBLIC_SITE_URL ?? siteConfig.url).replace(/\/+$/, '');
+    const available = hasSubscriberStorage();
+    const [pieces, subscribers, sent] = await Promise.all([
+      mailPieces(origin),
+      available ? listSubscribers() : [],
+      available ? listSent() : [],
+    ]);
     body = (
       <MailManager
-        available={hasSubscriberStorage()}
+        available={available}
         mailReady={isMailConfigured()}
         siteUrl={origin}
         pieces={pieces}

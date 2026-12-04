@@ -1,4 +1,6 @@
+import { randomUUID } from "node:crypto";
 import { letterHtml, letterText, type LetterInput } from "@/lib/email-letter";
+import { redis, redisWithDevFallback } from "@/lib/redis-store";
 import { subscriberToken } from "@/lib/subscribers";
 
 /*
@@ -21,11 +23,11 @@ export function unsubscribeLinks(origin: string, email: string): { page: string;
   return { page: `${origin}/unsubscribe?token=${token}`, oneClick: `${origin}/api/unsubscribe?token=${token}` };
 }
 
-function build(letter: Letter, origin: string, email: string): Record<string, unknown> {
+function build(letter: Letter, origin: string, email: string, from: string): Record<string, unknown> {
   const links = unsubscribeLinks(origin, email);
   const input: LetterInput = { ...letter, siteUrl: origin, unsubscribeUrl: links.page };
   return {
-    from: process.env.MAIL_FROM ?? "memento-mori <onboarding@resend.dev>",
+    from,
     to: [email],
     subject: letter.subject,
     html: letterHtml(input),
@@ -37,25 +39,79 @@ function build(letter: Letter, origin: string, email: string): Record<string, un
   };
 }
 
-/** Sends to every address; returns how many Resend accepted. */
-export async function sendLetter(letter: Letter, origin: string, emails: string[]): Promise<number> {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) return 0;
-  let accepted = 0;
-  for (let i = 0; i < emails.length; i += BATCH) {
-    const chunk = emails.slice(i, i + BATCH);
-    const res = await fetch("https://api.resend.com/emails/batch", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify(chunk.map((email) => build(letter, origin, email))),
-    });
-    if (res.ok) {
-      accepted += chunk.length;
-    } else {
-      console.error("[newsletter] Resend batch error", res.status, await res.text());
+const LOCK_KEY = "memento:letters:send-lock";
+let sending = false;
+
+/** The lease outlives the route deadline. Only its owner may release it. */
+export async function withLetterLock<T>(send: () => Promise<T>): Promise<T | null> {
+  const config = redisWithDevFallback();
+  if (!config) {
+    if (sending) return null;
+    sending = true;
+    try {
+      return await send();
+    } finally {
+      sending = false;
     }
   }
-  return accepted;
+
+  const owner = randomUUID();
+  if ((await redis(config, ["SET", LOCK_KEY, owner, "NX", "EX", 75])) !== "OK") return null;
+  try {
+    return await send();
+  } finally {
+    await redis(config, [
+      "EVAL",
+      `if redis.call("GET", KEYS[1]) == ARGV[1] then return redis.call("DEL", KEYS[1]) end return 0`,
+      1,
+      LOCK_KEY,
+      owner,
+    ]).catch(() => undefined);
+  }
+}
+
+/** Sends ordered batches with stable provider keys and counts accepted email IDs. */
+export async function sendLetter(
+  letter: Letter,
+  id: string,
+  origin: string,
+  emails: string[],
+  from: string,
+  deadline: number,
+): Promise<{ count: number; attempted: number }> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return { count: 0, attempted: 0 };
+  let count = 0;
+  let attempted = 0;
+  for (let i = 0; i < emails.length; i += BATCH) {
+    const chunk = emails.slice(i, i + BATCH);
+    const body = JSON.stringify(chunk.map((email) => build(letter, origin, email, from)));
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) break;
+    attempted += chunk.length;
+    try {
+      const res = await fetch("https://api.resend.com/emails/batch", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${key}`,
+          "Content-Type": "application/json",
+          "Idempotency-Key": `letter/${id}/${String(i / BATCH)}`,
+          "x-batch-validation": "strict",
+        },
+        body,
+        signal: AbortSignal.timeout(Math.min(5000, remaining)),
+      });
+      if (!res.ok) {
+        console.error("[newsletter] Resend batch error", res.status);
+        continue;
+      }
+      const result = (await res.json()) as { data?: { id?: string }[] };
+      count += (result.data ?? []).filter((entry) => typeof entry.id === "string" && entry.id.length > 0).length;
+    } catch {
+      console.error("[newsletter] Resend batch response unavailable");
+    }
+  }
+  return { count, attempted };
 }
 
 /** Validates the composer's input. */

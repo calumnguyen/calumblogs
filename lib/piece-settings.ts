@@ -1,5 +1,5 @@
 import { allProjects, type Project } from "contentlayer/generated";
-import { redis, redisConfig } from "@/lib/redis-store";
+import { redis, redisConfig, redisWithDevFallback } from "@/lib/redis-store";
 
 import type { PieceSettings } from "@/lib/piece-order";
 
@@ -29,15 +29,21 @@ function clean(raw: unknown): PieceSettings {
   };
 }
 
-/** Never throws: a storage hiccup falls back to the frontmatter. */
+/** Reads current visibility switches for routes that must fail closed. */
+export async function readPieceSettings(): Promise<PieceSettings> {
+  const config = redisWithDevFallback();
+  if (config) {
+    const raw = (await redis(config, ["GET", KEY])) as string | null;
+    return raw ? clean(JSON.parse(raw)) : EMPTY_SETTINGS;
+  }
+  return state.mementoPieceSettings ?? EMPTY_SETTINGS;
+}
+
+/** Public lists can fall back to frontmatter when storage is unavailable. */
 export async function getPieceSettings(): Promise<PieceSettings> {
+  if (!hasPieceStorage()) return EMPTY_SETTINGS;
   try {
-    const config = redisConfig();
-    if (config) {
-      const raw = (await redis(config, ["GET", KEY])) as string | null;
-      return raw ? clean(JSON.parse(raw)) : EMPTY_SETTINGS;
-    }
-    return state.mementoPieceSettings ?? EMPTY_SETTINGS;
+    return await readPieceSettings();
   } catch (error) {
     console.error("[pieces] Could not load piece settings", error);
     return EMPTY_SETTINGS;
