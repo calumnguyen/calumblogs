@@ -5,19 +5,20 @@ import Link from 'next/link';
 import { Bookmark, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { langOf } from '@/lib/lang';
 import { useAccount } from './account-provider';
+import { ReadMark } from './read-mark';
+import { useReadingHistory } from './reading-history-provider';
 import { SignedOutNotice, quietBtn, ui } from './account-portal';
 
 const PAGE_SIZE = 10;
 
 function savedOn(ts: number): string {
-  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(
-    new Date(ts),
-  );
+  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(ts));
 }
 
 /** Saved pieces, newest first, ten to a page. */
 export function SavedList(): React.JSX.Element {
   const { email, saved, toggleSave } = useAccount();
+  const { history } = useReadingHistory();
   const [page, setPage] = useState(1);
 
   // Start from ?page=N so a refresh or shared link lands on the same page.
@@ -66,7 +67,11 @@ export function SavedList(): React.JSX.Element {
           <p className="flex-1 text-[14px]" style={{ ...ui, color: 'var(--ink-soft)' }}>
             Tap the bookmark on any piece to keep it here.
           </p>
-          <Link href="/blogs" className="py-2 text-[13px] underline underline-offset-4" style={{ ...ui, color: 'var(--ink)' }}>
+          <Link
+            href="/blogs"
+            className="py-2 text-[13px] underline underline-offset-4"
+            style={{ ...ui, color: 'var(--ink)' }}
+          >
             Browse
           </Link>
         </div>
@@ -83,8 +88,12 @@ export function SavedList(): React.JSX.Element {
                   >
                     {p.title}
                   </span>
-                  <span className="mt-0.5 block text-[12px]" style={{ ...ui, color: 'var(--muted)' }}>
-                    Added {savedOn(p.savedAt)}
+                  <span
+                    className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[12px]"
+                    style={{ ...ui, color: 'var(--muted)' }}
+                  >
+                    <span>Added {savedOn(p.savedAt)}</span>
+                    <ReadMark entry={history[p.slug]} />
                   </span>
                 </Link>
                 <button

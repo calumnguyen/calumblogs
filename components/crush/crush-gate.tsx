@@ -2,9 +2,9 @@
 
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Heart, Loader2, MapPin } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Heart, HeartCrack, Loader2, MapPin } from 'lucide-react';
 import { useAccount } from '@/components/account/account-provider';
-import { MONTHS } from '@/lib/crush-shared';
+import { MONTHS, nextRejection, type CrushStep } from '@/lib/crush-shared';
 
 const ui: React.CSSProperties = { fontFamily: 'var(--font-ui)' };
 const display: React.CSSProperties = { fontFamily: 'var(--font-display)' };
@@ -124,8 +124,12 @@ export function CitySearch({
               id={`${listId}-${String(i)}`}
               role="option"
               aria-selected={i === active}
-              onPointerDown={(e) => {
+              // Keep focus in the input on press, but pick on click: picking on press closed
+              // the list mid-tap, and the tap's click landed on the Back button underneath.
+              onMouseDown={(e) => {
                 e.preventDefault();
+              }}
+              onClick={() => {
                 pick(city);
               }}
               onPointerEnter={() => {
@@ -165,34 +169,83 @@ export function CrushGate({ hint }: { hint: string | null }): React.JSX.Element 
   const [preview, setPreview] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  // A wrong answer: a line picked at random, a count to replay its little shake, guesses left.
+  const [nope, setNope] = useState<{ line: string; n: number; left: number } | null>(null);
+  const [locked, setLocked] = useState<string | null>(null);
   const codeRef = useRef<HTMLInputElement>(null);
+  // Remembered past a right answer too, so the same line never shows twice in a row.
+  const lastLine = useRef<string | null>(null);
 
   const at = STEPS.indexOf(step);
 
-  const ask = async (): Promise<void> => {
-    if (busy || month === null || !city || !email.trim()) return;
+  /** Asks the server about one step; a wrong answer stops right there. */
+  const check = async (
+    which: CrushStep,
+    answers: { month: number | null; city: string; email: string },
+  ): Promise<{ challenge?: string; preview?: { code: string } } | null> => {
     setBusy(true);
     setError('');
     try {
       const res = await fetch('/api/crush/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ month, city, email }),
+        body: JSON.stringify({ step: which, ...answers }),
       });
-      const data = (await res.json()) as { error?: string; challenge?: string; preview?: { code: string } };
-      if (!res.ok || !data.challenge) {
-        setError(data.error ?? 'Something went wrong. Try again.');
-        return;
+      const data = (await res.json()) as {
+        ok?: boolean;
+        wrong?: boolean;
+        left?: number;
+        locked?: boolean;
+        error?: string;
+        challenge?: string;
+        preview?: { code: string };
+      };
+      if (data.wrong) {
+        const left = data.left ?? 0;
+        const line = nextRejection(lastLine.current);
+        lastLine.current = line;
+        setNope((prev) => ({ line, n: (prev?.n ?? 0) + 1, left }));
+        if (left === 0) setLocked('That was the last guess for today. Sleep on it and come back tomorrow.');
+        return null;
       }
-      setChallenge(data.challenge);
-      setPreview(data.preview?.code ?? null);
-      setStep('code');
-      window.setTimeout(() => codeRef.current?.focus(), 50);
+      if (data.locked && res.status === 429 && data.error) {
+        if (which === 'email' && month !== null) setError(data.error);
+        else setLocked(data.error);
+        return null;
+      }
+      if (!res.ok) {
+        setError(data.error ?? 'Something went wrong. Try again.');
+        return null;
+      }
+      setNope(null);
+      return data;
     } catch {
       setError('Network hiccup. Try again.');
+      return null;
     } finally {
       setBusy(false);
     }
+  };
+
+  const pickMonth = async (value: number): Promise<void> => {
+    if (busy) return;
+    setMonth(value);
+    if (await check('month', { month: value, city: '', email: '' })) setStep('city');
+  };
+
+  const confirmCity = async (): Promise<void> => {
+    if (busy || !city) return;
+    if (await check('city', { month, city, email: '' })) setStep('email');
+  };
+
+  const ask = async (): Promise<void> => {
+    if (busy || month === null || !city || !email.trim()) return;
+    const data = await check('email', { month, city, email });
+    if (!data?.challenge) return;
+    setChallenge(data.challenge);
+    setPreview(data.preview?.code ?? null);
+    setStep('code');
+    window.setTimeout(() => codeRef.current?.focus(), 50);
   };
 
   const enter = async (): Promise<void> => {
@@ -257,6 +310,40 @@ export function CrushGate({ hint }: { hint: string | null }): React.JSX.Element 
   const next =
     'inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium transition-opacity disabled:opacity-35 cursor-pointer';
 
+  if (locked) {
+    return (
+      <div className="mx-auto w-full max-w-md text-center">
+        <span
+          className="inline-flex size-14 items-center justify-center rounded-full"
+          style={{ backgroundColor: `color-mix(in srgb, ${ROSE} 14%, transparent)`, color: ROSE }}
+        >
+          <HeartCrack className="size-6" aria-hidden="true" />
+        </span>
+        <h1
+          className="mt-4 text-[2rem] sm:text-4xl leading-tight tracking-tight"
+          style={{ ...display, color: 'var(--ink)' }}
+        >
+          {nope ? 'Not today' : 'Come back tomorrow'}
+        </h1>
+        {nope ? (
+          <p
+            className="mt-3 text-[17px] italic leading-relaxed"
+            style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}
+          >
+            {nope.line}
+          </p>
+        ) : null}
+        <p
+          role="status"
+          className="mt-5 border-t pt-5 text-[14px] leading-relaxed"
+          style={{ ...ui, borderColor: 'var(--border)', color: 'var(--muted)' }}
+        >
+          {locked}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto w-full max-w-md" style={{ '--crush': ROSE } as React.CSSProperties}>
       {header}
@@ -286,11 +373,11 @@ export function CrushGate({ hint }: { hint: string | null }): React.JSX.Element 
                     type="button"
                     aria-pressed={chosen}
                     aria-label={name}
+                    disabled={busy}
                     onClick={() => {
-                      setMonth(i + 1);
-                      setStep('city');
+                      void pickMonth(i + 1);
                     }}
-                    className="h-12 rounded-xl border text-[14px] font-medium transition-colors cursor-pointer hover:border-[var(--crush)]"
+                    className="h-12 rounded-xl border text-[14px] font-medium transition-colors cursor-pointer hover:border-[var(--crush)] disabled:cursor-wait"
                     style={{
                       ...ui,
                       borderColor: chosen ? ROSE : 'var(--border)',
@@ -312,7 +399,14 @@ export function CrushGate({ hint }: { hint: string | null }): React.JSX.Element 
               What city are you based in, or from?
             </h2>
             <div className="mt-4">
-              <CitySearch value={city} onPick={setCity} autoFocus />
+              <CitySearch
+                value={city}
+                onPick={(picked) => {
+                  setCity(picked);
+                  if (picked) setNope(null);
+                }}
+                autoFocus
+              />
             </div>
           </section>
         ) : null}
@@ -408,6 +502,33 @@ export function CrushGate({ hint }: { hint: string | null }): React.JSX.Element 
           </section>
         ) : null}
 
+        {nope ? (
+          <div
+            key={nope.n}
+            role="alert"
+            className="crush-nope mt-5 flex gap-3 rounded-2xl border px-4 py-3.5"
+            style={{
+              borderColor: `color-mix(in srgb, ${ROSE} 35%, transparent)`,
+              backgroundColor: `color-mix(in srgb, ${ROSE} 9%, var(--surface))`,
+            }}
+          >
+            <HeartCrack className="mt-0.5 size-5 shrink-0" style={{ color: ROSE }} aria-hidden="true" />
+            <div>
+              <p
+                className="text-[16px] italic leading-snug"
+                style={{ fontFamily: 'var(--font-body)', color: 'var(--ink)' }}
+              >
+                {nope.line}
+              </p>
+              {nope.left > 0 ? (
+                <p className="mt-1 text-[12.5px]" style={{ ...ui, color: 'var(--muted)' }}>
+                  {nope.left === 1 ? 'One guess left today.' : `${String(nope.left)} guesses left today.`}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+
         {error ? (
           <p className="mt-3 text-[14px]" style={{ ...ui, color: ROSE }} role="alert">
             {error}
@@ -420,6 +541,7 @@ export function CrushGate({ hint }: { hint: string | null }): React.JSX.Element 
               type="button"
               onClick={() => {
                 setError('');
+                setNope(null);
                 setStep(STEPS[at - 1] ?? 'month');
               }}
               className="inline-flex h-12 items-center gap-1.5 rounded-full px-3 text-[14px] cursor-pointer"
@@ -433,14 +555,14 @@ export function CrushGate({ hint }: { hint: string | null }): React.JSX.Element 
           {step === 'month' ? null : step === 'city' ? (
             <button
               type="button"
-              disabled={!city}
+              disabled={busy || !city}
               onClick={() => {
-                setStep('email');
+                void confirmCity();
               }}
               className={next}
               style={{ ...ui, backgroundColor: ROSE, color: '#fff' }}
             >
-              Next <ArrowRight className="size-4" aria-hidden="true" />
+              {busy ? 'Checking…' : 'Next'} <ArrowRight className="size-4" aria-hidden="true" />
             </button>
           ) : step === 'email' ? (
             <button
