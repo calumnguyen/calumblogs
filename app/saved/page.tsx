@@ -4,7 +4,7 @@ import { SavedList } from "@/components/account/saved-list";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Saved",
+  title: "Favorites",
   description: "Pieces you saved.",
   robots: { index: false, follow: false },
 };

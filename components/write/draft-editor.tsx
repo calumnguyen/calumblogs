@@ -58,6 +58,7 @@ const KIND_LABEL: Record<DraftKind, string> = {
   essay: 'Essay',
   archive: 'Archive',
   'case-study': 'Case study',
+  crush: 'For crush',
 };
 
 const LANG_LABEL: Record<DraftLang, string> = {
@@ -291,9 +292,12 @@ export function DraftEditor({
   if (!SLUG_PATTERN.test(slug)) problems.push('The URL name can only use a–z, 0–9 and dashes.');
   if (slugClash) problems.push(`“${slug}” is already on the site. Change the URL name in Details.`);
 
-  const kindOptions = (['note', 'poem', 'case-study'] as DraftKind[]).concat(
-    ['note', 'poem', 'case-study'].includes(draft.kind) ? [] : [draft.kind],
+  const kindOptions = (['note', 'poem', 'case-study', 'crush'] as DraftKind[]).concat(
+    ['note', 'poem', 'case-study', 'crush'].includes(draft.kind) ? [] : [draft.kind],
   );
+  // "For crush" pieces go to private storage, not the repo.
+  const isCrush = draft.kind === 'crush';
+  const canPublish = isCrush || publishing.configured;
   const address = piecePath(draft.kind, slug);
 
 
@@ -320,11 +324,31 @@ export function DraftEditor({
     if (problems.length > 0 || publish.phase === 'sending') return;
     setPublish({ phase: 'sending' });
     try {
-      const res = await fetch('/api/admin/publish', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug, mdx, overwrite: Boolean(draft.editingSlug) }),
-      });
+      const res = isCrush
+        ? await fetch('/api/admin/crush/pieces', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              piece: {
+                slug,
+                title: draft.title,
+                body: draft.body,
+                description: draftDescription(draft),
+                date: draft.date,
+                location: draft.location,
+                lang: draft.lang,
+                align: draft.align,
+                featured: draft.featured,
+                visible: draft.visible,
+              },
+              overwrite: Boolean(draft.editingSlug),
+            }),
+          })
+        : await fetch('/api/admin/publish', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ slug, mdx, overwrite: Boolean(draft.editingSlug) }),
+          });
       const data = (await res.json()) as {
         error?: string;
         commitUrl?: string | null;
@@ -753,9 +777,9 @@ export function DraftEditor({
                   {publish.updated ? 'Update sent.' : 'Sent to the site.'}
                 </h2>
                 <p className="text-sm leading-relaxed" style={{ fontFamily: 'var(--font-body)', color: 'var(--muted)' }}>
-                  The site rebuilds itself. In a minute or two it’ll be live at{' '}
+                  {isCrush ? 'It’s in the crush corner now, at ' : 'The site rebuilds itself. In a minute or two it’ll be live at '}
                   <span style={{ color: 'var(--ink)' }}>{address}</span>
-                  {draft.visible ? '.' : ', kept hidden as you asked.'}
+                  {draft.visible ? (isCrush ? '. Only they (and you) can see it.' : '.') : ', kept hidden as you asked.'}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {publish.commitUrl ? (
@@ -807,9 +831,11 @@ export function DraftEditor({
                     [
                       'Visibility',
                       draft.visible
-                        ? draft.kind === 'case-study'
-                          ? 'Listed with the case studies'
-                          : 'Listed in the reading room'
+                        ? isCrush
+                          ? 'Only your crush (and you) can see it'
+                          : draft.kind === 'case-study'
+                            ? 'Listed with the case studies'
+                            : 'Listed in the reading room'
                         : 'Hidden',
                     ],
                     ] as [string, React.ReactNode][]
@@ -831,7 +857,7 @@ export function DraftEditor({
                   </ul>
                 ) : null}
 
-                {publishing.configured ? (
+                {canPublish ? (
                   <button
                     type="button"
                     onClick={() => {
@@ -844,9 +870,13 @@ export function DraftEditor({
                     <Send className="size-4" />
                     {publish.phase === 'sending'
                       ? 'Sending…'
-                      : draft.editingSlug
-                        ? 'Update on the site'
-                        : 'Publish to the site'}
+                      : isCrush
+                        ? draft.editingSlug
+                          ? 'Update for your crush'
+                          : 'Send to your crush'
+                        : draft.editingSlug
+                          ? 'Update on the site'
+                          : 'Publish to the site'}
                   </button>
                 ) : (
                   <p

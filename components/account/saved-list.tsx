@@ -41,7 +41,7 @@ export function SavedList(): React.JSX.Element {
   };
 
   if (email === undefined) return <main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-14" />;
-  if (!email) return <SignedOutNotice title="Saved" text="Sign in to keep pieces here." />;
+  if (!email) return <SignedOutNotice title="Favorites" text="Sign in to keep your favorite pieces here." />;
 
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-5 sm:px-10 pt-10 sm:pt-16 pb-10">
@@ -50,7 +50,7 @@ export function SavedList(): React.JSX.Element {
           className="text-[2rem] sm:text-5xl font-normal leading-[1.1] tracking-[-0.02em]"
           style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
         >
-          Saved
+          Favorites
         </h1>
         <span className="text-[14px] tabular-nums" style={{ ...ui, color: 'var(--muted)' }}>
           {sorted.length}
@@ -84,7 +84,7 @@ export function SavedList(): React.JSX.Element {
                     {p.title}
                   </span>
                   <span className="mt-0.5 block text-[12px]" style={{ ...ui, color: 'var(--muted)' }}>
-                    Saved {savedOn(p.savedAt)}
+                    Added {savedOn(p.savedAt)}
                   </span>
                 </Link>
                 <button
@@ -104,7 +104,7 @@ export function SavedList(): React.JSX.Element {
           </ul>
 
           {pages > 1 ? (
-            <nav className="mt-6 flex items-center justify-between gap-3" aria-label="Saved pages">
+            <nav className="mt-6 flex items-center justify-between gap-3" aria-label="Favorites pages">
               <button
                 type="button"
                 onClick={() => {

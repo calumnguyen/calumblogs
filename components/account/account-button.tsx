@@ -80,7 +80,7 @@ export function AccountButton(): React.JSX.Element | null {
       ? [
           {
             href: '/saved',
-            label: 'Saved',
+            label: 'Favorites',
             icon: <Bookmark className={iconClass} />,
             badge: saved.length,
           },

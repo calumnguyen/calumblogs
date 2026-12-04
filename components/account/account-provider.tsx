@@ -160,13 +160,19 @@ function applyPendingSave(email: string): string | null {
 interface SessionState {
   email: string | null;
   author: boolean;
+  /** Set for the crush: their name, to fill an empty profile. */
+  crushName?: string;
 }
 
 async function fetchSession(): Promise<SessionState> {
   try {
     const res = await fetch('/api/auth/session', { cache: 'no-store' });
-    const data = (await res.json()) as { email?: string | null; author?: boolean };
-    return { email: data.email ?? null, author: data.author === true };
+    const data = (await res.json()) as { email?: string | null; author?: boolean; crushName?: string };
+    return {
+      email: data.email ?? null,
+      author: data.author === true,
+      crushName: typeof data.crushName === 'string' ? data.crushName : undefined,
+    };
   } catch {
     return { email: null, author: false };
   }
@@ -206,8 +212,11 @@ export function AccountProvider({
     setEmail(next);
     setAuthor(session.author);
     if (!next) return;
+    if (session.crushName && !parseProfile(readProfileRaw(next)).name) {
+      writeProfile(next, { ...parseProfile(readProfileRaw(next)), name: session.crushName });
+    }
     const title = applyPendingSave(next);
-    if (title) setToast(`Saved “${title}”`);
+    if (title) setToast(`Added “${title}” to favorites`);
   }, []);
 
   const refresh = useCallback(async (): Promise<string | null> => {
@@ -316,7 +325,7 @@ export function AccountProvider({
         }
         setDialog({
           open: true,
-          reason: `Sign in to save “${post.title}” and find it again on any visit.`,
+          reason: `Sign in to add “${post.title}” to your favorites and find it again on any visit.`,
         });
         return;
       }
@@ -327,7 +336,7 @@ export function AccountProvider({
           ? saved.filter((p) => p.slug !== post.slug)
           : [{ ...post, savedAt: Date.now() }, ...saved],
       );
-      setToast(exists ? 'Removed from saved' : `Saved “${post.title}”`);
+      setToast(exists ? 'Removed from favorites' : `Added “${post.title}” to favorites`);
     },
     [email, saved],
   );

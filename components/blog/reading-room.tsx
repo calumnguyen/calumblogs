@@ -14,6 +14,8 @@ import { EditorialReveal } from '@/components/botanical/editorial-reveal';
 import { ReadingColophon } from '@/components/botanical/reading-colophon';
 import { useVariant } from '@/components/theme/variant-provider';
 import { SaveButton } from '@/components/account/save-button';
+import { SubscribeForm } from '@/components/account/subscribe-form';
+import { ShareStory } from '@/components/blog/share-story';
 import {
   formatLangLabel,
   formatShortDate,
@@ -236,8 +238,11 @@ export function ReadingRoom({
             >
               Write back to Calum
             </Link>
+            <ShareStory slug={post.slug} title={post.title} />
           </div>
         )}
+
+        {post.kind === 'archive' ? null : <SubscribeForm className="mt-8 text-left" />}
 
         {/* Optional Archive Links */}
         {post.kind === 'archive' && (externalUrl ?? repository) ? (

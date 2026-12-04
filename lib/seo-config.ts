@@ -58,7 +58,7 @@ export const generateMetadata = {
         url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: `${siteConfig.name} - Global Travel and Business Services`,
+        alt: "memento-mori by Calum Nguyen: poems, late-night notes, and quiet things",
       },
     ],
   },

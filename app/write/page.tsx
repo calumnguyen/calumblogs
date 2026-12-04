@@ -6,6 +6,8 @@ import { AuthorRoom } from "@/components/write/author-room";
 import { SignInPrompt } from "@/components/write/sign-in-prompt";
 import { authorAccess } from "@/lib/author-gate";
 import { authorPosts } from "@/lib/author-posts";
+import { countWords, readingMinutes, type AuthorPost } from "@/lib/author-draft";
+import { listCrushPieces } from "@/lib/crush-store";
 import { publishTarget } from "@/lib/github-publish";
 import { getPieceSettings, hasPieceStorage } from "@/lib/piece-settings";
 
@@ -16,6 +18,26 @@ export const metadata: Metadata = {
   description: "Private writing room for Calum Nguyen.",
   robots: { index: false, follow: false },
 };
+
+/** "For crush" pieces live in private storage; the library lists them too. */
+async function crushPosts(): Promise<AuthorPost[]> {
+  return (await listCrushPieces()).map((p) => {
+    const words = countWords(p.body);
+    return {
+      slug: p.slug,
+      title: p.title,
+      description: p.description,
+      date: p.date,
+      kind: "crush",
+      lang: p.lang,
+      location: p.location || undefined,
+      visible: p.visible,
+      featured: p.featured,
+      words,
+      minutes: readingMinutes(words),
+    };
+  });
+}
 
 export default async function WritePage({
   searchParams,
@@ -36,7 +58,7 @@ export default async function WritePage({
       <div className="flex-1 flex flex-col">
         {access === "author" ? (
           <AuthorRoom
-            posts={authorPosts()}
+            posts={[...authorPosts(), ...(await crushPosts())]}
             settings={await getPieceSettings()}
             switchesAvailable={hasPieceStorage()}
             publishing={{

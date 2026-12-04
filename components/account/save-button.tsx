@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { PressedFlowerIcon } from '@/components/botanical/botanical-icons';
+import { Bookmark } from 'lucide-react';
 import { useAccount } from './account-provider';
 
 interface SaveButtonProps {
@@ -33,10 +33,14 @@ export function SaveButton({
         className={`p-2.5 -m-1 sm:p-1.5 sm:m-0 rounded-full transition-colors hover:bg-[var(--surface-elevated)] cursor-pointer ${className}`}
         style={{ color: saved ? 'var(--accent-rose)' : 'var(--muted)' }}
         aria-pressed={saved}
-        aria-label={saved ? `Remove “${title}” from saved` : `Save “${title}”`}
-        title={saved ? 'Saved' : 'Save for favorite'}
+        aria-label={saved ? `Remove “${title}” from favorites` : `Add “${title}” to favorites`}
+        title={saved ? 'In favorites' : 'Add to favorites'}
       >
-        <PressedFlowerIcon className={`size-4 ${saved ? 'scale-110' : ''} transition-transform`} />
+        <Bookmark
+          className={`size-4 ${saved ? 'scale-110' : ''} transition-transform`}
+          fill={saved ? 'currentColor' : 'none'}
+          aria-hidden="true"
+        />
       </button>
     );
   }
@@ -55,8 +59,8 @@ export function SaveButton({
       }}
       aria-pressed={saved}
     >
-      <PressedFlowerIcon className="size-3.5" />
-      <span>{saved ? 'Saved' : 'Save for favorite'}</span>
+      <Bookmark className="size-3.5" fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
+      <span>{saved ? 'In favorites' : 'Add to favorites'}</span>
     </button>
   );
 }

@@ -22,5 +22,6 @@ export function caseStudyHref(slug: string): string {
 
 /** The public address of any piece, given its kind. */
 export function piecePath(kind: string, slug: string): string {
+  if (kind === 'crush') return `/crush/${slug}`;
   return kind === 'case-study' ? caseStudyHref(slug) : `/blogs/${slug}`;
 }
