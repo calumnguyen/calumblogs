@@ -1,12 +1,21 @@
-import { HeroLayout } from "@/components/ui/hero-layout";
-import { siteConfig, generateOrganizationSchema, generateWebSiteSchema } from "@/lib/seo-config";
+import { SiteHeader } from "@/components/editorial/site-header";
+import { SiteFooter } from "@/components/editorial/site-footer";
+import { HomeClient } from "@/components/home/home-client";
+import {
+  siteConfig,
+  generateOrganizationSchema,
+  generateWebSiteSchema,
+} from "@/lib/seo-config";
+import { cookies } from "next/headers";
+import { AUDIENCE_COOKIE, isAudience } from "@/lib/audience";
+import { siteQuotes } from "@/lib/site-pieces";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "CALUM is all you need",
+  title: "memento-mori · Calum Nguyen",
   description: siteConfig.description,
   openGraph: {
-    title: `${siteConfig.name} - CALUM is all you need`,
+    title: `${siteConfig.name} · memento-mori`,
     description: siteConfig.description,
     url: siteConfig.url,
     images: [
@@ -14,12 +23,12 @@ export const metadata: Metadata = {
         url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: `${siteConfig.name} - CALUM is all you need`,
+        alt: `${siteConfig.name} · memento-mori`,
       },
     ],
   },
   twitter: {
-    title: `${siteConfig.name} - CALUM is all you need`,
+    title: `${siteConfig.name} · memento-mori`,
     description: siteConfig.description,
     images: [siteConfig.ogImage],
   },
@@ -28,12 +37,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Home(): React.JSX.Element {
+export default async function Home(): Promise<React.JSX.Element> {
+  // The proxy already sent anyone who chose a path to its page; this is the
+  // welcome for first-time visitors.
+  const saved = (await cookies()).get(AUDIENCE_COOKIE)?.value;
+  const initialAudience = isAudience(saved) ? saved : null;
+
   const organizationSchema = generateOrganizationSchema();
   const websiteSchema = generateWebSiteSchema();
-  
+
   return (
-    <>
+    <div className="min-h-screen flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -46,7 +60,11 @@ export default function Home(): React.JSX.Element {
           __html: JSON.stringify(websiteSchema),
         }}
       />
-      <HeroLayout appName="CALUM" />
-    </>
+      <SiteHeader />
+      <div className="flex-1">
+        <HomeClient initialAudience={initialAudience} quotes={initialAudience ? [] : await siteQuotes()} />
+      </div>
+      <SiteFooter />
+    </div>
   );
 }

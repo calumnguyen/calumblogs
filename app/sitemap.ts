@@ -1,7 +1,10 @@
 import { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/seo-config";
+import { allCaseStudies } from "@/lib/case-studies";
+import { getPieceSettings } from "@/lib/piece-settings";
+import { CASE_STUDIES_PATH, caseStudyHref } from "@/lib/case-study-links";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = siteConfig.url;
   
   // Get current date for lastModified
@@ -21,6 +24,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/work`,
+      lastModified: currentDate,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
       url: `${baseUrl}/csuite`,
       lastModified: currentDate,
       changeFrequency: "monthly",
@@ -32,6 +41,29 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    ...["/activism", "/hobbies", "/privacy", "/support"].map((path) => ({
+      url: `${baseUrl}${path}`,
+      lastModified: currentDate,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    })),
+    {
+      url: `${baseUrl}/accessibility`,
+      lastModified: currentDate,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${baseUrl}${CASE_STUDIES_PATH}`,
+      lastModified: currentDate,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    ...allCaseStudies(await getPieceSettings()).map((c) => ({
+      url: `${baseUrl}${caseStudyHref(c.slug)}`,
+      lastModified: c.date ? new Date(c.date) : currentDate,
+      changeFrequency: "yearly" as const,
+      priority: 0.7,
+    })),
   ];
 }
-
