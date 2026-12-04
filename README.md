@@ -12,26 +12,34 @@ A modern Next.js blog platform built with TypeScript, strict ESLint rules, and a
 - 🚨 **Lint-staged** for pre-commit linting
 - 🔍 **Type checking** with strict TypeScript compiler options
 
-## Getting Started
+## Run locally
 
-First, install dependencies:
+Node.js 20.9 or newer is required (verified with Node 22). From a clean checkout:
 
 ```bash
 npm install
-```
-
-Then, run the development server:
-
-```bash
+npm run setup:env
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`npm run setup:env` (or `bash scripts/setup-env.sh`) writes a gitignored `.env.local` from `.env.example`. It fills `AUTH_SECRET` and `ADMIN_WRITE_PASSWORD` with `openssl rand` values and sets `NEXT_PUBLIC_SITE_URL` to `http://localhost:3000`. Re-running keeps those values. `npm run setup:env -- --force` rotates the generated secrets.
+
+Redis, Resend, and GitHub are optional. Leave them unset for a local run: development keeps crush, hobby, quote, and subscriber data in memory, magic-link sign-in shows the key on screen, and `/write` publishing stays disabled. Do not commit `.env.local`.
+
+Production mode on this machine:
+
+```bash
+npm run build
+npm run start
+```
+
+See `PRODUCTION.md` for what a real deployment must set.
 
 ## Available Scripts
 
+- `npm run setup:env` - Write `.env.local` from `.env.example` and fill generatable secrets
 - `npm run dev` - Start the development server
 - `npm run build` - Build the production application
 - `npm run start` - Start the production server
