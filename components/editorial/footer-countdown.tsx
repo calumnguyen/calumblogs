@@ -17,7 +17,12 @@ export function FooterCountdown(): React.JSX.Element {
   const clock = [Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60]
     .map((part) => String(part).padStart(2, '0')).join(':');
   return (
-    <span className="whitespace-nowrap text-xs tabular-nums" role="timer" title="November 12, 2039 at 11:12 PM Pacific time">
+    <span
+      className="whitespace-nowrap tabular-nums"
+      style={{ fontFamily: 'var(--font-ui)', fontVariantNumeric: 'tabular-nums' }}
+      role="timer"
+      title="November 12, 2039 at 11:12 PM Pacific time"
+    >
       {remaining === undefined ? 'Nov 12, 2039' : `${String(days)}d ${clock}`}
     </span>
   );

@@ -4,10 +4,10 @@ import React, { useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
+import { Bookmark } from 'lucide-react';
 import {
   AudioBreezeIcon,
   CompassMossIcon,
-  PressedFlowerIcon,
   QuillLeafIcon,
   ReadingLampIcon,
   VerseSprigIcon,
@@ -17,6 +17,7 @@ import type { QuoteLine } from '@/lib/audience';
 import { RotatingQuote } from '@/components/audience/rotating-quote';
 import { StillLifeArtwork } from '@/components/hero/still-life-artwork';
 import { SaveButton } from '@/components/account/save-button';
+import { SubscribeForm } from '@/components/account/subscribe-form';
 import { useAccount } from '@/components/account/account-provider';
 import {
   Pagination,
@@ -176,8 +177,8 @@ export function ReaderView({ writings, quotes }: ReaderViewProps): React.JSX.Ele
               className="inline-flex items-center gap-1.5 text-[13px] font-medium"
               style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent-rose)' }}
             >
-              <PressedFlowerIcon className="size-4" />
-              <span>Saved · {saved.length}</span>
+              <Bookmark className="size-4" fill="currentColor" aria-hidden="true" />
+              <span>Favorites · {saved.length}</span>
             </h2>
             <Link
               href="/saved"
@@ -215,8 +216,8 @@ export function ReaderView({ writings, quotes }: ReaderViewProps): React.JSX.Ele
           className="mt-10 inline-flex items-center gap-2 text-[13px] transition-colors hover:text-[var(--ink)] cursor-pointer"
           style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
         >
-          <PressedFlowerIcon className="size-3.5" aria-hidden={true} />
-          <span>Sign in to save pieces</span>
+          <Bookmark className="size-3.5" aria-hidden="true" />
+          <span>Sign in to keep your favorites</span>
         </button>
       ) : null}
 
@@ -317,6 +318,7 @@ export function ReaderView({ writings, quotes }: ReaderViewProps): React.JSX.Ele
       </ul>
 
       <Pagination current={current} pages={pages} onChange={goTo} className="mt-4" />
+      <SubscribeForm className="mt-12" />
       </div>
     </main>
   );

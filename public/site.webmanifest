@@ -1,7 +1,7 @@
 {
-  "name": "Lumina Trading LLC",
-  "short_name": "Lumina Trading",
-  "description": "Drive innovation through agile, forward-thinking solutions that adapt to the fast-changing global market. Offering global visa services, travel insurance, and international connectivity solutions.",
+  "name": "memento-mori · Calum Nguyen",
+  "short_name": "memento-mori",
+  "description": "Poems, late-night notes, and quiet things by Calum Nguyen.",
   "icons": [
     {
       "src": "/seo/android-chrome-192x192.png",
@@ -14,10 +14,9 @@
       "type": "image/png"
     }
   ],
-  "theme_color": "#000000",
-  "background_color": "#000000",
+  "theme_color": "#12110f",
+  "background_color": "#12110f",
   "display": "standalone",
   "start_url": "/",
   "scope": "/"
 }
-

@@ -176,6 +176,188 @@ html[data-gate="pending"] body > *:not(.human-check) {
   color: var(--bg);
 }
 
+/* The crush card blushes: a red gradient that works on light and dark, and
+   (motion allowing) a heartbeat that beats harder on hover. Uses `scale`, so
+   it never fights the entrance animation's transform. */
+@property --blush {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+.crush-card {
+  --blush: 50%;
+  background-image:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, #ff8a9a 38%, transparent), transparent 60%),
+    linear-gradient(135deg, color-mix(in srgb, #ff6b81 20%, var(--surface)), color-mix(in srgb, #d91f45 var(--blush), var(--surface)));
+  border-color: color-mix(in srgb, #e0274a 45%, transparent);
+  box-shadow: 0 0 0 0 color-mix(in srgb, #e0274a 35%, transparent);
+  transition: --blush 0.5s ease, border-color 0.3s ease;
+}
+/* Seeing them: the whole card flushes deeper. */
+.crush-card:hover,
+.crush-card:focus-visible,
+.crush-card[data-smitten='true'] {
+  --blush: 72%;
+  border-color: color-mix(in srgb, #e0274a 80%, transparent);
+}
+/* Let the hearts fly past the card's edge. */
+.welcome-card.crush-card {
+  overflow: visible;
+  z-index: 1;
+}
+.crush-hearts {
+  width: 0;
+  height: 0;
+}
+.crush-float {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin: -0.4rem 0 0 -0.4rem;
+  color: #ff4d6d;
+  opacity: 0;
+}
+.crush-card .crush-heart {
+  color: #e0274a;
+}
+.crush-card .welcome-hint {
+  color: color-mix(in srgb, var(--ink) 78%, transparent) !important;
+}
+.crush-card .welcome-arrow {
+  border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .crush-card {
+    animation: crush-beat 1.4s ease-in-out infinite;
+  }
+  .crush-card .crush-heart {
+    animation: crush-heart-beat 1.4s ease-in-out infinite;
+  }
+  .crush-card:hover,
+  .crush-card:focus-visible {
+    animation: crush-beat-hard 0.9s ease-in-out infinite;
+  }
+  .crush-card:hover .crush-heart,
+  .crush-card:focus-visible .crush-heart {
+    animation:
+      crush-heart-beat-hard 0.9s ease-in-out infinite,
+      crush-shy 1.8s ease-in-out infinite;
+  }
+  /* Little hearts drift up while you linger on it. */
+  .crush-card:hover .crush-float,
+  .crush-card:focus-visible .crush-float {
+    animation: crush-float 2.1s ease-out infinite;
+    animation-delay: calc(var(--i) * 0.26s);
+  }
+  /* The tap: hearts burst out all around, the heart leaps. */
+  .crush-card[data-smitten='true'] {
+    animation: crush-smitten 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .crush-card[data-smitten='true'] .crush-heart {
+    animation: crush-heart-leap 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .crush-card[data-smitten='true'] .crush-float {
+    animation: crush-burst 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: 0s;
+  }
+}
+
+@keyframes crush-shy {
+  0%, 100% { rotate: 0deg; }
+  30% { rotate: -9deg; }
+  60% { rotate: 6deg; }
+}
+@keyframes crush-float {
+  0% {
+    opacity: 0;
+    translate: calc((var(--i) - 3.5) * 3px) 0;
+    scale: 0.4;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    translate: calc((var(--i) - 3.5) * 9px) -4.5rem;
+    scale: 1.1;
+  }
+}
+@keyframes crush-burst {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 0.3;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(cos(var(--i) * 45deg) * 5.5rem) calc(sin(var(--i) * 45deg) * 5.5rem);
+    scale: 1.4;
+  }
+}
+@keyframes crush-heart-leap {
+  0% { scale: 1; }
+  35% { scale: 1.7; }
+  60% { scale: 1.25; }
+  100% { scale: 1.45; }
+}
+@keyframes crush-smitten {
+  0% { scale: 1; }
+  30% { scale: 1.05; }
+  100% { scale: 1.02; }
+}
+
+/* Lub-dub: two quick swells, then rest. */
+@keyframes crush-beat {
+  0%, 40%, 100% {
+    scale: 1;
+    box-shadow: 0 0 0 0 color-mix(in srgb, #e0274a 0%, transparent);
+  }
+  12% {
+    scale: 1.018;
+    box-shadow: 0 0 0 6px color-mix(in srgb, #e0274a 18%, transparent);
+  }
+  24% {
+    scale: 1.004;
+  }
+  32% {
+    scale: 1.012;
+    box-shadow: 0 0 0 10px color-mix(in srgb, #e0274a 6%, transparent);
+  }
+}
+@keyframes crush-beat-hard {
+  0%, 45%, 100% {
+    scale: 1;
+    box-shadow: 0 0 0 0 color-mix(in srgb, #e0274a 0%, transparent);
+  }
+  12% {
+    scale: 1.045;
+    box-shadow: 0 0 0 10px color-mix(in srgb, #e0274a 26%, transparent);
+  }
+  24% {
+    scale: 1.01;
+  }
+  34% {
+    scale: 1.035;
+    box-shadow: 0 0 0 16px color-mix(in srgb, #e0274a 8%, transparent);
+  }
+}
+@keyframes crush-heart-beat {
+  0%, 40%, 100% { scale: 1; }
+  12% { scale: 1.22; }
+  24% { scale: 1.02; }
+  32% { scale: 1.14; }
+}
+@keyframes crush-heart-beat-hard {
+  0%, 45%, 100% { scale: 1; }
+  12% { scale: 1.4; }
+  24% { scale: 1.06; }
+  34% { scale: 1.3; }
+}
+
 /* ---------- Accessibility (WCAG 2.1 AA) ---------- */
 
 /* One clear focus ring for anything reached by keyboard (2.4.7). Unlayered,
@@ -186,6 +368,14 @@ html[data-gate="pending"] body > *:not(.human-check) {
 }
 main:focus {
   outline: none;
+}
+/* An input inside a field box: the box shows focus (focus-within) instead. */
+.field-bare:focus-visible {
+  outline: none;
+}
+.field-box:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 /* Hidden until focused: the first Tab stop on every page (2.4.1). */
@@ -388,4 +578,105 @@ main:focus {
   background: var(--bg);
   border: 1px solid var(--border);
   font-family: var(--font-ui);
+}
+
+/* ---------- Crush corner ---------- */
+.crush-room {
+  --crush: #e0274a;
+}
+.crush-room::before {
+  content: '';
+  position: absolute;
+  inset: -2rem 0 auto;
+  height: 22rem;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(60% 70% at 50% 0%, color-mix(in srgb, #ff6b81 16%, transparent), transparent 70%);
+}
+.crush-envelope {
+  background:
+    radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, #ff8a9a 16%, transparent), transparent 55%),
+    color-mix(in srgb, #e0274a 5%, var(--surface));
+  border: 1px solid color-mix(in srgb, #e0274a 22%, var(--border));
+  box-shadow: 0 1px 0 color-mix(in srgb, #fff 6%, transparent) inset, 0 18px 40px -24px color-mix(in srgb, #e0274a 45%, transparent);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, translate 0.3s ease;
+}
+.crush-envelope:hover,
+.crush-envelope:focus-visible {
+  border-color: color-mix(in srgb, #e0274a 55%, transparent);
+  box-shadow: 0 24px 50px -24px color-mix(in srgb, #e0274a 60%, transparent);
+  translate: 0 -2px;
+}
+.crush-paper {
+  background: color-mix(in srgb, #e0274a 3%, var(--surface));
+  border: 1px solid color-mix(in srgb, #e0274a 14%, var(--border));
+}
+.crush-seal {
+  color: color-mix(in srgb, #fff 82%, #e0274a);
+  background: radial-gradient(circle at 35% 30%, #f05a72, #b5122f 70%);
+  box-shadow: 0 2px 0 #8a0d24 inset, 0 0 0 3px color-mix(in srgb, #b5122f 25%, transparent), 0 6px 14px -6px #8a0d24;
+}
+.crush-caret {
+  display: inline-block;
+  width: 0.06em;
+  height: 0.9em;
+  margin-left: 0.06em;
+  vertical-align: -0.08em;
+  background: var(--crush, #e0274a);
+}
+.crush-caret-idle {
+  animation: crush-caret-blink 1.05s steps(1) infinite;
+}
+.crush-body[data-reveal='wait'],
+.crush-sign[data-reveal='wait'] {
+  opacity: 0;
+}
+.crush-body[data-reveal='on'] .mdx > *,
+.crush-sign[data-reveal='on'] {
+  opacity: 0;
+  animation: crush-line 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes crush-line {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+}
+@keyframes crush-caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .crush-sealed .crush-seal,
+  .crush-gate-heart {
+    animation: crush-heart-beat 1.4s ease-in-out infinite;
+  }
+  .crush-sealed:hover .crush-seal {
+    animation: crush-heart-beat-hard 0.9s ease-in-out infinite;
+  }
+}
+
+/* The memento-mori meaning: a soft, blurred backdrop like the human check. */
+.memento-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .memento-dialog[open] {
+    animation: memento-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes memento-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+    scale: 0.98;
+  }
 }

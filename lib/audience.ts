@@ -13,6 +13,7 @@ export const AUDIENCE_HOME = {
   contact: '/contact',
   activism: '/activism',
   hobbies: '/hobbies',
+  crush: '/crush',
 } as const;
 
 export type Audience = keyof typeof AUDIENCE_HOME;
@@ -63,6 +64,13 @@ export const AUDIENCE_OPTIONS: AudienceOption[] = [
     answer: "I'm a friend",
     hint: 'Music, games, and events',
     short: 'Hobbies',
+    peek: [],
+  },
+  {
+    id: 'crush',
+    answer: "I'm Calum's Crush",
+    hint: 'You know who you are',
+    short: 'Crush',
     peek: [],
   },
 ];

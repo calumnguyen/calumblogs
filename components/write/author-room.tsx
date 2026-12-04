@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowUpRight,
@@ -33,7 +33,7 @@ import { AuthorHeading, AuthorShell, primaryAction } from './author-shell';
 
 type Tab = 'write' | 'drafts' | 'library';
 const TABS: Tab[] = ['write', 'drafts', 'library'];
-type LibraryFilter = 'all' | 'featured' | 'note' | 'poem' | 'case-study' | 'archive' | 'hidden';
+type LibraryFilter = 'all' | 'featured' | 'note' | 'poem' | 'case-study' | 'crush' | 'archive' | 'hidden';
 
 interface AuthorRoomProps {
   posts: AuthorPost[];
@@ -239,6 +239,25 @@ export function AuthorRoom({ posts, publishing, settings, switchesAvailable }: A
       setLoadingSlug(null);
     }
   };
+
+  // Links from elsewhere in the author room: /write?edit=<slug> opens a piece,
+  // /write?new=crush starts a blank "For crush" piece.
+  const handledLink = useRef(false);
+  useEffect(() => {
+    if (!ready || handledLink.current) return;
+    handledLink.current = true;
+    const url = new URL(window.location.href);
+    const edit = url.searchParams.get('edit');
+    const fresh = url.searchParams.get('new');
+    if (!edit && !fresh) return;
+    url.searchParams.delete('edit');
+    url.searchParams.delete('new');
+    window.history.replaceState(window.history.state, '', url.toString());
+    if (edit) void editPost(edit);
+    else if (fresh === 'crush') openDraft({ ...emptyDraft(), kind: 'crush' });
+    // Runs once, when drafts are ready; editPost changes every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
 
   const deleteDraft = useCallback(
     (id: string): void => {
@@ -456,6 +475,7 @@ export function AuthorRoom({ posts, publishing, settings, switchesAvailable }: A
                 ['note', 'Notes'],
                 ['poem', 'Poems'],
                 ['case-study', 'Case studies'],
+                ['crush', 'For crush'],
                 ['archive', 'Archive'],
                 ['hidden', 'Hidden'],
               ] as [LibraryFilter, string][]
@@ -536,7 +556,7 @@ export function AuthorRoom({ posts, publishing, settings, switchesAvailable }: A
                       {p.title}
                     </p>
                     <p className="mt-0.5 truncate text-[12px]" style={{ ...ui, color: 'var(--muted)' }}>
-                      {shortDate(p.date)} · {p.kind === 'case-study' ? 'case study' : p.kind} · {p.lang === 'bilingual' ? 'VI/EN' : p.lang.toUpperCase()} · {p.minutes} min
+                      {shortDate(p.date)} · {p.kind === 'case-study' ? 'case study' : p.kind === 'crush' ? 'for crush' : p.kind} · {p.lang === 'bilingual' ? 'VI/EN' : p.lang.toUpperCase()} · {p.minutes} min
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-1.5" style={ui}>
                       <button

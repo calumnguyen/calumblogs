@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Heart } from 'lucide-react';
 import {
   BriefcaseFernIcon,
   MailPetalIcon,
@@ -38,7 +38,23 @@ const LOOK: Record<
   contact: { icon: MailPetalIcon, tint: 'var(--accent)' },
   activism: { icon: VerseSprigIcon, tint: 'var(--accent-rose)' },
   hobbies: { icon: PressedFlowerIcon, tint: 'var(--accent-amber)' },
+  crush: { icon: CrushHeart, tint: '#e0274a' },
 };
+
+/** Little hearts that float up on hover and burst out on tap. */
+function CrushHearts(): React.JSX.Element {
+  return (
+    <span aria-hidden="true" className="crush-hearts pointer-events-none absolute left-1/2 top-1/2 sm:left-5 sm:top-5">
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+        <Heart key={i} className="crush-float" style={{ '--i': i } as React.CSSProperties} fill="currentColor" strokeWidth={0} />
+      ))}
+    </span>
+  );
+}
+
+function CrushHeart({ className }: { className?: string }): React.JSX.Element {
+  return <Heart className={`crush-heart ${className ?? ''} p-1.5`} fill="currentColor" strokeWidth={1.5} aria-hidden="true" />;
+}
 
 const soft = (color: string, pct: number): string =>
   `color-mix(in srgb, ${color} ${String(pct)}%, transparent)`;
@@ -50,6 +66,8 @@ interface WelcomeGateProps {
 
 /** The first thing a new visitor sees: one line of writing, one question. */
 export function WelcomeGate({ onChoose, quotes }: WelcomeGateProps): React.JSX.Element {
+  // Tapping the crush card: hearts burst out, then the page moves on.
+  const [smitten, setSmitten] = useState(false);
   const [clock, setClock] = useState<{ hello: string; saigon: string } | null>(
     null,
   );
@@ -127,9 +145,18 @@ export function WelcomeGate({ onChoose, quotes }: WelcomeGateProps): React.JSX.E
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 onClick={() => {
+                  if (opt.id === 'crush' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    if (smitten) return;
+                    setSmitten(true);
+                    window.setTimeout(() => {
+                      onChoose('crush');
+                    }, 650);
+                    return;
+                  }
                   onChoose(opt.id);
                 }}
-                className="welcome-card group relative flex items-center sm:last:odd:col-span-2 gap-3.5 overflow-hidden rounded-2xl border px-4 py-3.5 text-left sm:flex-col sm:items-stretch sm:gap-0 sm:p-5 transition-colors duration-300 cursor-pointer"
+                data-smitten={opt.id === 'crush' && smitten ? 'true' : undefined}
+                className={`${opt.id === 'crush' ? 'crush-card ' : ''}welcome-card group relative flex items-center sm:last:odd:col-span-2 gap-3.5 overflow-hidden rounded-2xl border px-4 py-3.5 text-left sm:flex-col sm:items-stretch sm:gap-0 sm:p-5 transition-colors duration-300 cursor-pointer`}
                 style={
                   {
                     '--tint': tint,
@@ -142,7 +169,7 @@ export function WelcomeGate({ onChoose, quotes }: WelcomeGateProps): React.JSX.E
                 {/* Soft glow that fades in on hover/focus. */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+                  className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
                   style={{
                     background:
                       'radial-gradient(120% 90% at 0% 0%, var(--tint-soft), transparent 65%)',
@@ -156,6 +183,7 @@ export function WelcomeGate({ onChoose, quotes }: WelcomeGateProps): React.JSX.E
                   >
                     <Icon className="size-8 sm:size-9" aria-hidden={true} />
                   </span>
+                  {opt.id === 'crush' ? <CrushHearts /> : null}
                 </span>
 
                 <span className="relative min-w-0 flex-1 sm:mt-5 sm:flex-none">
@@ -166,7 +194,7 @@ export function WelcomeGate({ onChoose, quotes }: WelcomeGateProps): React.JSX.E
                     {opt.answer}
                   </span>
                   <span
-                    className="mt-0.5 sm:mt-1.5 block text-[12.5px] sm:text-[13px] leading-snug sm:leading-relaxed"
+                    className="welcome-hint mt-0.5 sm:mt-1.5 block text-[12.5px] sm:text-[13px] leading-snug sm:leading-relaxed"
                     style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
                   >
                     {opt.hint}

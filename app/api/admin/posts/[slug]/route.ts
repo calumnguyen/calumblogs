@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { postAsDraft } from "@/lib/author-posts";
+import { getCrushPiece } from "@/lib/crush-store";
 import { getPieceSettings } from "@/lib/piece-settings";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,25 @@ export async function GET(
     return NextResponse.json({ error: "Author only." }, { status: 401 });
   }
   const { slug } = await params;
-  const found = postAsDraft(slug);
+  const crush = postAsDraft(slug) ? null : await getCrushPiece(slug);
+  const found =
+    postAsDraft(slug) ??
+    (crush
+      ? {
+          title: crush.title,
+          body: crush.body,
+          kind: "crush" as const,
+          lang: crush.lang,
+          location: crush.location,
+          date: crush.date,
+          align: crush.align,
+          featured: crush.featured,
+          visible: crush.visible,
+          slug: crush.slug,
+          description: crush.description,
+          editingSlug: crush.slug,
+        }
+      : null);
   if (!found) {
     return NextResponse.json({ error: "No piece with that slug." }, { status: 404 });
   }
