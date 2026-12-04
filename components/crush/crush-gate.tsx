@@ -107,7 +107,9 @@ export function CitySearch({
           className="field-bare h-14 min-w-0 flex-1 bg-transparent text-base outline-none"
           style={{ ...ui, color: 'var(--ink)' }}
         />
-        {loading ? <Loader2 className="size-4 animate-spin" style={{ color: 'var(--muted)' }} aria-hidden="true" /> : null}
+        {loading ? (
+          <Loader2 className="size-4 animate-spin" style={{ color: 'var(--muted)' }} aria-hidden="true" />
+        ) : null}
       </div>
       {open && results.length > 0 ? (
         <ul
@@ -218,38 +220,46 @@ export function CrushGate({ hint }: { hint: string | null }): React.JSX.Element 
     }
   };
 
+  const header = (
+    <div className="text-center">
+      <span
+        className="crush-gate-heart inline-flex size-14 items-center justify-center rounded-full"
+        style={{ backgroundColor: `color-mix(in srgb, ${ROSE} 14%, transparent)`, color: ROSE }}
+      >
+        <Heart className="size-6" fill="currentColor" aria-hidden="true" />
+      </span>
+      <h1
+        className="mt-4 text-[2rem] sm:text-4xl leading-tight tracking-tight"
+        style={{ ...display, color: 'var(--ink)' }}
+      >
+        {hint ? 'Is it really you?' : 'For you'}
+      </h1>
+      <p className="mt-2 text-[15px]" style={{ fontFamily: 'var(--font-body)', color: 'var(--muted)' }}>
+        {hint ? 'Three little questions, then a key to your inbox.' : 'You know who you are.'}
+      </p>
+    </div>
+  );
+
   if (!hint) {
     return (
-      <div className="mx-auto max-w-md text-center">
-        <Heart className="mx-auto size-8" style={{ color: ROSE }} fill="currentColor" aria-hidden="true" />
-        <h1 className="mt-4 text-3xl tracking-tight" style={{ ...display, color: 'var(--ink)' }}>
-          Not quite yet.
-        </h1>
-        <p className="mt-3 text-[15px] leading-relaxed" style={{ fontFamily: 'var(--font-body)', color: 'var(--muted)' }}>
+      <div className="mx-auto w-full max-w-md">
+        {header}
+        <p
+          className="mt-7 border-t pt-5 text-center text-[14px] leading-relaxed"
+          style={{ ...ui, borderColor: 'var(--border)', color: 'var(--muted)' }}
+        >
           This little corner isn’t open yet. Come back soon.
         </p>
       </div>
     );
   }
 
-  const next = 'inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium transition-opacity disabled:opacity-35 cursor-pointer';
+  const next =
+    'inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium transition-opacity disabled:opacity-35 cursor-pointer';
 
   return (
     <div className="mx-auto w-full max-w-md" style={{ '--crush': ROSE } as React.CSSProperties}>
-      <div className="text-center">
-        <span
-          className="crush-gate-heart inline-flex size-14 items-center justify-center rounded-full"
-          style={{ backgroundColor: `color-mix(in srgb, ${ROSE} 14%, transparent)`, color: ROSE }}
-        >
-          <Heart className="size-6" fill="currentColor" aria-hidden="true" />
-        </span>
-        <h1 className="mt-4 text-[2rem] sm:text-4xl leading-tight tracking-tight" style={{ ...display, color: 'var(--ink)' }}>
-          Is it really you?
-        </h1>
-        <p className="mt-2 text-[15px]" style={{ fontFamily: 'var(--font-body)', color: 'var(--muted)' }}>
-          Three little questions, then a key to your inbox.
-        </p>
-      </div>
+      {header}
 
       <ol className="mx-auto mt-6 flex w-40 justify-between" aria-label={`Step ${String(at + 1)} of 4`}>
         {STEPS.map((s, i) => (
@@ -313,7 +323,10 @@ export function CrushGate({ hint }: { hint: string | null }): React.JSX.Element 
               Your full email, to get the key
             </h2>
             <p className="mt-1 text-[14px]" style={{ ...ui, color: 'var(--muted)' }}>
-              It looks like <span className="tracking-wide" style={{ color: 'var(--ink-soft)' }}>{hint}</span>
+              It looks like{' '}
+              <span className="tracking-wide" style={{ color: 'var(--ink-soft)' }}>
+                {hint}
+              </span>
             </p>
             <form
               className="mt-4"
@@ -336,7 +349,12 @@ export function CrushGate({ hint }: { hint: string | null }): React.JSX.Element 
                 aria-label="Email"
                 placeholder="you@example.com"
                 className="h-14 w-full rounded-2xl border px-4 text-base outline-none focus:border-[var(--crush)]"
-                style={{ ...ui, borderColor: 'var(--border-strong)', backgroundColor: 'var(--surface)', color: 'var(--ink)' }}
+                style={{
+                  ...ui,
+                  borderColor: 'var(--border-strong)',
+                  backgroundColor: 'var(--surface)',
+                  color: 'var(--ink)',
+                }}
               />
             </form>
           </section>
@@ -351,7 +369,10 @@ export function CrushGate({ hint }: { hint: string | null }): React.JSX.Element 
               A 6-digit key is on its way to {hint}.
             </p>
             {preview ? (
-              <p className="mt-2 rounded-xl px-3 py-2 text-[13px]" style={{ ...ui, backgroundColor: 'var(--surface-elevated)', color: 'var(--ink-soft)' }}>
+              <p
+                className="mt-2 rounded-xl px-3 py-2 text-[13px]"
+                style={{ ...ui, backgroundColor: 'var(--surface-elevated)', color: 'var(--ink-soft)' }}
+              >
                 Demo mode (email isn’t connected): your key is <strong className="tracking-widest">{preview}</strong>
               </p>
             ) : null}
@@ -376,7 +397,12 @@ export function CrushGate({ hint }: { hint: string | null }): React.JSX.Element 
                 aria-label="6-digit key"
                 placeholder="••••••"
                 className="h-16 w-full rounded-2xl border px-4 text-center text-3xl tracking-[0.5em] outline-none tabular-nums focus:border-[var(--crush)]"
-                style={{ ...ui, borderColor: 'var(--border-strong)', backgroundColor: 'var(--surface)', color: 'var(--ink)' }}
+                style={{
+                  ...ui,
+                  borderColor: 'var(--border-strong)',
+                  backgroundColor: 'var(--surface)',
+                  color: 'var(--ink)',
+                }}
               />
             </form>
           </section>
