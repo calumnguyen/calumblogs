@@ -7,12 +7,13 @@ import {
 } from "@/lib/visitor-auth";
 import { deleteMessagesFor } from "@/lib/inbox-store";
 import { isAuthorEmail } from "@/lib/admin-auth";
+import { deleteReading } from "@/lib/reading-store";
 
 export const dynamic = "force-dynamic";
 
 /**
  * DELETE { confirm: "delete my account" } — erase this visitor's server-side
- * data (their conversations) and end the session. Saved pieces and the name
+ * data (conversations and reading history) and end the session. Saved pieces and the name
  * live on the device and are cleared by the client.
  */
 export async function DELETE(request: Request): Promise<NextResponse> {
@@ -34,6 +35,7 @@ export async function DELETE(request: Request): Promise<NextResponse> {
 
   try {
     await deleteMessagesFor(email);
+    await deleteReading(email);
   } catch (error) {
     console.error("[account] delete failed", error);
     return NextResponse.json({ error: "Couldn’t delete right now. Try again." }, { status: 502 });

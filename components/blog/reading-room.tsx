@@ -4,11 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Play, Pause } from 'lucide-react';
-import {
-  AudioBreezeIcon,
-  QuillLeafIcon,
-  VerseSprigIcon,
-} from '@/components/botanical/botanical-icons';
+import { AudioBreezeIcon, QuillLeafIcon, VerseSprigIcon } from '@/components/botanical/botanical-icons';
 import { VineDivider } from '@/components/botanical/botanical-dividers';
 import { EditorialReveal } from '@/components/botanical/editorial-reveal';
 import { ReadingColophon } from '@/components/botanical/reading-colophon';
@@ -16,11 +12,8 @@ import { useVariant } from '@/components/theme/variant-provider';
 import { SaveButton } from '@/components/account/save-button';
 import { SubscribeForm } from '@/components/account/subscribe-form';
 import { ShareStory } from '@/components/blog/share-story';
-import {
-  formatLangLabel,
-  formatShortDate,
-  type WritingSummary,
-} from '@/lib/writings';
+import { useReadingProgress } from '@/components/blog/use-reading-progress';
+import { formatLangLabel, formatShortDate, isLiterary, type WritingSummary } from '@/lib/writings';
 
 interface ReadingRoomProps {
   post: WritingSummary;
@@ -50,14 +43,14 @@ export function ReadingRoom({
   const isPaper = variant === 'paper';
   const isPoem = post.kind === 'poem';
   const isCenteredPoem = isPoem && post.align === 'center';
+  const { body, read, canTrack, finish } = useReadingProgress(post.slug, isLiterary(post.kind));
 
   const [progress, setProgress] = useState(0);
   const [isPlayingDemo, setIsPlayingDemo] = useState(false);
 
   useEffect(() => {
     const onScroll = (): void => {
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       if (docHeight <= 0) {
         setProgress(0);
         return;
@@ -73,16 +66,12 @@ export function ReadingRoom({
     };
   }, []);
 
-  const coverBg =
-    !isPaper && post.coverTone ? COVER_GRADIENTS[post.coverTone] : undefined;
+  const coverBg = !isPaper && post.coverTone ? COVER_GRADIENTS[post.coverTone] : undefined;
 
   return (
     <main className="relative">
       {/* Subtle progress line fixed at bottom edge of viewport or top */}
-      <div
-        className="fixed top-0 left-0 right-0 z-40 h-[2px] pointer-events-none"
-        aria-hidden="true"
-      >
+      <div className="fixed top-0 left-0 right-0 z-40 h-[2px] pointer-events-none" aria-hidden="true">
         <div
           className="h-full transition-[width] duration-150 ease-out"
           style={{
@@ -114,9 +103,7 @@ export function ReadingRoom({
             <ArrowLeft className="size-3.5" />
             <span>{post.kind === 'archive' ? 'Back to work' : 'All writings'}</span>
           </Link>
-          {post.kind === 'archive' ? null : (
-            <SaveButton slug={post.slug} title={post.title} />
-          )}
+          {post.kind === 'archive' ? null : <SaveButton slug={post.slug} title={post.title} />}
         </div>
 
         {/* Single-source clean header */}
@@ -141,17 +128,13 @@ export function ReadingRoom({
                 isCenteredPoem ? 'mx-auto max-w-xl' : 'max-w-xl'
               }`}
             >
-              <span style={{ fontFamily: 'var(--font-body)', color: 'var(--muted)' }}>
-                {post.description}
-              </span>
+              <span style={{ fontFamily: 'var(--font-body)', color: 'var(--muted)' }}>{post.description}</span>
             </EditorialReveal>
           ) : null}
 
           <EditorialReveal delay={0.28} y={8}>
             <p
-              className={`mt-5 inline-flex items-center gap-2 text-[13px] ${
-                isCenteredPoem ? 'justify-center' : ''
-              }`}
+              className={`mt-5 inline-flex items-center gap-2 text-[13px] ${isCenteredPoem ? 'justify-center' : ''}`}
               style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
             >
               {isPoem ? (
@@ -165,6 +148,7 @@ export function ReadingRoom({
                   post.date ? formatShortDate(post.date) : null,
                   formatLangLabel(post.lang),
                   `${String(post.readingMinutes)} min read`,
+                  read ? 'Read' : null,
                 ]
                   .filter(Boolean)
                   .join(' · ')}
@@ -196,32 +180,21 @@ export function ReadingRoom({
                 }}
                 aria-label={isPlayingDemo ? 'Pause audio note' : 'Play audio note'}
               >
-                {isPlayingDemo ? (
-                  <Pause className="size-3" />
-                ) : (
-                  <Play className="size-3 translate-x-[0.5px]" />
-                )}
+                {isPlayingDemo ? <Pause className="size-3" /> : <Play className="size-3 translate-x-[0.5px]" />}
               </button>
               <AudioBreezeIcon className="size-3.5" style={{ color: 'var(--accent)' }} />
-              <span>
-                {isPlayingDemo
-                  ? 'Playing voice memo · 0:42 / 1:18 (demo)'
-                  : 'Voice memo · 1:18'}
-              </span>
+              <span>{isPlayingDemo ? 'Playing voice memo · 0:42 / 1:18 (demo)' : 'Voice memo · 1:18'}</span>
             </div>
           ) : null}
         </header>
 
         {/* Body */}
         <motion.div
+          ref={body}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.45, delay: 0.05 }}
-          className={
-            isPoem
-              ? `poem-body ${isCenteredPoem ? 'text-center' : 'text-left'}`
-              : 'prose-editorial'
-          }
+          className={isPoem ? `poem-body ${isCenteredPoem ? 'text-center' : 'text-left'}` : 'prose-editorial'}
         >
           {children}
         </motion.div>
@@ -239,6 +212,15 @@ export function ReadingRoom({
               Write back to Calum
             </Link>
             <ShareStory slug={post.slug} title={post.title} />
+            {canTrack && !read ? (
+              <button
+                type="button"
+                onClick={finish}
+                className="py-2.5 underline underline-offset-4 hover:text-[var(--ink)]"
+              >
+                Mark as read
+              </button>
+            ) : null}
           </div>
         )}
 
@@ -282,52 +264,50 @@ export function ReadingRoom({
         {/* Equal-height borderless Prev / Next Navigation */}
         {prevPost || nextPost ? (
           <>
-            {post.kind === 'archive' ? (
-              <VineDivider variant="bud" className="mt-14 mb-4 opacity-80" />
-            ) : null}
+            {post.kind === 'archive' ? <VineDivider variant="bud" className="mt-14 mb-4 opacity-80" /> : null}
             <nav
               className={`${post.kind === 'archive' ? 'pt-6' : 'mt-8 border-t pt-8'} grid grid-cols-1 sm:grid-cols-2 gap-6`}
               style={post.kind === 'archive' ? undefined : { borderColor: 'var(--border)' }}
               aria-label="Adjacent writings"
             >
-            <div>
-              {prevPost ? (
-                <Link href={`/blogs/${prevPost.slug}`} className="group block">
-                  <span
-                    className="text-[13px] font-medium"
-                    style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
-                  >
-                    ← Previous
-                  </span>
-                  <p
-                    className="mt-1 text-lg font-normal group-hover:text-[var(--accent-rose)] transition-colors"
-                    style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
-                  >
-                    {prevPost.title}
-                  </p>
-                </Link>
-              ) : null}
-            </div>
+              <div>
+                {prevPost ? (
+                  <Link href={`/blogs/${prevPost.slug}`} className="group block">
+                    <span
+                      className="text-[13px] font-medium"
+                      style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
+                    >
+                      ← Previous
+                    </span>
+                    <p
+                      className="mt-1 text-lg font-normal group-hover:text-[var(--accent-rose)] transition-colors"
+                      style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+                    >
+                      {prevPost.title}
+                    </p>
+                  </Link>
+                ) : null}
+              </div>
 
-            <div className="sm:text-right">
-              {nextPost ? (
-                <Link href={`/blogs/${nextPost.slug}`} className="group block">
-                  <span
-                    className="text-[13px] font-medium"
-                    style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
-                  >
-                    Next →
-                  </span>
-                  <p
-                    className="mt-1 text-lg font-normal group-hover:text-[var(--accent-rose)] transition-colors"
-                    style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
-                  >
-                    {nextPost.title}
-                  </p>
-                </Link>
-              ) : null}
-            </div>
-          </nav>
+              <div className="sm:text-right">
+                {nextPost ? (
+                  <Link href={`/blogs/${nextPost.slug}`} className="group block">
+                    <span
+                      className="text-[13px] font-medium"
+                      style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
+                    >
+                      Next →
+                    </span>
+                    <p
+                      className="mt-1 text-lg font-normal group-hover:text-[var(--accent-rose)] transition-colors"
+                      style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+                    >
+                      {nextPost.title}
+                    </p>
+                  </Link>
+                ) : null}
+              </div>
+            </nav>
           </>
         ) : null}
       </article>
