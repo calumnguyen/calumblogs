@@ -1,68 +1,31 @@
 export const siteConfig = {
   name: "Calum Nguyen",
-  description: "Technology in Quick Service Enthusiast",
+  description: "memento-mori: poems, late-night notes, and quiet things by Calum Nguyen.",
   url: "https://calumnguyen.com",
   ogImage: "/seo/og-image.png",
   links: {
-    twitter: "https://twitter.com/calumnguyen", // Update with actual
+    twitter: "https://twitter.com/calumnguyen",
     linkedin: "https://www.linkedin.com/in/calum-nguyen/",
   },
   keywords: [
-    // Core Business Keywords
-    "global visa services",
-    "travel authorization documents",
-    "international visa processing",
-    "visa application services",
-    "travel document services",
-    
-    // Service-Specific Keywords
-    "travel insurance worldwide",
-    "international travel insurance",
-    "global travel coverage",
-    "international eSIM service",
-    "global eSIM connectivity",
-    "international mobile connectivity",
-    
-    // Location & Scope Keywords
-    "40+ destination coverage",
-    "worldwide travel services",
-    "global business services",
-    "international travel solutions",
-    
-    // Business Type Keywords
-    "travel services company",
-    "global lifestyle services",
-    "international business solutions",
-    "travel convenience services",
-    "digital transformation travel",
-    
-    // Leadership Keywords
-    "USC graduate leadership",
-    "global business strategy",
-    "executive team travel services",
-    "experienced travel industry leaders",
-    "innovative business solutions",
-    
-    // Value Proposition Keywords
-    "seamless travel experience",
-    "comprehensive travel solutions",
-    "efficient visa processing",
-    "modern travel services",
-    "forward-thinking travel company",
+    "Calum Nguyen",
+    "memento-mori",
+    "poetry",
+    "personal essays",
+    "Vietnamese poetry",
+    "bilingual writing",
+    "train of thoughts",
+    "author",
+    "USC alumnus",
+    "software builder",
   ],
   authors: [
     {
       name: "Calum Nguyen",
-      title: "CEO / CTO",
+      title: "Writer & Technologist",
       linkedin: "https://www.linkedin.com/in/calum-nguyen/",
       github: "https://github.com/calumnguyen/",
-      bio: "University of Southern California graduate with 10+ years of experience in global business strategy, leadership development, and digital transformation.",
-    },
-    {
-      name: "Duke Nguyen On",
-      title: "COO / CFO",
-      linkedin: "https://www.linkedin.com/in/duc-nguyen-24740b202/",
-      bio: "Strategic operations and financial expert driving innovation and excellence across all business functions globally.",
+      bio: "University of Southern California graduate (Philosophy, Politics, and Law; French). Writing poems and late-night notes while building software across California and Ho Chi Minh City.",
     },
   ],
   services: [
@@ -95,7 +58,7 @@ export const generateMetadata = {
         url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: `${siteConfig.name} - Global Travel and Business Services`,
+        alt: "memento-mori by Calum Nguyen: poems, late-night notes, and quiet things",
       },
     ],
   },
@@ -120,7 +83,7 @@ export const generateMetadata = {
 };
 
 // Structured Data Helpers
-export const generateOrganizationSchema = () => ({
+export const generateOrganizationSchema = (): Record<string, unknown> => ({
   "@context": "https://schema.org",
   "@type": "Organization",
   name: siteConfig.name,
@@ -139,7 +102,6 @@ export const generateOrganizationSchema = () => ({
     siteConfig.links.linkedin,
     siteConfig.authors[0]?.linkedin,
     siteConfig.authors[0]?.github,
-    siteConfig.authors[1]?.linkedin,
   ].filter(Boolean),
   address: {
     "@type": "PostalAddress",
@@ -152,7 +114,7 @@ export const generateOrganizationSchema = () => ({
   },
 });
 
-export const generateWebSiteSchema = () => ({
+export const generateWebSiteSchema = (): Record<string, unknown> => ({
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: siteConfig.name,
@@ -168,7 +130,9 @@ export const generateWebSiteSchema = () => ({
   },
 });
 
-export const generatePersonSchema = (author: typeof siteConfig.authors[0]) => ({
+export const generatePersonSchema = (
+  author: typeof siteConfig.authors[0],
+): Record<string, unknown> => ({
   "@context": "https://schema.org",
   "@type": "Person",
   name: author.name,
@@ -186,7 +150,9 @@ export const generatePersonSchema = (author: typeof siteConfig.authors[0]) => ({
   description: author.bio,
 });
 
-export const generateBreadcrumbSchema = (items: { name: string; url: string }[]) => ({
+export const generateBreadcrumbSchema = (
+  items: { name: string; url: string }[],
+): Record<string, unknown> => ({
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: items.map((item, index) => ({
@@ -197,7 +163,9 @@ export const generateBreadcrumbSchema = (items: { name: string; url: string }[])
   })),
 });
 
-export const generateServiceSchema = (service: typeof siteConfig.services[0]) => ({
+export const generateServiceSchema = (
+  service: typeof siteConfig.services[0],
+): Record<string, unknown> => ({
   "@context": "https://schema.org",
   "@type": "Service",
   name: service.name,

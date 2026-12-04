@@ -1,347 +1,682 @@
 @import "tailwindcss";
 
-@property --pos-x {
+:root,
+[data-variant="midnight"] {
+  --bg: #12110f;
+  --surface: #181613;
+  --surface-elevated: #201d19;
+  --ink: #ece6dc;
+  --ink-soft: #c9c0b3;
+  --muted: #8c8478;
+  --accent: #7f9474;
+  --accent-soft: rgba(127, 148, 116, 0.14);
+  --accent-rose: #c95a3e;
+  --accent-rose-soft: rgba(201, 90, 62, 0.14);
+  --accent-amber: #b8945e;
+  --border: rgba(236, 230, 220, 0.09);
+  --border-strong: rgba(236, 230, 220, 0.2);
+  --header-bg: rgba(18, 17, 15, 0.88);
+  --switcher-bg: rgba(24, 22, 19, 0.92);
+  --code-bg: #1d1b18;
+  --folio-bg: rgba(20, 18, 16, 0.84);
+  --folio-border: rgba(236, 230, 220, 0.11);
+  --folio-shadow: 0 24px 70px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(236, 230, 220, 0.05);
+
+  --font-display: "Spectral", Georgia, serif;
+  --font-body: "Spectral", Georgia, serif;
+  --font-ui: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-mono: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+}
+
+[data-variant="paper"] {
+  --bg: #f5efe4;
+  --surface: #ede5d6;
+  --surface-elevated: #e4dac8;
+  --ink: #1a1714;
+  --ink-soft: #38312a;
+  --muted: #6e655b;
+  --accent: #4c5e46;
+  --accent-soft: rgba(76, 94, 70, 0.12);
+  --accent-rose: #a8422b;
+  --accent-rose-soft: rgba(168, 66, 43, 0.12);
+  --accent-amber: #8f6b36;
+  --border: rgba(26, 23, 20, 0.12);
+  --border-strong: rgba(26, 23, 20, 0.24);
+  --header-bg: rgba(245, 239, 228, 0.9);
+  --switcher-bg: rgba(237, 229, 214, 0.94);
+  --code-bg: #e8dfd0;
+  --folio-bg: rgba(248, 243, 234, 0.86);
+  --folio-border: rgba(26, 23, 20, 0.11);
+  --folio-shadow: 0 24px 64px rgba(26, 23, 20, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-body: "Petrona", Georgia, serif;
+  --font-ui: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-mono: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+}
+
+html[data-reading-mode="true"] {
+  --bg: #080808;
+  --surface: #111110;
+  --surface-elevated: #191816;
+  --ink: #ece6dc;
+  --ink-soft: #cdc5b8;
+  --muted: #8c8478;
+  --accent: #7f9474;
+  --accent-soft: rgba(127, 148, 116, 0.14);
+  --accent-rose: #c95a3e;
+  --accent-rose-soft: rgba(201, 90, 62, 0.14);
+  --accent-amber: #b8945e;
+  --border: rgba(236, 230, 220, 0.09);
+  --border-strong: rgba(236, 230, 220, 0.2);
+  --header-bg: rgba(8, 8, 8, 0.9);
+  --switcher-bg: rgba(17, 17, 16, 0.94);
+  --code-bg: #141311;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--ink);
+    transition: background-color 0.35s ease, color 0.35s ease;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  html.lenis {
+    scroll-behavior: auto;
+  }
+
+  body {
+    position: relative;
+    z-index: 0;
+    background-color: transparent;
+    color: var(--ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--accent-rose-soft);
+    color: var(--ink);
+  }
+}
+
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* Literary reading & poetry typography */
+.poem-body p {
+  font-family: var(--font-body);
+  font-size: clamp(1.08rem, 1.01rem + 0.32vw, 1.24rem);
+  line-height: 1.92;
+  color: var(--ink);
+  margin-bottom: 1.75rem;
+}
+
+.poem-body p:last-child {
+  margin-bottom: 0;
+}
+
+.prose-editorial p {
+  font-family: var(--font-body);
+  font-size: clamp(1.04rem, 0.99rem + 0.2vw, 1.14rem);
+  line-height: 1.86;
+  color: var(--ink-soft);
+  margin-bottom: 1.45rem;
+}
+
+.font-display-serif {
+  font-family: var(--font-display);
+}
+
+.font-body-serif {
+  font-family: var(--font-body);
+}
+
+.font-ui-sans {
+  font-family: var(--font-ui);
+}
+
+/* Returning visitors: hide the server-rendered welcome until their chosen
+   view hydrates (data-audience is set by an inline head script). */
+html[data-audience] .audience-gate {
+  visibility: hidden;
+}
+
+/* First-time visitors: keep the site hidden until the human check passes. */
+html[data-gate="pending"] body > *:not(.human-check) {
+  visibility: hidden;
+}
+
+/* Welcome cards: tinted border + arrow on hover / keyboard focus. */
+.welcome-card { border-color: var(--border); }
+.welcome-card:hover,
+.welcome-card:focus-visible { border-color: var(--tint-line); }
+.welcome-arrow {
+  border-color: var(--border);
+  color: var(--muted);
+}
+.welcome-card:hover .welcome-arrow,
+.welcome-card:focus-visible .welcome-arrow {
+  background-color: var(--tint);
+  border-color: var(--tint);
+  color: var(--bg);
+}
+
+/* The crush card blushes: a red gradient that works on light and dark, and
+   (motion allowing) a heartbeat that beats harder on hover. Uses `scale`, so
+   it never fights the entrance animation's transform. */
+@property --blush {
   syntax: '<percentage>';
-  initial-value: 11.14%;
-  inherits: false;
-}
-
-@property --pos-y {
-  syntax: '<percentage>';
-  initial-value: 140%;
-  inherits: false;
-}
-
-@property --spread-x {
-  syntax: '<percentage>';
-  initial-value: 150%;
-  inherits: false;
-}
-
-@property --spread-y {
-  syntax: '<percentage>';
-  initial-value: 180.06%;
-  inherits: false;
-}
-
-@property --color-1 {
-  syntax: '<color>';
-  initial-value: #000;
-  inherits: false;
-}
-
-@property --color-2 {
-  syntax: '<color>';
-  initial-value: #08012c;
-  inherits: false;
-}
-
-@property --color-3 {
-  syntax: '<color>';
-  initial-value: #4e1e40;
-  inherits: false;
-}
-
-@property --color-4 {
-  syntax: '<color>';
-  initial-value: #70464e;
-  inherits: false;
-}
-
-@property --color-5 {
-  syntax: '<color>';
-  initial-value: #88394c;
-  inherits: false;
-}
-
-@property --border-angle {
-  syntax: '<angle>';
-  initial-value: 20deg;
   inherits: true;
+  initial-value: 50%;
+}
+.crush-card {
+  --blush: 50%;
+  background-image:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, #ff8a9a 38%, transparent), transparent 60%),
+    linear-gradient(135deg, color-mix(in srgb, #ff6b81 20%, var(--surface)), color-mix(in srgb, #d91f45 var(--blush), var(--surface)));
+  border-color: color-mix(in srgb, #e0274a 45%, transparent);
+  box-shadow: 0 0 0 0 color-mix(in srgb, #e0274a 35%, transparent);
+  transition: --blush 0.5s ease, border-color 0.3s ease;
+}
+/* Seeing them: the whole card flushes deeper. */
+.crush-card:hover,
+.crush-card:focus-visible,
+.crush-card[data-smitten='true'] {
+  --blush: 72%;
+  border-color: color-mix(in srgb, #e0274a 80%, transparent);
+}
+/* Let the hearts fly past the card's edge. */
+.welcome-card.crush-card {
+  overflow: visible;
+  z-index: 1;
+}
+.crush-hearts {
+  width: 0;
+  height: 0;
+}
+.crush-float {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin: -0.4rem 0 0 -0.4rem;
+  color: #ff4d6d;
+  opacity: 0;
+}
+.crush-card .crush-heart {
+  color: #e0274a;
+}
+.crush-card .welcome-hint {
+  color: color-mix(in srgb, var(--ink) 78%, transparent) !important;
+}
+.crush-card .welcome-arrow {
+  border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  color: var(--ink);
 }
 
-@property --border-color-1 {
-  syntax: '<color>';
-  initial-value: hsla(340, 75%, 60%, 0.2);
-  inherits: true;
+@media (prefers-reduced-motion: no-preference) {
+  .crush-card {
+    animation: crush-beat 1.4s ease-in-out infinite;
+  }
+  .crush-card .crush-heart {
+    animation: crush-heart-beat 1.4s ease-in-out infinite;
+  }
+  .crush-card:hover,
+  .crush-card:focus-visible {
+    animation: crush-beat-hard 0.9s ease-in-out infinite;
+  }
+  .crush-card:hover .crush-heart,
+  .crush-card:focus-visible .crush-heart {
+    animation:
+      crush-heart-beat-hard 0.9s ease-in-out infinite,
+      crush-shy 1.8s ease-in-out infinite;
+  }
+  /* Little hearts drift up while you linger on it. */
+  .crush-card:hover .crush-float,
+  .crush-card:focus-visible .crush-float {
+    animation: crush-float 2.1s ease-out infinite;
+    animation-delay: calc(var(--i) * 0.26s);
+  }
+  /* The tap: hearts burst out all around, the heart leaps. */
+  .crush-card[data-smitten='true'] {
+    animation: crush-smitten 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .crush-card[data-smitten='true'] .crush-heart {
+    animation: crush-heart-leap 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .crush-card[data-smitten='true'] .crush-float {
+    animation: crush-burst 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: 0s;
+  }
 }
 
-@property --border-color-2 {
-  syntax: '<color>';
-  initial-value: hsla(340, 75%, 40%, 0.75);
-  inherits: true;
+@keyframes crush-shy {
+  0%, 100% { rotate: 0deg; }
+  30% { rotate: -9deg; }
+  60% { rotate: 6deg; }
+}
+@keyframes crush-float {
+  0% {
+    opacity: 0;
+    translate: calc((var(--i) - 3.5) * 3px) 0;
+    scale: 0.4;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    translate: calc((var(--i) - 3.5) * 9px) -4.5rem;
+    scale: 1.1;
+  }
+}
+@keyframes crush-burst {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 0.3;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(cos(var(--i) * 45deg) * 5.5rem) calc(sin(var(--i) * 45deg) * 5.5rem);
+    scale: 1.4;
+  }
+}
+@keyframes crush-heart-leap {
+  0% { scale: 1; }
+  35% { scale: 1.7; }
+  60% { scale: 1.25; }
+  100% { scale: 1.45; }
+}
+@keyframes crush-smitten {
+  0% { scale: 1; }
+  30% { scale: 1.05; }
+  100% { scale: 1.02; }
 }
 
-@property --stop-1 {
-  syntax: '<percentage>';
-  initial-value: 37.35%;
-  inherits: false;
+/* Lub-dub: two quick swells, then rest. */
+@keyframes crush-beat {
+  0%, 40%, 100% {
+    scale: 1;
+    box-shadow: 0 0 0 0 color-mix(in srgb, #e0274a 0%, transparent);
+  }
+  12% {
+    scale: 1.018;
+    box-shadow: 0 0 0 6px color-mix(in srgb, #e0274a 18%, transparent);
+  }
+  24% {
+    scale: 1.004;
+  }
+  32% {
+    scale: 1.012;
+    box-shadow: 0 0 0 10px color-mix(in srgb, #e0274a 6%, transparent);
+  }
+}
+@keyframes crush-beat-hard {
+  0%, 45%, 100% {
+    scale: 1;
+    box-shadow: 0 0 0 0 color-mix(in srgb, #e0274a 0%, transparent);
+  }
+  12% {
+    scale: 1.045;
+    box-shadow: 0 0 0 10px color-mix(in srgb, #e0274a 26%, transparent);
+  }
+  24% {
+    scale: 1.01;
+  }
+  34% {
+    scale: 1.035;
+    box-shadow: 0 0 0 16px color-mix(in srgb, #e0274a 8%, transparent);
+  }
+}
+@keyframes crush-heart-beat {
+  0%, 40%, 100% { scale: 1; }
+  12% { scale: 1.22; }
+  24% { scale: 1.02; }
+  32% { scale: 1.14; }
+}
+@keyframes crush-heart-beat-hard {
+  0%, 45%, 100% { scale: 1; }
+  12% { scale: 1.4; }
+  24% { scale: 1.06; }
+  34% { scale: 1.3; }
 }
 
-@property --stop-2 {
-  syntax: '<percentage>';
-  initial-value: 61.36%;
-  inherits: false;
+/* ---------- Accessibility (WCAG 2.1 AA) ---------- */
+
+/* One clear focus ring for anything reached by keyboard (2.4.7). Unlayered,
+   so it wins over utility classes like outline-none. */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+main:focus {
+  outline: none;
+}
+/* An input inside a field box: the box shows focus (focus-within) instead. */
+.field-bare:focus-visible {
+  outline: none;
+}
+.field-box:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
-@property --stop-3 {
-  syntax: '<percentage>';
-  initial-value: 78.42%;
-  inherits: false;
+/* Hidden until focused: the first Tab stop on every page (2.4.1). */
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: 0.75rem;
+  z-index: 200;
+  padding: 0.625rem 1rem;
+  border-radius: 9999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible {
+  transform: none;
+  outline-color: var(--accent);
 }
 
-@property --stop-4 {
-  syntax: '<percentage>';
-  initial-value: 89.52%;
-  inherits: false;
+/* Respect "reduce motion" for CSS transitions and animations (2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .editorial-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
 }
 
-@property --stop-5 {
-  syntax: '<percentage>';
-  initial-value: 100%;
-  inherits: false;
+/* ---------- Botanical Graphic Kit ---------- */
+
+@keyframes botanical-sway {
+  0%,
+  100% {
+    transform: rotate(-2.2deg);
+  }
+  50% {
+    transform: rotate(2.2deg);
+  }
 }
 
-.gradient-button {
-  position: relative;
-  appearance: none;
-  cursor: pointer;
-  background: radial-gradient(
-    var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),
-    var(--color-1) var(--stop-1),
-    var(--color-2) var(--stop-2),
-    var(--color-3) var(--stop-3),
-    var(--color-4) var(--stop-4),
-    var(--color-5) var(--stop-5)
-  );
+@keyframes botanical-breathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(1.5%, -1.2%, 0) scale(1.045);
+    opacity: 1;
+  }
+}
+
+@keyframes botanical-firefly {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0.16;
+  }
+  35% {
+    transform: translate3d(12px, -22px, 0) scale(1.1);
+    opacity: 0.85;
+  }
+  70% {
+    transform: translate3d(-10px, -42px, 0) scale(0.95);
+    opacity: 0.38;
+  }
+}
+
+@keyframes botanical-shadow-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-6deg) scale(1);
+  }
+  50% {
+    transform: translate3d(-2.5%, 2%, 0) rotate(4deg) scale(1.06);
+  }
+}
+
+@keyframes botanical-flutter {
+  0%,
+  72%,
+  100% {
+    transform: scaleX(1);
+  }
+  77% {
+    transform: scaleX(0.66);
+  }
+  82% {
+    transform: scaleX(0.98);
+  }
+  87% {
+    transform: scaleX(0.72);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .botanical-sway {
+    transform-box: fill-box;
+    transform-origin: top right;
+    animation: botanical-sway 9s ease-in-out infinite;
+  }
+
+  .botanical-breathe {
+    animation: botanical-breathe 20s ease-in-out infinite;
+  }
+
+  .botanical-breathe-alt {
+    animation: botanical-breathe 24s ease-in-out -9s infinite;
+  }
+
+  .botanical-firefly {
+    animation: botanical-firefly 16s ease-in-out infinite;
+  }
+
+  .botanical-shadow-drift {
+    animation: botanical-shadow-drift 24s ease-in-out infinite;
+  }
+
+  .botanical-flutter {
+    transform-origin: center;
+    animation: botanical-flutter 8.5s ease-in-out infinite;
+  }
+
+  .sound-sheet {
+    animation: sound-sheet-rise 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sound-sheet-backdrop {
+    animation: sound-sheet-fade 0.2s ease-out;
+  }
+}
+
+@keyframes sound-sheet-rise {
+  from {
+    transform: translateY(1.5rem);
+    opacity: 0;
+  }
+}
+
+@keyframes sound-sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+[data-botanical-paused="true"] .botanical-ambient,
+.botanical-ambient[data-botanical-paused="true"] {
+  animation-play-state: paused !important;
+}
+
+.botanical-painted-icon {
+  object-fit: contain;
+  user-select: none;
+  transition: transform 0.25s ease-out, filter 0.25s ease-out;
+}
+
+[data-variant="midnight"] .botanical-painted-icon {
+  filter: brightness(1.09) saturate(1.06) drop-shadow(0 1px 3px rgba(236, 230, 220, 0.16));
+}
+
+[data-variant="midnight"] .botanical-painted-flora {
+  filter: contrast(1.08) saturate(1.16) brightness(1.08);
+}
+
+[data-variant="paper"] .botanical-painted-flora {
+  filter: contrast(1.04) saturate(1.1);
+}
+
+[data-variant="midnight"] .botanical-painted-divider {
+  filter: brightness(1.22) contrast(1.05) drop-shadow(0 1px 4px rgba(236, 230, 220, 0.12));
+}
+
+.editorial-folio {
+  background-color: var(--folio-bg);
+  border: 1px solid var(--folio-border);
+  box-shadow: var(--folio-shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   transition:
-    --pos-x 0.5s,
-    --pos-y 0.5s,
-    --spread-x 0.5s,
-    --spread-y 0.5s,
-    --color-1 0.5s,
-    --color-2 0.5s,
-    --color-3 0.5s,
-    --color-4 0.5s,
-    --color-5 0.5s,
-    --border-angle 0.5s,
-    --border-color-1 0.5s,
-    --border-color-2 0.5s,
-    --stop-1 0.5s,
-    --stop-2 0.5s,
-    --stop-3 0.5s,
-    --stop-4 0.5s,
-    --stop-5 0.5s;
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
-.gradient-button::before {
+.civic-page {
+  position: relative;
+  isolation: isolate;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-family: var(--font-ui);
+}
+
+/* ---------- Crush corner ---------- */
+.crush-room {
+  --crush: #e0274a;
+}
+.crush-room::before {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    var(--border-angle),
-    var(--border-color-1),
-    var(--border-color-2)
-  );
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
+  inset: -2rem 0 auto;
+  height: 22rem;
   pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(60% 70% at 50% 0%, color-mix(in srgb, #ff6b81 16%, transparent), transparent 70%);
 }
-
-.gradient-button:hover {
-  --pos-x: 0%;
-  --pos-y: 91.51%;
-  --spread-x: 120.24%;
-  --spread-y: 103.18%;
-  --color-1: #c96287;
-  --color-2: #c66c64;
-  --color-3: #cc7d23;
-  --color-4: #37140a;
-  --color-5: #000;
-  --border-angle: 190deg;
-  --border-color-1: hsla(340, 78%, 90%, 0.1);
-  --border-color-2: hsla(340, 75%, 90%, 0.6);
-  --stop-1: 0%;
-  --stop-2: 8.8%;
-  --stop-3: 21.44%;
-  --stop-4: 71.34%;
-  --stop-5: 85.76%;
+.crush-envelope {
+  background:
+    radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, #ff8a9a 16%, transparent), transparent 55%),
+    color-mix(in srgb, #e0274a 5%, var(--surface));
+  border: 1px solid color-mix(in srgb, #e0274a 22%, var(--border));
+  box-shadow: 0 1px 0 color-mix(in srgb, #fff 6%, transparent) inset, 0 18px 40px -24px color-mix(in srgb, #e0274a 45%, transparent);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, translate 0.3s ease;
 }
-
-.gradient-button-variant {
-  --color-1: #000022;
-  --color-2: #1f3f6d;
-  --color-3: #469396;
-  --color-4: #f1ffa5;
-  --border-angle: 200deg;
-  --border-color-1: hsla(320, 75%, 90%, 0.6);
-  --border-color-2: hsla(320, 50%, 90%, 0.15);
+.crush-envelope:hover,
+.crush-envelope:focus-visible {
+  border-color: color-mix(in srgb, #e0274a 55%, transparent);
+  box-shadow: 0 24px 50px -24px color-mix(in srgb, #e0274a 60%, transparent);
+  translate: 0 -2px;
 }
-
-.gradient-button-variant:hover {
-  --pos-x: 0%;
-  --pos-y: 95.51%;
-  --spread-x: 110.24%;
-  --spread-y: 110.2%;
-  --color-1: #000020;
-  --color-2: #f1ffa5;
-  --color-3: #469396;
-  --color-4: #1f3f6d;
-  --color-5: #000;
-  --stop-1: 0%;
-  --stop-2: 10%;
-  --stop-3: 35.44%;
-  --stop-4: 71.34%;
-  --stop-5: 90.76%;
-  --border-angle: 210deg;
-  --border-color-1: hsla(320, 75%, 90%, 0.2);
-  --border-color-2: hsla(320, 50%, 90%, 0.75);
+.crush-paper {
+  background: color-mix(in srgb, #e0274a 3%, var(--surface));
+  border: 1px solid color-mix(in srgb, #e0274a 14%, var(--border));
 }
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --card: 0 0% 100%;
-  --card-foreground: 240 10% 3.9%;
-  --muted: 240 4.8% 95.9%;
-  --muted-foreground: 240 3.8% 46.1%;
-  --border: 240 5.9% 90%;
-  --primary: 240 5.9% 10%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 240 4.8% 95.9%;
-  --secondary-foreground: 240 5.9% 10%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 3.9%;
-  --radius: 0.5rem;
-  
-  /* Aurora Background colors */
-  --white: #ffffff;
-  --black: #000000;
-  --transparent: transparent;
-  --blue-300: #93c5fd;
-  --blue-400: #60a5fa;
-  --blue-500: #3b82f6;
-  --indigo-300: #a5b4fc;
-  --violet-200: #ddd6fe;
+.crush-seal {
+  color: color-mix(in srgb, #fff 82%, #e0274a);
+  background: radial-gradient(circle at 35% 30%, #f05a72, #b5122f 70%);
+  box-shadow: 0 2px 0 #8a0d24 inset, 0 0 0 3px color-mix(in srgb, #b5122f 25%, transparent), 0 6px 14px -6px #8a0d24;
 }
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --radius: var(--radius);
-  
-  /* Neutral colors for gradients */
-  --color-neutral-50: 250 250 250;
-  --color-neutral-100: 245 245 245;
-  --color-neutral-200: 229 229 229;
-  --color-neutral-300: 212 212 212;
-  --color-neutral-400: 163 163 163;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ffffff;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 100%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 0 0% 100%;
-    --border: 240 3.7% 25%;
-    --primary: 0 0% 100%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 20%;
-    --secondary-foreground: 0 0% 100%;
-    --popover: 240 10% 10%;
-    --popover-foreground: 0 0% 100%;
-  }
-}
-
-@keyframes spotlight {
-  0% {
-    opacity: 0;
-    transform: translate(-72%, -62%) scale(0.5);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%,-40%) scale(1);
-  }
-}
-
-.loader {
-  width: 48px;
-  height: 48px;
-  border: 3px solid #FFF;
-  border-radius: 50%;
+.crush-caret {
   display: inline-block;
-  position: relative;
-  box-sizing: border-box;
-  animation: rotation 1s linear infinite;
+  width: 0.06em;
+  height: 0.9em;
+  margin-left: 0.06em;
+  vertical-align: -0.08em;
+  background: var(--crush, #e0274a);
 }
-.loader::after {
-  content: '';  
-  box-sizing: border-box;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 3px solid transparent;
-  border-bottom-color: #FF3D00;
+.crush-caret-idle {
+  animation: crush-caret-blink 1.05s steps(1) infinite;
 }
-
-@keyframes rotation {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
+.crush-body[data-reveal='wait'],
+.crush-sign[data-reveal='wait'] {
+  opacity: 0;
 }
-
-@keyframes animate-spotlight {
-  0% {
-    opacity: 0;
-    transform: translate(-72%, -62%) scale(0.5);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%,-40%) scale(1);
-  }
+.crush-body[data-reveal='on'] .mdx > *,
+.crush-sign[data-reveal='on'] {
+  opacity: 0;
+  animation: crush-line 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-
-@keyframes aurora {
+@keyframes crush-line {
   from {
-    background-position: 50% 50%, 50% 50%;
+    opacity: 0;
+    translate: 0 0.5rem;
+    filter: blur(3px);
   }
   to {
-    background-position: 350% 50%, 350% 50%;
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+}
+@keyframes crush-caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .crush-sealed .crush-seal,
+  .crush-gate-heart {
+    animation: crush-heart-beat 1.4s ease-in-out infinite;
+  }
+  .crush-sealed:hover .crush-seal {
+    animation: crush-heart-beat-hard 0.9s ease-in-out infinite;
   }
 }
 
-@theme {
-  --animate-spotlight: animate-spotlight 2s ease 0.75s 1 forwards;
-  --animate-aurora: aurora 60s linear infinite;
+/* The memento-mori meaning: a soft, blurred backdrop like the human check. */
+.memento-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
 }
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: no-preference) {
+  .memento-dialog[open] {
+    animation: memento-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes memento-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+    scale: 0.98;
+  }
 }

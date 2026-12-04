@@ -1,47 +1,91 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { allProjects } from "contentlayer/generated";
 import { Mdx } from "@/app/components/mdx";
-import { Header } from "./header";
-import "./mdx.css";
-import { ReportView } from "./view";
+import { SiteHeader } from "@/components/editorial/site-header";
+import { SiteFooter } from "@/components/editorial/site-footer";
+import { ReadingRoom } from "@/components/blog/reading-room";
+import { isLiterary, toWritingSummary } from "@/lib/writings";
+import { getPieceSettings, isVisible } from "@/lib/piece-settings";
+import { siteWritings } from "@/lib/site-pieces";
+import { caseStudyHref } from "@/lib/case-study-links";
+import type { Metadata } from "next";
 
 export const revalidate = 60;
-export const dynamic = 'force-dynamic';
 
 interface Props {
-	params: Promise<{
-		slug: string;
-	}>;
+  params: Promise<{
+    slug: string;
+  }>;
 }
 
 export function generateStaticParams(): { slug: string }[] {
-	return allProjects
-		.filter((p) => p.published)
-		.map((p) => ({
-			slug: p.slug,
-		}));
+  return allProjects
+    .filter((p) => p.published !== false && p.kind !== "case-study")
+    .map((p) => ({
+      slug: p.slug,
+    }));
 }
 
-export default async function PostPage({ params }: Props): Promise<React.JSX.Element> {
-	const { slug } = await params;
-	const project = allProjects.find((project) => project.slug === slug);
-
-	if (!project) {
-		notFound();
-	}
-
-	// For now, we'll use 0 views since we don't have Redis set up
-	const views = 0;
-
-	return (
-		<div className="min-h-screen" style={{ backgroundColor: '#fafafa' }}>
-			<Header project={project} views={views} />
-			<ReportView slug={project.slug} />
-
-			<article className="px-4 py-12 mx-auto prose prose-zinc prose-quoteless max-w-2xl prose-headings:text-black prose-p:text-black prose-li:text-black prose-strong:text-black prose-a:text-black">
-				<Mdx code={project.body.code} />
-			</article>
-		</div>
-	);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const project = allProjects.find((p) => p.slug === slug);
+  if (!project) {
+    return { title: "Not Found" };
+  }
+  return {
+    title: project.title,
+    description: project.description,
+  };
 }
 
+export default async function PostPage({
+  params,
+}: Props): Promise<React.JSX.Element> {
+  const { slug } = await params;
+  const project = allProjects.find((p) => p.slug === slug);
+
+  const settings = await getPieceSettings();
+  if (!project || !isVisible(project, settings)) {
+    notFound();
+  }
+
+  // Case studies belong to the professional pages.
+  if (project.kind === "case-study") {
+    permanentRedirect(caseStudyHref(slug));
+  }
+
+  const allSummaries = await siteWritings(settings);
+  const currentSummary =
+    allSummaries.find((w) => w.slug === slug) ?? toWritingSummary(project);
+
+  // Keep literary writings and the technical archive apart in Prev/Next.
+  const literary = isLiterary(currentSummary.kind);
+  const peerList = allSummaries.filter((w) =>
+    literary ? isLiterary(w.kind) : w.kind === currentSummary.kind,
+  );
+  const currentIndex = peerList.findIndex((w) => w.slug === slug);
+
+  const prevPost = currentIndex > 0 ? peerList[currentIndex - 1] : undefined;
+  const nextPost =
+    currentIndex >= 0 && currentIndex < peerList.length - 1
+      ? peerList[currentIndex + 1]
+      : undefined;
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <SiteHeader />
+      <div className="flex-1">
+        <ReadingRoom
+          post={currentSummary}
+          prevPost={prevPost}
+          nextPost={nextPost}
+          externalUrl={project.url}
+          repository={project.repository}
+        >
+          <Mdx code={project.body.code} />
+        </ReadingRoom>
+      </div>
+      <SiteFooter />
+    </div>
+  );
+}
