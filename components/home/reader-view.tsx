@@ -19,20 +19,9 @@ import { StillLifeArtwork } from '@/components/hero/still-life-artwork';
 import { SaveButton } from '@/components/account/save-button';
 import { SubscribeForm } from '@/components/account/subscribe-form';
 import { useAccount } from '@/components/account/account-provider';
-import {
-  Pagination,
-  pageSlice,
-  useWritingListState,
-  type WritingFilter,
-} from '@/components/editorial/pagination';
-import {
-  formatIndexNumber,
-  isLiterary,
-  latestByDate,
-  kindLabel,
-  shortLang,
-  type WritingSummary,
-} from '@/lib/writings';
+import { useReadingHistory } from '@/components/account/reading-history-provider';
+import { Pagination, pageSlice, useWritingListState, type WritingFilter } from '@/components/editorial/pagination';
+import { formatIndexNumber, isLiterary, latestByDate, kindLabel, shortLang, type WritingSummary } from '@/lib/writings';
 
 type CategoryTab = WritingFilter;
 
@@ -48,13 +37,11 @@ interface ReaderViewProps {
 export function ReaderView({ writings, quotes }: ReaderViewProps): React.JSX.Element {
   const router = useRouter();
   const { email, saved, openSignIn } = useAccount();
+  const { history } = useReadingHistory();
   const { filter: category, page, pickFilter: pickCategory, setPage } = useWritingListState();
   const listTop = useRef<HTMLDivElement>(null);
 
-  const literary = useMemo(
-    () => writings.filter((w) => isLiterary(w.kind)),
-    [writings],
-  );
+  const literary = useMemo(() => writings.filter((w) => isLiterary(w.kind)), [writings]);
 
   const counts = useMemo(
     () => ({
@@ -91,6 +78,13 @@ export function ReaderView({ writings, quotes }: ReaderViewProps): React.JSX.Ele
   };
 
   const latest = latestByDate(literary);
+  const unfinished = literary
+    .filter(({ slug }) => {
+      const entry = history[slug];
+      return entry && entry.progress > 0 && entry.progress < 100;
+    })
+    .sort((a, b) => (history[b.slug]?.updatedAt ?? 0) - (history[a.slug]?.updatedAt ?? 0))
+    .slice(0, 3);
 
   return (
     <main className="editorial-folio mx-auto my-3 sm:my-6 w-[calc(100%-1.25rem)] sm:w-[calc(100%-3rem)] max-w-6xl rounded-2xl px-5 sm:px-10 lg:px-12 pt-8 sm:pt-12 pb-10">
@@ -167,158 +161,173 @@ export function ReaderView({ writings, quotes }: ReaderViewProps): React.JSX.Ele
       </header>
 
       <div className="max-w-3xl">
-
-      {/* Saved for later */}
-      {email && saved.length > 0 ? (
-        <section className="mt-12" aria-labelledby="saved-strip">
-          <div className="mb-3 flex items-baseline justify-between gap-4">
-            <h2
-              id="saved-strip"
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium"
-              style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent-rose)' }}
-            >
-              <Bookmark className="size-4" fill="currentColor" aria-hidden="true" />
-              <span>Favorites · {saved.length}</span>
+        {unfinished.length > 0 ? (
+          <section className="mt-12" aria-labelledby="continue-reading">
+            <h2 id="continue-reading" className="mb-3 text-[13px] font-medium" style={{ color: 'var(--accent-rose)' }}>
+              Continue reading
             </h2>
-            <Link
-              href="/saved"
-              className="text-[13px] hover:text-[var(--ink)]"
-              style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
-            >
-              See all →
-            </Link>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {saved.slice(0, 4).map((p) => (
-              <Link
-                key={p.slug}
-                href={`/blogs/${p.slug}`}
-                className="max-w-full truncate rounded-full border px-3.5 py-1.5 text-sm transition-colors hover:border-[var(--border-strong)] hover:text-[var(--accent-rose)]"
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  borderColor: 'var(--border)',
-                  color: 'var(--ink)',
-                }}
+            <ul className="flex flex-wrap gap-2">
+              {unfinished.map(({ slug, title }) => (
+                <li key={slug} className="max-w-full">
+                  <Link
+                    href={`/blogs/${slug}?resume=1`}
+                    className="inline-block max-w-full truncate rounded-full border px-3.5 py-1.5 text-sm hover:text-[var(--accent-rose)]"
+                    style={{ borderColor: 'var(--border)', fontFamily: 'var(--font-display)' }}
+                  >
+                    {title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {/* Saved for later */}
+        {email && saved.length > 0 ? (
+          <section className="mt-12" aria-labelledby="saved-strip">
+            <div className="mb-3 flex items-baseline justify-between gap-4">
+              <h2
+                id="saved-strip"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium"
+                style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent-rose)' }}
               >
-                {p.title}
-              </Link>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      {email === null ? (
-        <button
-          type="button"
-          onClick={() => {
-            openSignIn();
-          }}
-          className="mt-10 inline-flex items-center gap-2 text-[13px] transition-colors hover:text-[var(--ink)] cursor-pointer"
-          style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
-        >
-          <Bookmark className="size-3.5" aria-hidden="true" />
-          <span>Sign in to keep your favorites</span>
-        </button>
-      ) : null}
-
-      {/* Filters */}
-      <div
-        ref={listTop}
-        id="writings"
-        className="mt-12 flex scroll-mt-28 items-center gap-4 sm:gap-6 border-b"
-        style={{ borderColor: 'var(--border)', fontFamily: 'var(--font-ui)' }}
-      >
-        {(
-          [
-            { id: 'all', label: `All ${String(counts.all)}`, Icon: CompassMossIcon },
-            { id: 'note', label: `Notes ${String(counts.note)}`, Icon: QuillLeafIcon },
-            { id: 'poem', label: `Poems ${String(counts.poem)}`, Icon: VerseSprigIcon },
-          ] as {
-            id: CategoryTab;
-            label: string;
-            Icon: typeof CompassMossIcon;
-          }[]
-        ).map((tab) => {
-          const active = category === tab.id;
-          const TabIcon = tab.Icon;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => {
-                pickCategory(tab.id);
-              }}
-              className="relative inline-flex items-center gap-1.5 pb-3 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer"
-              style={{ color: active ? 'var(--ink)' : 'var(--muted)' }}
-            >
-              <TabIcon className={`size-4 ${active ? 'opacity-100' : 'opacity-65'}`} />
-              <span>{tab.label}</span>
-              {active ? (
-                <span
-                  className="absolute inset-x-0 -bottom-px h-[1.5px]"
-                  style={{ backgroundColor: 'var(--accent-rose)' }}
-                  aria-hidden="true"
-                />
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
-
-      <ul className="divide-y" style={{ borderColor: 'var(--border)' }}>
-        {shown.map((item, idx) => (
-          <li key={item.slug} className="relative" style={{ borderColor: 'var(--border)' }}>
-            <Link href={`/blogs/${item.slug}`} className="group block py-6 pr-10">
-              <div className="flex items-baseline gap-3 min-w-0">
-                <span
-                  className="w-6 shrink-0 text-[13px] tabular-nums"
-                  style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
-                >
-                  {formatIndexNumber(firstIndex + idx)}
-                </span>
-                <h2
-                  className="text-xl sm:text-2xl font-normal truncate transition-colors group-hover:text-[var(--accent-rose)]"
-                  style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
-                  lang={item.lang === 'vi' ? 'vi' : undefined}
-                >
-                  {item.title}
-                </h2>
-                {item.audio ? (
-                  <AudioBreezeIcon
-                    className="size-3.5 shrink-0"
-                    style={{ color: 'var(--accent)' }}
-                    aria-label="Contains audio"
-                  />
-                ) : null}
-              </div>
-              <p
-                className="mt-1 pl-9 text-[13px] tabular-nums"
+                <Bookmark className="size-4" fill="currentColor" aria-hidden="true" />
+                <span>Favorites · {saved.length}</span>
+              </h2>
+              <Link
+                href="/saved"
+                className="text-[13px] hover:text-[var(--ink)]"
                 style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
               >
-                {kindLabel(item.kind)} · {shortLang(item.lang)} ·{' '}
-                {item.readingMinutes} min
-              </p>
-              {item.excerpt ?? item.description ? (
-                <p
-                  className="mt-2 pl-9 text-sm sm:text-base leading-relaxed line-clamp-2"
-                  style={{ fontFamily: 'var(--font-body)', color: 'var(--muted)' }}
+                See all →
+              </Link>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {saved.slice(0, 4).map((p) => (
+                <Link
+                  key={p.slug}
+                  href={`/blogs/${p.slug}`}
+                  className="max-w-full truncate rounded-full border px-3.5 py-1.5 text-sm transition-colors hover:border-[var(--border-strong)] hover:text-[var(--accent-rose)]"
+                  style={{
+                    fontFamily: 'var(--font-display)',
+                    borderColor: 'var(--border)',
+                    color: 'var(--ink)',
+                  }}
                 >
-                  {(item.excerpt ?? item.description).trim().replace(/\n+/g, ' / ')}
-                </p>
-              ) : null}
-            </Link>
-            <SaveButton
-              slug={item.slug}
-              title={item.title}
-              variant="icon"
-              className="absolute right-0 top-6"
-            />
-          </li>
-        ))}
-      </ul>
+                  {p.title}
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
-      <Pagination current={current} pages={pages} onChange={goTo} className="mt-4" />
-      <SubscribeForm className="mt-12" />
+        {email === null ? (
+          <button
+            type="button"
+            onClick={() => {
+              openSignIn();
+            }}
+            className="mt-10 inline-flex items-center gap-2 text-[13px] transition-colors hover:text-[var(--ink)] cursor-pointer"
+            style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
+          >
+            <Bookmark className="size-3.5" aria-hidden="true" />
+            <span>Sign in to keep your favorites</span>
+          </button>
+        ) : null}
+
+        {/* Filters */}
+        <div
+          ref={listTop}
+          id="writings"
+          className="mt-12 flex scroll-mt-28 items-center gap-4 sm:gap-6 border-b"
+          style={{ borderColor: 'var(--border)', fontFamily: 'var(--font-ui)' }}
+        >
+          {(
+            [
+              { id: 'all', label: `All ${String(counts.all)}`, Icon: CompassMossIcon },
+              { id: 'note', label: `Notes ${String(counts.note)}`, Icon: QuillLeafIcon },
+              { id: 'poem', label: `Poems ${String(counts.poem)}`, Icon: VerseSprigIcon },
+            ] as {
+              id: CategoryTab;
+              label: string;
+              Icon: typeof CompassMossIcon;
+            }[]
+          ).map((tab) => {
+            const active = category === tab.id;
+            const TabIcon = tab.Icon;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  pickCategory(tab.id);
+                }}
+                className="relative inline-flex items-center gap-1.5 pb-3 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer"
+                style={{ color: active ? 'var(--ink)' : 'var(--muted)' }}
+              >
+                <TabIcon className={`size-4 ${active ? 'opacity-100' : 'opacity-65'}`} />
+                <span>{tab.label}</span>
+                {active ? (
+                  <span
+                    className="absolute inset-x-0 -bottom-px h-[1.5px]"
+                    style={{ backgroundColor: 'var(--accent-rose)' }}
+                    aria-hidden="true"
+                  />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+
+        <ul className="divide-y" style={{ borderColor: 'var(--border)' }}>
+          {shown.map((item, idx) => (
+            <li key={item.slug} className="relative" style={{ borderColor: 'var(--border)' }}>
+              <Link href={`/blogs/${item.slug}`} className="group block py-6 pr-10">
+                <div className="flex items-baseline gap-3 min-w-0">
+                  <span
+                    className="w-6 shrink-0 text-[13px] tabular-nums"
+                    style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
+                  >
+                    {formatIndexNumber(firstIndex + idx)}
+                  </span>
+                  <h2
+                    className="text-xl sm:text-2xl font-normal truncate transition-colors group-hover:text-[var(--accent-rose)]"
+                    style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+                    lang={item.lang === 'vi' ? 'vi' : undefined}
+                  >
+                    {item.title}
+                  </h2>
+                  {item.audio ? (
+                    <AudioBreezeIcon
+                      className="size-3.5 shrink-0"
+                      style={{ color: 'var(--accent)' }}
+                      aria-label="Contains audio"
+                    />
+                  ) : null}
+                </div>
+                <p
+                  className="mt-1 pl-9 text-[13px] tabular-nums"
+                  style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
+                >
+                  {kindLabel(item.kind)} · {shortLang(item.lang)} · {item.readingMinutes} min
+                  {history[item.slug]?.progress === 100 ? ' · Read' : history[item.slug] ? ' · In progress' : ''}
+                </p>
+                {(item.excerpt ?? item.description) ? (
+                  <p
+                    className="mt-2 pl-9 text-sm sm:text-base leading-relaxed line-clamp-2"
+                    style={{ fontFamily: 'var(--font-body)', color: 'var(--muted)' }}
+                  >
+                    {(item.excerpt ?? item.description).trim().replace(/\n+/g, ' / ')}
+                  </p>
+                ) : null}
+              </Link>
+              <SaveButton slug={item.slug} title={item.title} variant="icon" className="absolute right-0 top-6" />
+            </li>
+          ))}
+        </ul>
+
+        <Pagination current={current} pages={pages} onChange={goTo} className="mt-4" />
+        <SubscribeForm className="mt-12" />
       </div>
     </main>
   );

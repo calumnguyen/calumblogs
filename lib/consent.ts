@@ -1,9 +1,8 @@
 'use client';
 
 /**
- * Cookie choice. Today the site only sets cookies it needs (staying signed
- * in, remembering "what brings you here"), so both answers behave the same.
- * Anything optional added later (analytics…) must check `allowsOptional()`.
+ * Essential cookies remember sign-in and site choices.
+ * Optional browser storage, including guest reading history, checks `allowsOptional()`.
  */
 export type CookieChoice = 'all' | 'essential';
 

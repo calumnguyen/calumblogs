@@ -26,6 +26,7 @@ import { CookieBanner } from "@/components/consent/cookie-banner";
 import { CornerHints } from "@/components/onboarding/corner-hints";
 import { SupportBanner } from "@/components/support/support-banner";
 import { AudienceProvider } from "@/components/audience/audience-provider";
+import { ReadingHistoryProvider } from "@/components/account/reading-history-provider";
 import { AccountProvider } from "@/components/account/account-provider";
 import { BotanicalAtmosphere } from "@/components/botanical/botanical-atmosphere";
 import { AUDIENCE_BOOT_SCRIPT } from "@/lib/audience";
@@ -112,14 +113,16 @@ export default function RootLayout({
         <VariantProvider>
           <AudienceProvider>
             <AccountProvider>
-              <div className="paper-grain" aria-hidden="true" />
-              <BotanicalAtmosphere />
-              <SupportBanner />
-              {children}
-              <VariantSwitcher />
-              <HumanCheck />
-              <CookieBanner />
-              <CornerHints />
+              <ReadingHistoryProvider>
+                <div className="paper-grain" aria-hidden="true" />
+                <BotanicalAtmosphere />
+                <SupportBanner />
+                {children}
+                <VariantSwitcher />
+                <HumanCheck />
+                <CookieBanner />
+                <CornerHints />
+              </ReadingHistoryProvider>
             </AccountProvider>
           </AudienceProvider>
         </VariantProvider>
