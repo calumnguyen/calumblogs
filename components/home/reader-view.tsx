@@ -20,6 +20,7 @@ import { SaveButton } from '@/components/account/save-button';
 import { SubscribeForm } from '@/components/account/subscribe-form';
 import { useAccount } from '@/components/account/account-provider';
 import { useReadingHistory } from '@/components/account/reading-history-provider';
+import { ReadMark } from '@/components/account/read-mark';
 import { Pagination, pageSlice, useWritingListState, type WritingFilter } from '@/components/editorial/pagination';
 import { formatIndexNumber, isLiterary, latestByDate, kindLabel, shortLang, type WritingSummary } from '@/lib/writings';
 
@@ -171,10 +172,16 @@ export function ReaderView({ writings, quotes }: ReaderViewProps): React.JSX.Ele
                 <li key={slug} className="max-w-full">
                   <Link
                     href={`/blogs/${slug}?resume=1`}
-                    className="inline-block max-w-full truncate rounded-full border px-3.5 py-1.5 text-sm hover:text-[var(--accent-rose)]"
+                    className="inline-flex max-w-full items-baseline gap-2 rounded-full border px-3.5 py-1.5 text-sm hover:text-[var(--accent-rose)]"
                     style={{ borderColor: 'var(--border)', fontFamily: 'var(--font-display)' }}
                   >
-                    {title}
+                    <span className="truncate">{title}</span>
+                    <span
+                      className="shrink-0 text-[12px] tabular-nums"
+                      style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
+                    >
+                      {history[slug]?.progress ?? 0}%
+                    </span>
                   </Link>
                 </li>
               ))}
@@ -280,50 +287,59 @@ export function ReaderView({ writings, quotes }: ReaderViewProps): React.JSX.Ele
         </div>
 
         <ul className="divide-y" style={{ borderColor: 'var(--border)' }}>
-          {shown.map((item, idx) => (
-            <li key={item.slug} className="relative" style={{ borderColor: 'var(--border)' }}>
-              <Link href={`/blogs/${item.slug}`} className="group block py-6 pr-10">
-                <div className="flex items-baseline gap-3 min-w-0">
-                  <span
-                    className="w-6 shrink-0 text-[13px] tabular-nums"
+          {shown.map((item, idx) => {
+            const reading = history[item.slug];
+            const read = reading?.progress === 100;
+            return (
+              <li key={item.slug} className="relative" style={{ borderColor: 'var(--border)' }}>
+                <Link
+                  href={reading && !read ? `/blogs/${item.slug}?resume=1` : `/blogs/${item.slug}`}
+                  className="group block py-6 pr-10"
+                >
+                  <div className="flex items-baseline gap-3 min-w-0">
+                    <span
+                      className="w-6 shrink-0 text-[13px] tabular-nums"
+                      style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
+                    >
+                      {formatIndexNumber(firstIndex + idx)}
+                    </span>
+                    <h2
+                      className="text-xl sm:text-2xl font-normal truncate transition-colors group-hover:text-[var(--accent-rose)]"
+                      style={{ fontFamily: 'var(--font-display)', color: read ? 'var(--muted)' : 'var(--ink)' }}
+                      lang={item.lang === 'vi' ? 'vi' : undefined}
+                    >
+                      {item.title}
+                    </h2>
+                    {item.audio ? (
+                      <AudioBreezeIcon
+                        className="size-3.5 shrink-0"
+                        style={{ color: 'var(--accent)' }}
+                        aria-label="Contains audio"
+                      />
+                    ) : null}
+                  </div>
+                  <p
+                    className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-9 text-[13px] tabular-nums"
                     style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
                   >
-                    {formatIndexNumber(firstIndex + idx)}
-                  </span>
-                  <h2
-                    className="text-xl sm:text-2xl font-normal truncate transition-colors group-hover:text-[var(--accent-rose)]"
-                    style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
-                    lang={item.lang === 'vi' ? 'vi' : undefined}
-                  >
-                    {item.title}
-                  </h2>
-                  {item.audio ? (
-                    <AudioBreezeIcon
-                      className="size-3.5 shrink-0"
-                      style={{ color: 'var(--accent)' }}
-                      aria-label="Contains audio"
-                    />
-                  ) : null}
-                </div>
-                <p
-                  className="mt-1 pl-9 text-[13px] tabular-nums"
-                  style={{ fontFamily: 'var(--font-ui)', color: 'var(--muted)' }}
-                >
-                  {kindLabel(item.kind)} · {shortLang(item.lang)} · {item.readingMinutes} min
-                  {history[item.slug]?.progress === 100 ? ' · Read' : history[item.slug] ? ' · In progress' : ''}
-                </p>
-                {(item.excerpt ?? item.description) ? (
-                  <p
-                    className="mt-2 pl-9 text-sm sm:text-base leading-relaxed line-clamp-2"
-                    style={{ fontFamily: 'var(--font-body)', color: 'var(--muted)' }}
-                  >
-                    {(item.excerpt ?? item.description).trim().replace(/\n+/g, ' / ')}
+                    <span>
+                      {kindLabel(item.kind)} · {shortLang(item.lang)} · {item.readingMinutes} min
+                    </span>
+                    <ReadMark entry={reading} />
                   </p>
-                ) : null}
-              </Link>
-              <SaveButton slug={item.slug} title={item.title} variant="icon" className="absolute right-0 top-6" />
-            </li>
-          ))}
+                  {(item.excerpt ?? item.description) ? (
+                    <p
+                      className="mt-2 pl-9 text-sm sm:text-base leading-relaxed line-clamp-2"
+                      style={{ fontFamily: 'var(--font-body)', color: 'var(--muted)' }}
+                    >
+                      {(item.excerpt ?? item.description).trim().replace(/\n+/g, ' / ')}
+                    </p>
+                  ) : null}
+                </Link>
+                <SaveButton slug={item.slug} title={item.title} variant="icon" className="absolute right-0 top-6" />
+              </li>
+            );
+          })}
         </ul>
 
         <Pagination current={current} pages={pages} onChange={goTo} className="mt-4" />

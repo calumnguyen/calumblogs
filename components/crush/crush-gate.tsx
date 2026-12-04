@@ -124,8 +124,12 @@ export function CitySearch({
               id={`${listId}-${String(i)}`}
               role="option"
               aria-selected={i === active}
-              onPointerDown={(e) => {
+              // Keep focus in the input on press, but pick on click: picking on press closed
+              // the list mid-tap, and the tap's click landed on the Back button underneath.
+              onMouseDown={(e) => {
                 e.preventDefault();
+              }}
+              onClick={() => {
                 pick(city);
               }}
               onPointerEnter={() => {
