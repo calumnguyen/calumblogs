@@ -96,6 +96,13 @@ export default makeSource({
 	disableImportAliasWarning: true,
 	mdx: {
 		remarkPlugins: [remarkGfm, remarkBreaks],
+		// The dev JSX runtime is bundled into each document and calls
+		// ReactSharedInternals.getOwner, which production React does not
+		// provide. Essay pages then crash under `next start`.
+		mdxOptions: (options) => {
+			options.development = false;
+			return options;
+		},
 		rehypePlugins: [
 			rehypeSlug,
 			[
