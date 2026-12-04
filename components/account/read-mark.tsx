@@ -6,17 +6,16 @@ import type { ReadingEntry } from '@/lib/reading-history';
 export function ReadMark({
   entry,
   className = '',
+  accent = 'var(--accent-rose)',
 }: {
   entry: ReadingEntry | undefined;
   className?: string;
+  accent?: string;
 }): React.JSX.Element | null {
   if (!entry) return null;
   if (entry.progress >= 100) {
     return (
-      <span
-        className={`inline-flex items-center gap-1 font-medium ${className}`}
-        style={{ color: 'var(--accent-rose)' }}
-      >
+      <span className={`inline-flex items-center gap-1 font-medium ${className}`} style={{ color: accent }}>
         <Check className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
         Read
       </span>
@@ -31,7 +30,7 @@ export function ReadMark({
       >
         <span
           className="absolute inset-y-0 left-0 rounded-full"
-          style={{ width: `${String(entry.progress)}%`, backgroundColor: 'var(--accent-rose)' }}
+          style={{ width: `${String(entry.progress)}%`, backgroundColor: accent }}
         />
       </span>
       {entry.progress}% read

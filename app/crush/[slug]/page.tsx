@@ -16,10 +16,12 @@ export const metadata: Metadata = {
 
 export default async function CrushLetterPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ resume?: string }>;
 }): Promise<React.JSX.Element> {
-  const { slug } = await params;
+  const [{ slug }, { resume }] = await Promise.all([params, searchParams]);
   const viewer = await currentCrushViewer();
   // Strangers get the door, not a hint that this letter exists.
   if (!viewer) redirect('/crush');
@@ -46,6 +48,7 @@ export default async function CrushLetterPage({
           }}
           name={viewer.name}
           preview={viewer.kind === 'author'}
+          resume={resume === '1'}
         />
       </div>
       <SiteFooter />
