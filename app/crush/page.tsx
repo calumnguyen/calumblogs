@@ -38,23 +38,21 @@ async function crushLetters(includeHidden: boolean): Promise<CrushListItem[]> {
 }
 
 export default async function CrushPage(): Promise<React.JSX.Element> {
-  const [email, settings] = await Promise.all([getVisitorEmail(), getCrushSettings()]);
-  const viewer = hasCrushStorage() ? crushViewerFor(email, settings) : null;
+  const [email, settings] = await Promise.all([getVisitorEmail(), getCrushSettings().catch(() => null)]);
+  const viewer = settings && hasCrushStorage() ? crushViewerFor(email, settings) : null;
+  // Keep the entrance available during a storage outage, without showing private content.
+  const letters = viewer ? await crushLetters(viewer.kind === 'author').catch(() => null) : null;
 
   return (
     <div className="min-h-screen flex flex-col">
       <ClaimAudience audience="crush" />
       <SiteHeader />
       <div className="flex-1 flex flex-col">
-        {viewer ? (
-          <CrushRoom
-            name={settings.name}
-            preview={viewer.kind === 'author'}
-            letters={await crushLetters(viewer.kind === 'author')}
-          />
+        {viewer && settings && letters ? (
+          <CrushRoom name={settings.name} preview={viewer.kind === 'author'} letters={letters} />
         ) : (
           <main className="crush-room relative flex flex-1 items-center px-4 py-12 sm:py-20">
-            <CrushGate hint={settings.email ? maskEmail(settings.email) : null} />
+            <CrushGate hint={!viewer && settings?.email ? maskEmail(settings.email) : null} />
           </main>
         )}
       </div>
