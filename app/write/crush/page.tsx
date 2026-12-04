@@ -6,6 +6,8 @@ import { SignInPrompt } from "@/components/write/sign-in-prompt";
 import { authorAccess } from "@/lib/author-gate";
 import { getCrushSettings, hasCrushStorage, listCrushPieces } from "@/lib/crush-store";
 import { getPieceSettings } from "@/lib/piece-settings";
+import { crushReadingKey, type ReadingHistory } from "@/lib/reading-history";
+import { listReading } from "@/lib/reading-store";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +21,8 @@ export default async function AuthorCrushPage(): Promise<React.JSX.Element> {
   let body: React.JSX.Element = <SignInPrompt />;
   if (access === "author") {
     const [settings, pieces, switches] = await Promise.all([getCrushSettings(), listCrushPieces(), getPieceSettings()]);
+    // What the crush has opened, from their own reading history, so Calum can see it here.
+    const theirs: ReadingHistory = settings.email ? await listReading(settings.email).catch(() => ({})) : {};
     body = (
       <CrushManager
         available={hasCrushStorage()}
@@ -29,6 +33,7 @@ export default async function AuthorCrushPage(): Promise<React.JSX.Element> {
           date: p.date,
           hidden: switches.hidden[p.slug] ?? !p.visible,
           featured: switches.featured[p.slug] ?? p.featured,
+          reading: theirs[crushReadingKey(p.slug)] ?? null,
         }))}
       />
     );

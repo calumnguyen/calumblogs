@@ -3,11 +3,12 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight, EyeOff, Heart, PenLine, Plus, Star, Trash2 } from 'lucide-react';
+import { ArrowUpRight, Check, EyeOff, Heart, MailOpen, PenLine, Plus, Star, Trash2 } from 'lucide-react';
 import { useAccount } from '@/components/account/account-provider';
 import { CitySearch } from '@/components/crush/crush-gate';
 import { MONTHS } from '@/lib/crush-shared';
 import type { CrushSettings } from '@/lib/crush-store';
+import type { ReadingEntry } from '@/lib/reading-history';
 import { AuthorHeading, AuthorShell, primaryAction } from './author-shell';
 import { Modal, fieldClass, fieldStyle, iconBtn, labelClass } from './author-modal';
 
@@ -19,6 +20,50 @@ export interface CrushManagerPiece {
   date: string;
   hidden: boolean;
   featured: boolean;
+  /** How far the crush got in it, if they've opened it. */
+  reading: ReadingEntry | null;
+}
+
+function when(ts: number): string {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(new Date(ts));
+}
+
+/** Opened or not, and how far: what the crush has done with one letter. */
+function TheirReading({ entry, name }: { entry: ReadingEntry | null; name: string }): React.JSX.Element {
+  const who = name || 'They';
+  if (!entry) {
+    return (
+      <span className="inline-flex items-center gap-1" style={{ color: 'var(--muted)' }}>
+        Not opened yet
+      </span>
+    );
+  }
+  const read = entry.progress >= 100;
+  return (
+    <span
+      className="inline-flex flex-wrap items-center gap-x-1"
+      style={{ color: read ? '#e0274a' : 'var(--ink-soft)' }}
+    >
+      {read ? (
+        <Check className="size-3" strokeWidth={2.5} aria-hidden="true" />
+      ) : (
+        <MailOpen className="size-3" aria-hidden="true" />
+      )}
+      {read ? `${who} read it` : `${who} opened it · ${String(entry.progress)}% in`}
+      <time
+        dateTime={new Date(entry.updatedAt).toISOString()}
+        style={{ color: 'var(--muted)' }}
+        suppressHydrationWarning
+      >
+        · {when(entry.updatedAt)}
+      </time>
+    </span>
+  );
 }
 
 /** Who the crush corner is for, its three answers, and the pieces in it. */
@@ -37,6 +82,11 @@ export function CrushManager({
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<CrushManagerPiece | null>(null);
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
+  // Only letters they can actually see count toward "read N of M".
+  const visible = pieces.filter((p) => !p.hidden);
+  const visibleCount = visible.length;
+  const readCount = visible.filter((p) => (p.reading?.progress ?? 0) >= 100).length;
+  const openedCount = visible.filter((p) => p.reading && p.reading.progress < 100).length;
 
   const save = async (): Promise<void> => {
     setSaving(true);
@@ -82,7 +132,11 @@ export function CrushManager({
         eyebrow="You know who"
         title="Crush"
         action={
-          <Link href="/write?new=crush" className={primaryAction} style={{ ...ui, backgroundColor: '#e0274a', color: '#fff' }}>
+          <Link
+            href="/write?new=crush"
+            className={primaryAction}
+            style={{ ...ui, backgroundColor: '#e0274a', color: '#fff' }}
+          >
             <Plus className="size-4" aria-hidden="true" />
             New piece
           </Link>
@@ -102,12 +156,20 @@ export function CrushManager({
       </p>
 
       {!available ? (
-        <p role="status" className="border-y py-5 text-sm" style={{ ...ui, color: 'var(--muted)', borderColor: 'var(--border)' }}>
+        <p
+          role="status"
+          className="border-y py-5 text-sm"
+          style={{ ...ui, color: 'var(--muted)', borderColor: 'var(--border)' }}
+        >
           Connect Redis (Vercel KV or Upstash) to set this up.
         </p>
       ) : (
         <>
-          <section aria-labelledby="crush-who" className="rounded-2xl border p-5 sm:p-6" style={{ borderColor: 'var(--border)' }}>
+          <section
+            aria-labelledby="crush-who"
+            className="rounded-2xl border p-5 sm:p-6"
+            style={{ borderColor: 'var(--border)' }}
+          >
             <h2 id="crush-who" className="text-lg" style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>
               Who it’s for
             </h2>
@@ -197,18 +259,39 @@ export function CrushManager({
           </section>
 
           <section aria-labelledby="crush-pieces" className="mt-8">
-            <h2 id="crush-pieces" className="mb-3 text-lg" style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>
-              Pieces for them
-            </h2>
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h2
+                id="crush-pieces"
+                className="text-lg"
+                style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+              >
+                Pieces for them
+              </h2>
+              {visibleCount > 0 ? (
+                <p className="text-[13px]" style={{ ...ui, color: 'var(--ink-soft)' }}>
+                  {initial.name || 'They'}{' '}
+                  {readCount === 0 ? 'hasn’t read any yet' : `has read ${String(readCount)} of ${String(visibleCount)}`}
+                  {openedCount > 0 ? ` · ${String(openedCount)} in progress` : ''}
+                </p>
+              ) : null}
+            </div>
             {pieces.length === 0 ? (
-              <p className="border-y py-6 text-center text-sm" style={{ ...ui, color: 'var(--muted)', borderColor: 'var(--border)' }}>
+              <p
+                className="border-y py-6 text-center text-sm"
+                style={{ ...ui, color: 'var(--muted)', borderColor: 'var(--border)' }}
+              >
                 None yet. Write one and pick “For crush” as the kind.
               </p>
             ) : (
               <ul className="divide-y border-y" style={{ borderColor: 'var(--border)' }}>
                 {pieces.map((p) => (
                   <li key={p.slug} className="flex items-center gap-3 py-3" style={{ borderColor: 'var(--border)' }}>
-                    <Heart className="size-4 shrink-0" style={{ color: '#e0274a' }} fill="currentColor" aria-hidden="true" />
+                    <Heart
+                      className="size-4 shrink-0"
+                      style={{ color: '#e0274a' }}
+                      fill="currentColor"
+                      aria-hidden="true"
+                    />
                     <div className="min-w-0 flex-1">
                       <Link
                         href={`/crush/${p.slug}`}
@@ -229,6 +312,9 @@ export function CrushManager({
                             <EyeOff className="size-3" aria-hidden="true" /> Hidden
                           </span>
                         ) : null}
+                      </p>
+                      <p className="mt-0.5 text-[12px]" style={ui}>
+                        <TheirReading entry={p.reading} name={initial.name} />
                       </p>
                     </div>
                     <Link
@@ -268,7 +354,11 @@ export function CrushManager({
             setDeleting(null);
           }}
         >
-          <h2 id="crush-delete-title" className="pr-10 text-xl" style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>
+          <h2
+            id="crush-delete-title"
+            className="pr-10 text-xl"
+            style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+          >
             Delete “{deleting.title}”?
           </h2>
           <p className="mt-2 text-sm" style={{ ...ui, color: 'var(--muted)' }}>
