@@ -64,17 +64,12 @@ export function cleanCrushSettings(raw: unknown): CrushSettings | null {
 }
 
 export async function getCrushSettings(): Promise<CrushSettings> {
-  try {
-    const config = redisConfig();
-    if (config) {
-      const raw = (await redis(config, ["GET", SETTINGS_KEY])) as string | null;
-      return (raw ? cleanCrushSettings(JSON.parse(raw)) : null) ?? DEFAULT_CRUSH;
-    }
-    return state.mementoCrush ?? DEFAULT_CRUSH;
-  } catch (error) {
-    console.error("[crush] Could not load settings", error);
-    return DEFAULT_CRUSH;
+  const config = redisConfig();
+  if (config) {
+    const raw = (await redis(config, ["GET", SETTINGS_KEY])) as string | null;
+    return (raw ? cleanCrushSettings(JSON.parse(raw)) : null) ?? DEFAULT_CRUSH;
   }
+  return process.env.NODE_ENV === "production" ? DEFAULT_CRUSH : (state.mementoCrush ?? DEFAULT_CRUSH);
 }
 
 export async function saveCrushSettings(settings: CrushSettings): Promise<void> {
@@ -121,44 +116,33 @@ function memoryPieces(): Map<string, CrushPiece> {
   return state.mementoCrushPieces;
 }
 
-/** Every crush piece, newest first. Never throws. */
+/** Every crush piece, newest first. */
 export async function listCrushPieces(): Promise<CrushPiece[]> {
-  try {
-    const config = redisConfig();
-    let list: CrushPiece[];
-    if (config) {
-      const flat = ((await redis(config, ["HGETALL", PIECES_KEY])) as string[] | null) ?? [];
-      list = [];
-      for (let i = 1; i < flat.length; i += 2) {
-        try {
-          list.push(JSON.parse(flat[i] ?? "") as CrushPiece);
-        } catch {
-          // skip a damaged entry
-        }
+  const config = redisConfig();
+  let list: CrushPiece[] = [];
+  if (config) {
+    const flat = ((await redis(config, ["HGETALL", PIECES_KEY])) as string[] | null) ?? [];
+    for (let i = 1; i < flat.length; i += 2) {
+      try {
+        list.push(JSON.parse(flat[i] ?? "") as CrushPiece);
+      } catch {
+        // skip a damaged entry
       }
-    } else {
-      list = [...memoryPieces().values()];
     }
-    return list.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
-  } catch (error) {
-    console.error("[crush] Could not list pieces", error);
-    return [];
+  } else if (process.env.NODE_ENV !== "production") {
+    list = [...memoryPieces().values()];
   }
+  return list.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
 }
 
 export async function getCrushPiece(slug: string): Promise<CrushPiece | null> {
   if (!SLUG.test(slug)) return null;
-  try {
-    const config = redisConfig();
-    if (config) {
-      const raw = (await redis(config, ["HGET", PIECES_KEY, slug])) as string | null;
-      return raw ? (JSON.parse(raw) as CrushPiece) : null;
-    }
-    return memoryPieces().get(slug) ?? null;
-  } catch (error) {
-    console.error("[crush] Could not load piece", error);
-    return null;
+  const config = redisConfig();
+  if (config) {
+    const raw = (await redis(config, ["HGET", PIECES_KEY, slug])) as string | null;
+    return raw ? (JSON.parse(raw) as CrushPiece) : null;
   }
+  return process.env.NODE_ENV === "production" ? null : (memoryPieces().get(slug) ?? null);
 }
 
 export async function saveCrushPiece(piece: CrushPiece): Promise<void> {
@@ -175,5 +159,6 @@ export async function saveCrushPiece(piece: CrushPiece): Promise<void> {
 export async function deleteCrushPiece(slug: string): Promise<boolean> {
   const config = redisConfig();
   if (config) return Number(await redis(config, ["HDEL", PIECES_KEY, slug])) > 0;
+  if (process.env.NODE_ENV === "production") throw new Error("Crush storage is unavailable");
   return memoryPieces().delete(slug);
 }

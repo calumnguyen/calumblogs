@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObject } from "@/lib/request-guards";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { SLUG_PATTERN } from "@/lib/author-draft";
 import {
@@ -32,7 +33,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   let body: { slug?: unknown; mdx?: unknown; overwrite?: unknown };
   try {
-    body = (await request.json()) as typeof body;
+    body = await readJsonObject(request);
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }

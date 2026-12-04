@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
+import { readJsonObject } from "@/lib/request-guards";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { cleanQuotes, getQuotes, hasQuoteStorage, saveQuotes } from "@/lib/quote-store";
 
@@ -19,7 +20,7 @@ export async function PUT(request: Request): Promise<NextResponse> {
   }
   let body: { quotes?: unknown };
   try {
-    body = (await request.json()) as typeof body;
+    body = await readJsonObject(request);
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }

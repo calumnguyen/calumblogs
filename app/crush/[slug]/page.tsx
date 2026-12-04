@@ -1,17 +1,16 @@
-import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
-import { SiteHeader } from "@/components/editorial/site-header";
-import { SiteFooter } from "@/components/editorial/site-footer";
-import { CrushLetter } from "@/components/crush/crush-letter";
-import { crushViewerFor } from "@/lib/crush-access";
-import { getCrushPiece, getCrushSettings } from "@/lib/crush-store";
-import { getPieceSettings } from "@/lib/piece-settings";
-import { getVisitorEmail } from "@/lib/visitor-auth";
+import type { Metadata } from 'next';
+import { notFound, redirect } from 'next/navigation';
+import { SiteHeader } from '@/components/editorial/site-header';
+import { SiteFooter } from '@/components/editorial/site-footer';
+import { CrushLetter } from '@/components/crush/crush-letter';
+import { currentCrushViewer } from '@/lib/crush-access';
+import { getCrushPiece } from '@/lib/crush-store';
+import { readPieceSettings } from '@/lib/piece-settings';
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: "For you",
+  title: 'For you',
   robots: { index: false, follow: false },
 };
 
@@ -21,16 +20,15 @@ export default async function CrushLetterPage({
   params: Promise<{ slug: string }>;
 }): Promise<React.JSX.Element> {
   const { slug } = await params;
-  const [email, settings] = await Promise.all([getVisitorEmail(), getCrushSettings()]);
-  const viewer = crushViewerFor(email, settings);
+  const viewer = await currentCrushViewer();
   // Strangers get the door, not a hint that this letter exists.
-  if (!viewer) redirect("/crush");
+  if (!viewer) redirect('/crush');
 
-  const [piece, switches] = await Promise.all([getCrushPiece(slug), getPieceSettings()]);
+  const [piece, switches] = await Promise.all([getCrushPiece(slug), readPieceSettings()]);
   if (!piece) notFound();
   const hiddenSwitch = switches.hidden[piece.slug];
   const hidden = hiddenSwitch ?? !piece.visible;
-  if (hidden && viewer.kind !== "author") notFound();
+  if (hidden && viewer.kind !== 'author') notFound();
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -46,8 +44,8 @@ export default async function CrushLetterPage({
             align: piece.align,
             hidden,
           }}
-          name={settings.name}
-          preview={viewer.kind === "author"}
+          name={viewer.name}
+          preview={viewer.kind === 'author'}
         />
       </div>
       <SiteFooter />

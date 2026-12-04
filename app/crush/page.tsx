@@ -1,25 +1,25 @@
-import type { Metadata } from "next";
-import { ClaimAudience } from "@/components/audience/audience-provider";
-import { SiteHeader } from "@/components/editorial/site-header";
-import { SiteFooter } from "@/components/editorial/site-footer";
-import { CrushGate } from "@/components/crush/crush-gate";
-import { CrushRoom, type CrushListItem } from "@/components/crush/crush-room";
-import { crushViewerFor, maskEmail } from "@/lib/crush-access";
-import { getCrushSettings, listCrushPieces } from "@/lib/crush-store";
-import { getPieceSettings, orderPieces } from "@/lib/piece-settings";
-import { getVisitorEmail } from "@/lib/visitor-auth";
+import type { Metadata } from 'next';
+import { ClaimAudience } from '@/components/audience/audience-provider';
+import { SiteHeader } from '@/components/editorial/site-header';
+import { SiteFooter } from '@/components/editorial/site-footer';
+import { CrushGate } from '@/components/crush/crush-gate';
+import { CrushRoom, type CrushListItem } from '@/components/crush/crush-room';
+import { crushViewerFor, maskEmail } from '@/lib/crush-access';
+import { getCrushSettings, hasCrushStorage, listCrushPieces } from '@/lib/crush-store';
+import { orderPieces, readPieceSettings } from '@/lib/piece-settings';
+import { getVisitorEmail } from '@/lib/visitor-auth';
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: "For you",
-  description: "You know who you are.",
+  title: 'For you',
+  description: 'You know who you are.',
   robots: { index: false, follow: false },
 };
 
 /** Crush pieces with the author's quick switches applied, in site order. */
 async function crushLetters(includeHidden: boolean): Promise<CrushListItem[]> {
-  const [pieces, settings] = await Promise.all([listCrushPieces(), getPieceSettings()]);
+  const [pieces, settings] = await Promise.all([listCrushPieces(), readPieceSettings()]);
   const items = pieces.map((p) => {
     const hiddenSwitch = settings.hidden[p.slug];
     return {
@@ -39,7 +39,7 @@ async function crushLetters(includeHidden: boolean): Promise<CrushListItem[]> {
 
 export default async function CrushPage(): Promise<React.JSX.Element> {
   const [email, settings] = await Promise.all([getVisitorEmail(), getCrushSettings()]);
-  const viewer = crushViewerFor(email, settings);
+  const viewer = hasCrushStorage() ? crushViewerFor(email, settings) : null;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -49,8 +49,8 @@ export default async function CrushPage(): Promise<React.JSX.Element> {
         {viewer ? (
           <CrushRoom
             name={settings.name}
-            preview={viewer.kind === "author"}
-            letters={await crushLetters(viewer.kind === "author")}
+            preview={viewer.kind === 'author'}
+            letters={await crushLetters(viewer.kind === 'author')}
           />
         ) : (
           <main className="crush-room relative flex flex-1 items-center px-4 py-12 sm:py-20">

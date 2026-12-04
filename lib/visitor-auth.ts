@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { authSecret } from "@/lib/secret";
 
 /**
  * Passwordless "magic key" sign-in for visitors (readers, recruiters).
@@ -13,16 +14,8 @@ export const VISITOR_COOKIE_NAME = "calum_visitor_session";
 export const MAGIC_TTL_MS = 15 * 60 * 1000;
 export const SESSION_TTL_S = 60 * 60 * 24 * 30;
 
-function getSecret(): string {
-  return (
-    process.env.AUTH_SECRET ??
-    process.env.ADMIN_WRITE_PASSWORD ??
-    "memento-mori-dev-secret"
-  );
-}
-
 function hmac(purpose: string, data: string): string {
-  return createHmac("sha256", getSecret())
+  return createHmac("sha256", authSecret())
     .update(`${purpose}:${data}`)
     .digest("base64url");
 }
@@ -76,7 +69,7 @@ function readChallenge(challenge: string): ChallengePayload | null {
 }
 
 function codeFor(challenge: string): string {
-  const digest = createHmac("sha256", getSecret())
+  const digest = createHmac("sha256", authSecret())
     .update(`code:${challenge}`)
     .digest();
   return String(digest.readUInt32BE(0) % 1_000_000).padStart(6, "0");

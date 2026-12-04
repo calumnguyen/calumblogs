@@ -12,12 +12,19 @@ interface MailInput {
 }
 
 export function isMailConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY);
+  return Boolean(process.env.RESEND_API_KEY && mailFrom());
+}
+
+export function mailFrom(): string | undefined {
+  const from = process.env.MAIL_FROM?.trim();
+  if (from) return from;
+  return process.env.NODE_ENV === "production" ? undefined : "memento-mori <onboarding@resend.dev>";
 }
 
 export async function sendMail(input: MailInput): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
-  if (!key) return false;
+  const from = mailFrom();
+  if (!key || !from) return false;
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -26,7 +33,7 @@ export async function sendMail(input: MailInput): Promise<boolean> {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: process.env.MAIL_FROM ?? "memento-mori <onboarding@resend.dev>",
+      from,
       to: [input.to],
       subject: input.subject,
       text: input.text,
@@ -36,7 +43,7 @@ export async function sendMail(input: MailInput): Promise<boolean> {
   });
 
   if (!res.ok) {
-    console.error("[mailer] Resend error", res.status, await res.text());
+    console.error("[mailer] Resend error", res.status);
     return false;
   }
   return true;
@@ -56,5 +63,5 @@ export function escapeHtml(value: string): string {
  * MAGIC_LINK_PREVIEW=off once RESEND_API_KEY is set (it's ignored then anyway).
  */
 export function isPreviewAllowed(): boolean {
-  return !isMailConfigured() && process.env.MAGIC_LINK_PREVIEW !== "off";
+  return process.env.NODE_ENV !== "production" && !isMailConfigured() && process.env.MAGIC_LINK_PREVIEW !== "off";
 }

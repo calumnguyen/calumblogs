@@ -18,6 +18,12 @@ export function redisConfig(): RedisConfig | null {
   return { url: url.replace(/\/+$/, ""), token };
 }
 
+export function redisWithDevFallback(): RedisConfig | null {
+  const config = redisConfig();
+  if (!config && process.env.NODE_ENV === "production") throw new Error("Redis storage is unavailable");
+  return config;
+}
+
 export async function redis(cfg: RedisConfig, command: (string | number)[]): Promise<unknown> {
   const res = await fetch(cfg.url, {
     method: "POST",
@@ -26,6 +32,6 @@ export async function redis(cfg: RedisConfig, command: (string | number)[]): Pro
     cache: "no-store",
   });
   const data = (await res.json()) as { result?: unknown; error?: string };
-  if (!res.ok || data.error) throw new Error(`Redis ${String(command[0])} failed: ${data.error ?? String(res.status)}`);
+  if (!res.ok || data.error) throw new Error(`Redis ${String(command[0])} failed (${String(res.status)})`);
   return data.result;
 }

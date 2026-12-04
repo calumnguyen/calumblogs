@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonObject } from "@/lib/request-guards";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { deleteMessage, updateMessage } from "@/lib/inbox-store";
 
@@ -16,7 +17,7 @@ export async function PATCH(request: Request, { params }: Ctx): Promise<NextResp
   const { id } = await params;
   let body: { read?: unknown; archived?: unknown };
   try {
-    body = (await request.json()) as typeof body;
+    body = await readJsonObject(request);
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
