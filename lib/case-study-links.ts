@@ -14,6 +14,8 @@ export interface CaseStudySummary {
   year: string;
   minutes: number;
   url?: string;
+  /** Pinned to the top of the list. */
+  featured?: boolean;
 }
 
 export function caseStudyHref(slug: string): string {

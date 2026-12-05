@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { FeaturedMark } from '@/components/editorial/featured-mark';
 import { caseStudyHref, type CaseStudySummary } from '@/lib/case-study-links';
 
 interface CaseStudyListProps {
@@ -53,6 +54,7 @@ export function CaseStudyList({ items, exclude }: CaseStudyListProps): React.JSX
               >
                 {c.year ? `${c.year} · ` : ''}
                 {c.minutes} min read
+                {c.featured ? <FeaturedMark className="ml-3 align-[-1px]" /> : null}
               </span>
             </span>
             <span

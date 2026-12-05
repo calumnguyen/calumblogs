@@ -577,7 +577,7 @@ export function DraftEditor({
                 update({ featured: v });
               }}
               label="Featured"
-              hint="Gets the spotlight on the home page"
+              hint="Pinned to the top of its list, with a Featured mark"
             />
           </div>
         ) : null}

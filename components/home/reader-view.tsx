@@ -21,6 +21,7 @@ import { SubscribeForm } from '@/components/account/subscribe-form';
 import { useAccount } from '@/components/account/account-provider';
 import { useReadingHistory } from '@/components/account/reading-history-provider';
 import { ReadMark } from '@/components/account/read-mark';
+import { FeaturedMark } from '@/components/editorial/featured-mark';
 import { Pagination, pageSlice, useWritingListState, type WritingFilter } from '@/components/editorial/pagination';
 import { formatIndexNumber, isLiterary, latestByDate, kindLabel, shortLang, type WritingSummary } from '@/lib/writings';
 
@@ -325,7 +326,8 @@ export function ReaderView({ writings, quotes }: ReaderViewProps): React.JSX.Ele
                     <span>
                       {kindLabel(item.kind)} · {shortLang(item.lang)} · {item.readingMinutes} min
                     </span>
-                    <ReadMark entry={reading} />
+                    {item.featured ? <FeaturedMark /> : null}
+                  <ReadMark entry={reading} />
                   </p>
                   {(item.excerpt ?? item.description) ? (
                     <p

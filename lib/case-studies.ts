@@ -43,7 +43,7 @@ export function allCaseStudies(settings: PieceSettings = EMPTY_SETTINGS): CaseSt
       .filter((p) => isCaseStudy(p, settings))
       .map((p) => ({ ...toSummary(p), featured: featured.has(p.slug) })),
     settings,
-  ).map(({ featured: _featured, ...summary }) => summary);
+  );
 }
 
 export function findCaseStudy(
