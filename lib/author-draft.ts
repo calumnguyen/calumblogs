@@ -111,8 +111,16 @@ export function draftSlug(d: AuthorDraft): string {
   );
 }
 
+/** The toolbar's tags (<u>, <mark>, <Big>, <Center>, <Space />…), which a plain-text description shouldn't show. */
+const FORMAT_TAG = /<\/?(?:u|mark|Big|Small|Center|Right)>|<Space\s*\/>/g;
+
 export function firstLine(body: string): string {
-  return body.split('\n').find((l) => l.trim().length > 0)?.trim() ?? '';
+  return (
+    body
+      .split('\n')
+      .map((l) => l.replace(FORMAT_TAG, '').trim())
+      .find((l) => l.length > 0) ?? ''
+  );
 }
 
 export function draftDescription(d: AuthorDraft): string {
@@ -121,7 +129,7 @@ export function draftDescription(d: AuthorDraft): string {
 }
 
 export function countWords(text: string): number {
-  return text.trim().split(/\s+/).filter(Boolean).length;
+  return text.replace(FORMAT_TAG, ' ').trim().split(/\s+/).filter(Boolean).length;
 }
 
 export function readingMinutes(words: number): number {

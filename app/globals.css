@@ -695,3 +695,36 @@ main:focus {
     100% { translate: 0 0; }
   }
 }
+
+/* Formatting from the editor's toolbar (see Big / Small / Center / Right / Space in app/components/mdx.tsx). */
+.mdx u {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+.mdx mark {
+  background-color: color-mix(in srgb, var(--accent-amber) 34%, transparent);
+  color: inherit;
+  border-radius: 0.2em;
+  padding: 0.02em 0.18em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.mdx-big {
+  font-size: 1.32em;
+  line-height: 1.5;
+}
+.mdx-small {
+  font-size: 0.84em;
+  color: var(--muted);
+}
+/* On a line of its own, sized text is its own paragraph. */
+.mdx > .mdx-size {
+  display: block;
+}
+.mdx > .mdx-size:not(:first-child),
+.mdx-align:not(:first-child) {
+  margin-top: 1.5rem;
+}
+.mdx-space {
+  height: 2.25rem;
+}

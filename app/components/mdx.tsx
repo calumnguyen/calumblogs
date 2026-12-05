@@ -76,6 +76,32 @@ function Signature({
   );
 }
 
+/*
+ * Formatting the editor's toolbar writes as tags, so it reads the same here,
+ * in the editor's Preview and in crush letters (components/write/markdown-preview).
+ * Big / Small work mid-sentence; on a line of their own they become a block (globals.css).
+ */
+function Big({ children }: { children?: React.ReactNode }): React.JSX.Element {
+  return <span className="mdx-size mdx-big">{children}</span>;
+}
+
+function Small({ children }: { children?: React.ReactNode }): React.JSX.Element {
+  return <span className="mdx-size mdx-small">{children}</span>;
+}
+
+function Center({ children }: { children?: React.ReactNode }): React.JSX.Element {
+  return <div className="mdx-align text-center">{children}</div>;
+}
+
+function Right({ children }: { children?: React.ReactNode }): React.JSX.Element {
+  return <div className="mdx-align text-right">{children}</div>;
+}
+
+/** Extra room, say between stanzas. */
+function Space(): React.JSX.Element {
+  return <div className="mdx-space" aria-hidden="true" />;
+}
+
 /** True when the link's children include text or an image with alt text. */
 function hasReadableText(node: React.ReactNode): boolean {
   if (typeof node === "string") return node.trim().length > 0;
@@ -290,6 +316,11 @@ const components = {
   Stanza,
   Whisper,
   Signature,
+  Big,
+  Small,
+  Center,
+  Right,
+  Space,
 };
 
 /** The same elements, for previews that render Markdown without MDX. */

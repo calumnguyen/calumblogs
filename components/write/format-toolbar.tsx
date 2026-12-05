@@ -2,8 +2,13 @@
 
 import React, { useEffect, useSyncExternalStore } from 'react';
 import {
+  AArrowDown,
+  AArrowUp,
+  AlignCenter,
+  AlignRight,
   Bold,
   Heading2,
+  Highlighter,
   Heading3,
   Italic,
   Link2,
@@ -11,7 +16,9 @@ import {
   ListOrdered,
   Minus,
   Quote,
+  Space,
   Strikethrough,
+  Underline,
 } from 'lucide-react';
 
 /*
@@ -37,24 +44,100 @@ function replaceRange(el: HTMLTextAreaElement, start: number, end: number, text:
   el.setSelectionRange(selStart, selEnd);
 }
 
-/** **bold**, *italic*, ~~strike~~: wraps the selection, or unwraps it. */
-function toggleWrap(el: HTMLTextAreaElement, mark: string, placeholder: string): void {
+/** **bold**, *italic*, <u>underline</u>…: wraps the selection, or unwraps it. */
+function toggleWrap(el: HTMLTextAreaElement, open: string, placeholder: string, close = open): void {
   const { selectionStart: start, selectionEnd: end, value } = el;
   const selected = value.slice(start, end);
-  const n = mark.length;
+  const a = open.length;
+  const b = close.length;
   // Already wrapped (marks just outside the selection)? Unwrap.
-  if (value.slice(start - n, start) === mark && value.slice(end, end + n) === mark) {
-    replaceRange(el, start - n, end + n, selected, start - n, end - n);
+  if (value.slice(start - a, start) === open && value.slice(end, end + b) === close) {
+    replaceRange(el, start - a, end + b, selected, start - a, end - a);
     return;
   }
   // Selection includes the marks? Unwrap.
-  if (selected.length >= n * 2 && selected.startsWith(mark) && selected.endsWith(mark)) {
-    const inner = selected.slice(n, -n);
+  if (selected.length >= a + b && selected.startsWith(open) && selected.endsWith(close)) {
+    const inner = selected.slice(a, -b);
     replaceRange(el, start, end, inner, start, start + inner.length);
     return;
   }
   const inner = selected || placeholder;
-  replaceRange(el, start, end, `${mark}${inner}${mark}`, start + n, start + n + inner.length);
+  replaceRange(el, start, end, `${open}${inner}${close}`, start + a, start + a + inner.length);
+}
+
+/** <Big>…</Big> or <Small>…</Small>, swapping one for the other. */
+function toggleSize(el: HTMLTextAreaElement, size: 'Big' | 'Small'): void {
+  const other = size === 'Big' ? 'Small' : 'Big';
+  const { selectionStart: start, selectionEnd: end, value } = el;
+  const o = `<${other}>`;
+  const c = `</${other}>`;
+  if (value.slice(start - o.length, start) === o && value.slice(end, end + c.length) === c) {
+    const selected = value.slice(start, end);
+    const text = `<${size}>${selected}</${size}>`;
+    const from = start - o.length;
+    replaceRange(el, from, end + c.length, text, from + size.length + 2, from + size.length + 2 + selected.length);
+    return;
+  }
+  toggleWrap(el, `<${size}>`, size === 'Big' ? 'larger text' : 'smaller text', `</${size}>`);
+}
+
+/** Blank lines before and after a block, so the site reads it as its own block. */
+function padBlock(value: string, start: number, end: number): { lead: string; trail: string } {
+  const before = value.slice(0, start);
+  const after = value.slice(end);
+  return {
+    lead: before === '' || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n',
+    trail: after === '' || after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n',
+  };
+}
+
+/**
+ * Centers or right-aligns the selected lines: <Center>one line</Center>, or
+ * <Center> … </Center> around several. Again on the same lines undoes it;
+ * the other alignment swaps.
+ */
+function toggleAlign(el: HTMLTextAreaElement, name: 'Center' | 'Right'): void {
+  const { selectionStart, selectionEnd, value } = el;
+  const lineStart = value.lastIndexOf('\n', selectionStart - 1) + 1;
+  const nextBreak = value.indexOf('\n', selectionEnd);
+  const lineEnd = nextBreak === -1 ? value.length : nextBreak;
+  const chunk = value.slice(lineStart, lineEnd);
+  const wrapped = (inner: string, multi: boolean): string =>
+    multi ? `<${name}>\n${inner}\n</${name}>` : `<${name}>${inner}</${name}>`;
+  const put = (from: number, to: number, text: string): void => {
+    replaceRange(el, from, to, text, from, from + text.length);
+  };
+
+  const one = /^<(Center|Right)>(.*)<\/\1>$/.exec(chunk);
+  if (one) {
+    put(lineStart, lineEnd, one[1] === name ? (one[2] ?? '') : wrapped(one[2] ?? '', false));
+    return;
+  }
+  const many = /^<(Center|Right)>\n([\s\S]*)\n<\/\1>$/.exec(chunk);
+  if (many) {
+    put(lineStart, lineEnd, many[1] === name ? (many[2] ?? '') : wrapped(many[2] ?? '', true));
+    return;
+  }
+  // The selected lines sit between an opening and a closing tag line.
+  if (lineStart > 0 && nextBreak !== -1) {
+    const prevStart = value.lastIndexOf('\n', lineStart - 2) + 1;
+    const prevLine = value.slice(prevStart, lineStart - 1);
+    const afterEnd = value.indexOf('\n', lineEnd + 1);
+    const nextEnd = afterEnd === -1 ? value.length : afterEnd;
+    const nextLine = value.slice(lineEnd + 1, nextEnd);
+    const opened = /^<(Center|Right)>$/.exec(prevLine);
+    if (opened && nextLine === `</${opened[1] ?? ''}>`) {
+      put(prevStart, nextEnd, opened[1] === name ? chunk : wrapped(chunk, true));
+      return;
+    }
+  }
+
+  const multi = chunk.includes('\n');
+  const inner = chunk.trim() ? chunk : name === 'Center' ? 'centered text' : 'text on the right';
+  const { lead, trail } = padBlock(value, lineStart, lineEnd);
+  const text = wrapped(inner, multi);
+  const at = lineStart + lead.length;
+  replaceRange(el, lineStart, lineEnd, `${lead}${text}${trail}`, at, at + text.length);
 }
 
 /** Line prefixes (headings, quote, lists): toggles them on every selected line. */
@@ -109,6 +192,14 @@ function insertLink(el: HTMLTextAreaElement): void {
   }
 }
 
+/** Extra room (say, between stanzas) on its own line. */
+function insertSpace(el: HTMLTextAreaElement): void {
+  const { selectionStart: start, selectionEnd: end, value } = el;
+  const { lead, trail } = padBlock(value, start, end);
+  const text = `${lead}<Space />${trail || '\n\n'}`;
+  replaceRange(el, start, end, text, start + text.length, start + text.length);
+}
+
 /** A divider on its own line, with blank lines around it. */
 function insertDivider(el: HTMLTextAreaElement): void {
   const { selectionStart: start, selectionEnd: end, value } = el;
@@ -128,17 +219,25 @@ interface Tool {
 const TOOLS: (Tool | 'sep')[] = [
   { label: 'Bold', shortcut: 'B', Icon: Bold, run: (el) => { toggleWrap(el, '**', 'bold text'); } },
   { label: 'Italic', shortcut: 'I', Icon: Italic, run: (el) => { toggleWrap(el, '*', 'italic text'); } },
+  { label: 'Underline', shortcut: 'U', Icon: Underline, run: (el) => { toggleWrap(el, '<u>', 'underlined', '</u>'); } },
   { label: 'Strikethrough', Icon: Strikethrough, run: (el) => { toggleWrap(el, '~~', 'crossed out'); } },
+  { label: 'Highlight', Icon: Highlighter, run: (el) => { toggleWrap(el, '<mark>', 'highlighted', '</mark>'); } },
   'sep',
   { label: 'Heading', Icon: Heading2, run: (el) => { toggleLines(el, 'h2'); } },
   { label: 'Subheading', Icon: Heading3, run: (el) => { toggleLines(el, 'h3'); } },
-  { label: 'Quote', Icon: Quote, run: (el) => { toggleLines(el, 'quote'); } },
+  { label: 'Larger text', Icon: AArrowUp, run: (el) => { toggleSize(el, 'Big'); } },
+  { label: 'Smaller text', Icon: AArrowDown, run: (el) => { toggleSize(el, 'Small'); } },
   'sep',
+  { label: 'Quote', Icon: Quote, run: (el) => { toggleLines(el, 'quote'); } },
   { label: 'Bulleted list', Icon: List, run: (el) => { toggleLines(el, 'bullet'); } },
   { label: 'Numbered list', Icon: ListOrdered, run: (el) => { toggleLines(el, 'number'); } },
   'sep',
+  { label: 'Center these lines', Icon: AlignCenter, run: (el) => { toggleAlign(el, 'Center'); } },
+  { label: 'Align these lines right', Icon: AlignRight, run: (el) => { toggleAlign(el, 'Right'); } },
+  'sep',
   { label: 'Link', shortcut: 'K', Icon: Link2, run: insertLink },
   { label: 'Divider', Icon: Minus, run: insertDivider },
+  { label: 'Extra space', Icon: Space, run: insertSpace },
 ];
 
 const noop = (): (() => void) => () => undefined;
@@ -175,7 +274,7 @@ export function FormatToolbar({ area }: { area: Area }): React.JSX.Element {
     <div
       role="toolbar"
       aria-label="Formatting"
-      className="sticky top-0 z-20 -mx-5 -mt-6 mb-4 flex rounded-t-xl sm:-mt-10 items-center gap-0.5 overflow-x-auto border-b px-3 py-1.5 backdrop-blur-md sm:-mx-10 sm:px-8 [scrollbar-width:none]"
+      className="sticky top-0 z-20 -mx-5 -mt-6 mb-4 flex rounded-t-xl sm:-mt-10 items-center gap-0.5 overflow-x-auto border-b px-3 py-1.5 backdrop-blur-md sm:-mx-10 sm:flex-wrap sm:overflow-visible sm:px-8 [scrollbar-width:none]"
       style={{ borderColor: 'var(--border)', backgroundColor: 'color-mix(in srgb, var(--surface) 88%, transparent)' }}
     >
       {TOOLS.map((tool, i) =>

@@ -5,12 +5,22 @@ import { mdxComponents as C } from '@/app/components/mdx';
  * A small, safe Markdown renderer for the editor's Preview. It covers what the
  * formatting toolbar writes (and what the site's MDX shows the same way):
  * headings, quotes, lists, dividers, bold, italic, strikethrough, code and
- * links. Single line breaks stay line breaks, like the site (remark-breaks).
- * It builds React elements only, never raw HTML.
+ * links, plus the toolbar's tags: <u>, <mark>, <Big>, <Small>, <Center>,
+ * <Right> and <Space />. Single line breaks stay line breaks, like the site
+ * (remark-breaks). It builds React elements only, never raw HTML: any other
+ * tag is shown as plain text.
  */
 
 const INLINE =
-  /(\*\*(.+?)\*\*|__(.+?)__|~~(.+?)~~|\*(?!\s)(.+?)\*|_(?!\s)(.+?)_|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\))/;
+  /(<(u|mark|Big|Small)>(.+?)<\/\2>|\*\*(.+?)\*\*|__(.+?)__|~~(.+?)~~|\*(?!\s)(.+?)\*|_(?!\s)(.+?)_|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\))/;
+
+/** The inline tags, rendered with the site's own pieces so they look the same. */
+const TAGS: Record<string, (children: React.ReactNode, key: string) => React.ReactNode> = {
+  u: (children, key) => <u key={key}>{children}</u>,
+  mark: (children, key) => <mark key={key}>{children}</mark>,
+  Big: (children, key) => <C.Big key={key}>{children}</C.Big>,
+  Small: (children, key) => <C.Small key={key}>{children}</C.Small>,
+};
 
 function safeHref(url: string): string | null {
   return /^(https?:\/\/|mailto:|\/|#)/i.test(url) ? url : null;
@@ -28,8 +38,10 @@ function inline(text: string, key = 'i'): React.ReactNode[] {
     }
     if (m.index > 0) out.push(rest.slice(0, m.index));
     const k = `${key}-${String(n++)}`;
-    const [whole, , bold, bold2, strike, em, em2, code, label, url] = m;
-    if (bold ?? bold2) out.push(<strong key={k}>{inline(bold ?? bold2 ?? '', k)}</strong>);
+    const [whole, , tag, tagged, bold, bold2, strike, em, em2, code, label, url] = m;
+    const render = tag ? TAGS[tag] : undefined;
+    if (render) out.push(render(inline(tagged ?? '', k), k));
+    else if (bold ?? bold2) out.push(<strong key={k}>{inline(bold ?? bold2 ?? '', k)}</strong>);
     else if (strike) out.push(<del key={k}>{inline(strike, k)}</del>);
     else if (em ?? em2) out.push(<em key={k}>{inline(em ?? em2 ?? '', k)}</em>);
     else if (code) out.push(<C.code key={k}>{code}</C.code>);
@@ -63,6 +75,9 @@ const RULE = /^\s*([-*_])(\s*\1){2,}\s*$/;
 const QUOTE = /^>\s?(.*)$/;
 const BULLET = /^\s*[-*+]\s+(.*)$/;
 const NUMBER = /^\s*(\d+)[.)]\s+(.*)$/;
+const SPACE = /^\s*<Space\s*\/>\s*$/;
+const ALIGN_LINE = /^\s*<(Center|Right)>(.*)<\/\1>\s*$/;
+const ALIGN_OPEN = /^\s*<(Center|Right)>\s*$/;
 
 function blocks(src: string, key = 'b'): React.ReactNode[] {
   const all = src.replace(/\r\n?/g, '\n').split('\n');
@@ -78,9 +93,35 @@ function blocks(src: string, key = 'b'): React.ReactNode[] {
   while (i < all.length) {
     const line = all[i] ?? '';
     const heading = HEADING.exec(line);
+    const alignLine = ALIGN_LINE.exec(line);
+    const alignOpen = ALIGN_OPEN.exec(line);
     if (line.trim() === '') {
       flush();
       i += 1;
+    } else if (SPACE.test(line)) {
+      flush();
+      out.push(<C.Space key={k()} />);
+      i += 1;
+    } else if (alignLine) {
+      flush();
+      const Align = alignLine[1] === 'Right' ? C.Right : C.Center;
+      out.push(<Align key={k()}>{inline(alignLine[2] ?? '', k())}</Align>);
+      i += 1;
+    } else if (alignOpen) {
+      // <Center> … </Center> over several lines: everything inside, aligned.
+      const name = alignOpen[1];
+      const close = new RegExp(`^\\s*</${name ?? ''}>\\s*$`);
+      const end = all.findIndex((l, j) => j > i && close.test(l));
+      if (end === -1) {
+        para.push(line);
+        i += 1;
+      } else {
+        flush();
+        const at = k();
+        const Align = name === 'Right' ? C.Right : C.Center;
+        out.push(<Align key={at}>{blocks(all.slice(i + 1, end).join('\n'), at)}</Align>);
+        i = end + 1;
+      }
     } else if (heading) {
       flush();
       const level = heading[1]?.length ?? 2;
