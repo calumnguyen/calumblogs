@@ -62,6 +62,20 @@ export async function savePieceSettings(settings: PieceSettings): Promise<void> 
   }
 }
 
+/** A deleted piece leaves no switches behind, so a new piece with its name starts clean. */
+export async function forgetPieceSwitches(slug: string): Promise<void> {
+  if (!hasPieceStorage()) return;
+  try {
+    const current = await readPieceSettings();
+    if (!(slug in current.featured) && !(slug in current.hidden) && !current.order.includes(slug)) return;
+    const { [slug]: _featured, ...featured } = current.featured;
+    const { [slug]: _hidden, ...hidden } = current.hidden;
+    await savePieceSettings({ featured, hidden, order: current.order.filter((s) => s !== slug) });
+  } catch (error) {
+    console.error("[pieces] Could not clear switches for a deleted piece", error);
+  }
+}
+
 export function isVisible(p: Pick<Project, "slug" | "published">, s: PieceSettings): boolean {
   const hidden = s.hidden[p.slug];
   return hidden === undefined ? p.published !== false : !hidden;

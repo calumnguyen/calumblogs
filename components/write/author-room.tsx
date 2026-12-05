@@ -12,6 +12,7 @@ import {
   Plus,
   Search,
   Star,
+  Trash2,
 } from 'lucide-react';
 import { useAccount } from '@/components/account/account-provider';
 import {
@@ -29,6 +30,7 @@ import { orderPieces, type PieceSettings } from '@/lib/piece-order';
 import { latestByDate } from '@/lib/writings';
 import { DraftEditor, type PublishInfo } from './draft-editor';
 import { useDrafts } from './use-drafts';
+import { Modal } from './author-modal';
 import { AuthorHeading, AuthorShell, primaryAction } from './author-shell';
 
 type Tab = 'write' | 'drafts' | 'library';
@@ -80,6 +82,10 @@ export function AuthorRoom({ posts, publishing, settings, switchesAvailable }: A
   const [filter, setFilter] = useState<LibraryFilter>('all');
   const [loadingSlug, setLoadingSlug] = useState<string | null>(null);
   const [switches, setSwitches] = useState<PieceSettings>(settings);
+  // Deleting: the piece being asked about, and pieces already deleted this visit.
+  const [deleting, setDeleting] = useState<AuthorPost | null>(null);
+  const [removing, setRemoving] = useState(false);
+  const [gone, setGone] = useState<ReadonlySet<string>>(() => new Set());
 
   // Greeting depends on the visitor's clock, so set it after hydration.
   // A link like /write?tab=drafts opens straight on that tab.
@@ -102,7 +108,9 @@ export function AuthorRoom({ posts, publishing, settings, switchesAvailable }: A
   const pieces = useMemo(
     () =>
       orderPieces(
-        posts.map((p) => {
+        posts
+          .filter((p) => !gone.has(p.slug))
+          .map((p) => {
           const hidden = switches.hidden[p.slug];
           return {
             ...p,
@@ -112,7 +120,7 @@ export function AuthorRoom({ posts, publishing, settings, switchesAvailable }: A
         }),
         switches,
       ),
-    [posts, switches],
+    [posts, gone, switches],
   );
 
   const stats = useMemo(() => {
@@ -178,6 +186,29 @@ export function AuthorRoom({ posts, publishing, settings, switchesAvailable }: A
       { ...switches, hidden: { ...switches.hidden, [p.slug]: !value } },
       value ? `“${p.title}” is on the site` : `“${p.title}” is hidden from the site`,
     );
+  };
+
+  /** Crush letters go at once; a site piece's file is removed through GitHub. */
+  const deletePiece = async (p: AuthorPost): Promise<void> => {
+    setRemoving(true);
+    const slug = encodeURIComponent(p.slug);
+    try {
+      const res = await fetch(p.kind === 'crush' ? `/api/admin/crush/pieces?slug=${slug}` : `/api/admin/publish?slug=${slug}`, {
+        method: 'DELETE',
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        notify(data.error ?? 'Couldn’t delete that. Try again.');
+        return;
+      }
+      setGone((before) => new Set(before).add(p.slug));
+      setDeleting(null);
+      notify(p.kind === 'crush' ? `Deleted “${p.title}”` : `Deleted “${p.title}”. The site catches up in a minute or two.`);
+    } catch {
+      notify('Network hiccup. Try again.');
+    } finally {
+      setRemoving(false);
+    }
   };
 
   // Arrows swap a piece with its neighbour in the list you're looking at.
@@ -625,6 +656,18 @@ export function AuthorRoom({ posts, publishing, settings, switchesAvailable }: A
                         <PenLine className={`size-3.5 ${loadingSlug === p.slug ? 'animate-pulse' : ''}`} aria-hidden="true" />
                         {loadingSlug === p.slug ? 'Opening…' : 'Edit'}
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDeleting(p);
+                        }}
+                        aria-label={`Delete “${p.title}”`}
+                        className={pill}
+                        style={{ borderColor: 'var(--border)', color: 'var(--ink-soft)' }}
+                      >
+                        <Trash2 className="size-3.5" aria-hidden="true" />
+                        Delete
+                      </button>
                       {p.visible ? (
                         <Link
                           href={piecePath(p.kind, p.slug)}
@@ -646,6 +689,64 @@ export function AuthorRoom({ posts, publishing, settings, switchesAvailable }: A
         </section>
       ) : null}
       </div>
+      {deleting ? (
+        <Modal
+          labelledBy="piece-delete-title"
+          onClose={() => {
+            setDeleting(null);
+          }}
+        >
+          <h2 id="piece-delete-title" className="pr-10 text-xl" style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>
+            Delete “{deleting.title}”?
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed" style={{ ...ui, color: 'var(--muted)' }}>
+            {deleting.kind === 'crush'
+              ? 'It disappears from their corner right away. This can’t be undone.'
+              : publishing.configured
+                ? 'It comes off the site right away and is gone after the next rebuild. Its file stays in GitHub’s history if you ever want it back.'
+                : 'Deleting a site piece removes its file from GitHub, which isn’t connected yet. Hiding it takes it off the site right now.'}
+          </p>
+          <div className="mt-6 flex flex-wrap justify-end gap-2" style={ui}>
+            <button
+              type="button"
+              onClick={() => {
+                setDeleting(null);
+              }}
+              className="h-10 rounded-full px-4 text-[13px] cursor-pointer"
+              style={{ color: 'var(--ink-soft)' }}
+            >
+              Keep it
+            </button>
+            {deleting.kind !== 'crush' && !publishing.configured ? (
+              deleting.visible && switchesAvailable ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    toggleVisible(deleting);
+                    setDeleting(null);
+                  }}
+                  className={primaryAction}
+                  style={{ backgroundColor: 'var(--ink)', color: 'var(--bg)' }}
+                >
+                  <EyeOff className="size-4" aria-hidden="true" /> Hide it instead
+                </button>
+              ) : null
+            ) : (
+              <button
+                type="button"
+                disabled={removing}
+                onClick={() => {
+                  void deletePiece(deleting);
+                }}
+                className={primaryAction}
+                style={{ backgroundColor: '#c2410c', color: '#fff' }}
+              >
+                <Trash2 className="size-4" aria-hidden="true" /> {removing ? 'Deleting…' : 'Delete'}
+              </button>
+            )}
+          </div>
+        </Modal>
+      ) : null}
     </AuthorShell>
   );
 }

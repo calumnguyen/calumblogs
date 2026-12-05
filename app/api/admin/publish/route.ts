@@ -2,9 +2,12 @@ import { NextResponse } from "next/server";
 import { readJsonObject } from "@/lib/request-guards";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { SLUG_PATTERN } from "@/lib/author-draft";
+import { revalidatePath } from "next/cache";
+import { allProjects } from "contentlayer/generated";
 import {
   commitFile,
   contentPath,
+  deleteFile,
   existingSha,
   publishTarget,
 } from "@/lib/github-publish";
@@ -76,6 +79,44 @@ export async function POST(request: Request): Promise<NextResponse> {
       { error: "GitHub didn’t accept that. Try again in a moment." },
       { status: 502 },
     );
+  }
+}
+
+/**
+ * DELETE ?slug= — removes a site piece's file from the repo. Author only.
+ * It's hidden at once, and gone from the site after the redeploy.
+ */
+export async function DELETE(request: Request): Promise<NextResponse> {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Author only." }, { status: 401 });
+  }
+  const target = publishTarget();
+  if (!target.configured) {
+    return NextResponse.json(
+      { error: "Deleting a piece needs GitHub connected. You can hide it for now." },
+      { status: 503 },
+    );
+  }
+  const slug = new URL(request.url).searchParams.get("slug") ?? "";
+  if (!SLUG_PATTERN.test(slug) || !allProjects.some((p) => p.slug === slug)) {
+    return NextResponse.json({ error: "No piece with that name." }, { status: 404 });
+  }
+
+  const path = contentPath(slug);
+  try {
+    const sha = await existingSha(target, path);
+    if (!sha) return NextResponse.json({ error: "That piece is already gone." }, { status: 404 });
+    // Off the site right away; the file goes in the commit below.
+    if (hasPieceStorage()) {
+      const settings = await getPieceSettings();
+      await savePieceSettings({ ...settings, hidden: { ...settings.hidden, [slug]: true } });
+    }
+    const { commitUrl } = await deleteFile(target, path, `content: delete ${slug}`, sha);
+    revalidatePath("/", "layout");
+    return NextResponse.json({ ok: true, commitUrl });
+  } catch (error) {
+    console.error("[publish] delete", error);
+    return NextResponse.json({ error: "GitHub didn’t accept that. Try again in a moment." }, { status: 502 });
   }
 }
 

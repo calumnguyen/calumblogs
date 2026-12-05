@@ -3,11 +3,18 @@ import { NextResponse } from "next/server";
 import { readJsonObject } from "@/lib/request-guards";
 import { allProjects } from "contentlayer/generated";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { listCrushPieces } from "@/lib/crush-store";
 import { getPieceSettings, hasPieceStorage, savePieceSettings } from "@/lib/piece-settings";
 
 export const dynamic = "force-dynamic";
 
-const known = new Set(allProjects.map((p) => p.slug));
+const siteSlugs = allProjects.map((p) => p.slug);
+
+/** Site pieces and crush letters: both are switched from the same list. */
+async function knownSlugs(): Promise<Set<string>> {
+  const crush = await listCrushPieces().catch(() => []);
+  return new Set([...siteSlugs, ...crush.map((p) => p.slug)]);
+}
 
 /** GET — the quick switches. Author only. */
 export async function GET(): Promise<NextResponse> {
@@ -31,7 +38,7 @@ export async function PATCH(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
-  const current = await getPieceSettings();
+  const [current, known] = await Promise.all([getPieceSettings(), knownSlugs()]);
   const next = { featured: { ...current.featured }, hidden: { ...current.hidden }, order: [...current.order] };
 
   if (Array.isArray(body.order)) {

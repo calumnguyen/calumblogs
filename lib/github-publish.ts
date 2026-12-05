@@ -79,3 +79,20 @@ export async function commitFile(
   const data = (await res.json()) as { commit?: { html_url?: string } };
   return { commitUrl: data.commit?.html_url ?? null };
 }
+
+/** Removes a file from the target branch (it stays in the repo's history). */
+export async function deleteFile(
+  target: PublishTarget,
+  path: string,
+  message: string,
+  sha: string,
+): Promise<{ commitUrl: string | null }> {
+  const res = await fetch(fileUrl(target, path), {
+    method: "DELETE",
+    headers: { ...headers(), "Content-Type": "application/json" },
+    body: JSON.stringify({ message, sha, branch: target.branch }),
+  });
+  if (!res.ok) throw new Error(`GitHub delete failed (${String(res.status)})`);
+  const data = (await res.json()) as { commit?: { html_url?: string } };
+  return { commitUrl: data.commit?.html_url ?? null };
+}

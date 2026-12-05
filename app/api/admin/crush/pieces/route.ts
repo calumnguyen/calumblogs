@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { readJsonObject } from "@/lib/request-guards";
 import { allProjects } from "contentlayer/generated";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { forgetPieceSwitches } from "@/lib/piece-settings";
 import {
   cleanCrushPiece,
   deleteCrushPiece,
@@ -58,6 +59,7 @@ export async function DELETE(request: Request): Promise<NextResponse> {
   const slug = new URL(request.url).searchParams.get("slug") ?? "";
   try {
     const removed = await deleteCrushPiece(slug);
+    if (removed) await forgetPieceSwitches(slug);
     return removed
       ? NextResponse.json({ ok: true })
       : NextResponse.json({ error: "No crush piece with that name." }, { status: 404 });
