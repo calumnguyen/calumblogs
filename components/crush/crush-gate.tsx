@@ -276,7 +276,7 @@ export function CrushGate({ hint }: { hint: string | null }): React.JSX.Element 
   const header = (
     <div className="text-center">
       <span
-        className="crush-gate-heart inline-flex size-14 items-center justify-center rounded-full"
+        className="inline-flex size-14 items-center justify-center rounded-full"
         style={{ backgroundColor: `color-mix(in srgb, ${ROSE} 14%, transparent)`, color: ROSE }}
       >
         <Heart className="size-6" fill="currentColor" aria-hidden="true" />

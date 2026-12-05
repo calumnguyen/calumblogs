@@ -27,16 +27,16 @@ function longDate(iso: string): string {
   );
 }
 
-/** A wax seal with a heart pressed into it. */
+/** A wax seal with his initial pressed into it. */
 export function WaxSeal({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }): React.JSX.Element {
   const box = size === 'lg' ? 'size-16' : size === 'sm' ? 'size-9' : 'size-12';
-  const icon = size === 'lg' ? 'size-6' : size === 'sm' ? 'size-3.5' : 'size-5';
+  const mark = size === 'lg' ? 'text-[1.9rem]' : size === 'sm' ? 'text-[1.05rem]' : 'text-[1.5rem]';
   return (
     <span
       className={`crush-seal ${box} inline-flex shrink-0 items-center justify-center rounded-full`}
       aria-hidden="true"
     >
-      <Heart className={icon} fill="currentColor" strokeWidth={1.2} />
+      <span className={`crush-seal-mark ${mark}`}>C</span>
     </span>
   );
 }
@@ -102,8 +102,8 @@ export function CrushRoom({
         >
           <Typewriter
             text={name ? `Hi, ${name}.` : 'Hi, you.'}
-            speed={90}
-            delay={400}
+            speed={75}
+            delay={300}
             onDone={() => {
               setGreeted(true);
             }}

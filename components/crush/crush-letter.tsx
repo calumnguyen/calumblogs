@@ -29,7 +29,7 @@ function longDate(iso: string): string {
   );
 }
 
-const STAGGER_MS = 650;
+const STAGGER_MS = 260;
 
 /**
  * The opened letter. Remembers how far in they got, so the room can show it as read
@@ -216,7 +216,7 @@ export function CrushLetter({
             showAll ? (
               piece.title
             ) : (
-              <Typewriter text={piece.title} speed={70} delay={350} caret={!titled} onDone={onTitled} />
+              <Typewriter text={piece.title} speed={42} delay={200} caret={!titled} onDone={onTitled} />
             )
           }
         />

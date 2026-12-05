@@ -591,20 +591,20 @@ main:focus {
   height: 22rem;
   pointer-events: none;
   z-index: -1;
-  background: radial-gradient(60% 70% at 50% 0%, color-mix(in srgb, #ff6b81 16%, transparent), transparent 70%);
+  background: radial-gradient(60% 70% at 50% 0%, color-mix(in srgb, #ff6b81 9%, transparent), transparent 70%);
 }
 .crush-envelope {
   background:
     radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, #ff8a9a 16%, transparent), transparent 55%),
     color-mix(in srgb, #e0274a 5%, var(--surface));
   border: 1px solid color-mix(in srgb, #e0274a 22%, var(--border));
-  box-shadow: 0 1px 0 color-mix(in srgb, #fff 6%, transparent) inset, 0 18px 40px -24px color-mix(in srgb, #e0274a 45%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, #fff 6%, transparent) inset, 0 18px 40px -28px color-mix(in srgb, #000 60%, transparent);
   transition: border-color 0.3s ease, box-shadow 0.3s ease, translate 0.3s ease;
 }
 .crush-envelope:hover,
 .crush-envelope:focus-visible {
-  border-color: color-mix(in srgb, #e0274a 55%, transparent);
-  box-shadow: 0 24px 50px -24px color-mix(in srgb, #e0274a 60%, transparent);
+  border-color: color-mix(in srgb, #e0274a 40%, transparent);
+  box-shadow: 0 22px 44px -26px color-mix(in srgb, #000 70%, transparent);
   translate: 0 -2px;
 }
 .crush-paper {
@@ -615,6 +615,14 @@ main:focus {
   color: color-mix(in srgb, #fff 82%, #e0274a);
   background: radial-gradient(circle at 35% 30%, #f05a72, #b5122f 70%);
   box-shadow: 0 2px 0 #8a0d24 inset, 0 0 0 3px color-mix(in srgb, #b5122f 25%, transparent), 0 6px 14px -6px #8a0d24;
+  transition: rotate 0.45s cubic-bezier(0.22, 1, 0.36, 1), scale 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* The monogram pressed into the wax. */
+.crush-seal-mark {
+  font-family: var(--font-display);
+  font-style: italic;
+  line-height: 1;
+  translate: -0.03em 0.02em;
 }
 .crush-caret {
   display: inline-block;
@@ -634,18 +642,16 @@ main:focus {
 .crush-body[data-reveal='on'] .mdx > *,
 .crush-sign[data-reveal='on'] {
   opacity: 0;
-  animation: crush-line 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: crush-line 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 @keyframes crush-line {
   from {
     opacity: 0;
-    translate: 0 0.5rem;
-    filter: blur(3px);
+    translate: 0 0.3rem;
   }
   to {
     opacity: 1;
     translate: 0 0;
-    filter: blur(0);
   }
 }
 @keyframes crush-caret-blink {
@@ -653,13 +659,22 @@ main:focus {
     opacity: 0;
   }
 }
+/* Calm on purpose: no beating hearts. The seal only tilts when you reach for it,
+   and the opened letter slides up once. */
 @media (prefers-reduced-motion: no-preference) {
-  .crush-sealed .crush-seal,
-  .crush-gate-heart {
-    animation: crush-heart-beat 1.4s ease-in-out infinite;
+  .crush-sealed:hover .crush-seal,
+  .crush-sealed:focus-visible .crush-seal {
+    rotate: -10deg;
+    scale: 1.05;
   }
-  .crush-sealed:hover .crush-seal {
-    animation: crush-heart-beat-hard 0.9s ease-in-out infinite;
+  .crush-paper {
+    animation: crush-unfold 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes crush-unfold {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
   }
 }
 
