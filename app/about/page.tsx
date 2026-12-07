@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 
 const title = "Professional Background & Education";
 const description =
-  "Calum Nguyen’s professional background, including his education at USC, restaurant management in California, and web engineering projects.";
+  "Calum Nguyen’s career in restaurant management, including El Pollo Loco and Lee’s Sandwiches, his education at USC, and his technology projects.";
 const shareTitle = `${title} | ${siteConfig.name}`;
 
 export const metadata: Metadata = {

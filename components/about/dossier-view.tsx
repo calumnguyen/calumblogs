@@ -77,9 +77,9 @@ export function DossierView({
             className="text-base leading-relaxed"
           >
             <span style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
-              USC &apos;22 (Philosophy, Politics &amp; Law; French). Former
-              restaurant GM in California; now building infrastructure and web
-              products between Pasadena and Saigon.
+              General Manager at El Pollo Loco in California. Calum graduated
+              from USC in 2022 and has worked in restaurant training,
+              employment settlement administration, and technology.
             </span>
           </EditorialReveal>
 

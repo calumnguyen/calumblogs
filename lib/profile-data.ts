@@ -35,6 +35,15 @@ export const EDUCATION_DATA = {
 
 export const EXPERIENCE_DATA: ExperienceItem[] = [
   {
+    period: "Current role",
+    role: "General Manager",
+    company: "El Pollo Loco",
+    location: "California",
+    summary:
+      "Oversees daily restaurant operations, profit and loss, food safety, staff training, and manager development.",
+    highlights: ["Technology Ambassador Award, El Pollo Loco GM Conference 2024."],
+  },
+  {
     period: "2025 – Present",
     role: "CTO",
     company: "Lumina Trading LLC",
@@ -49,15 +58,6 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
     location: "Ho Chi Minh City, Vietnam",
     summary:
       "Joined the GVP department at BIN Corporation Group after moving back to Ho Chi Minh City.",
-  },
-  {
-    period: "Aug 2023 – Apr 2025",
-    role: "General Manager",
-    company: "El Pollo Loco",
-    location: "California",
-    summary:
-      "Managed four El Pollo Loco locations over the course of the role. Led 50+ employees, owned the P&L, and coached new managers and existing store teams.",
-    highlights: ["Technology Ambassador Award, El Pollo Loco GM Conference 2024."],
   },
   {
     period: "Jan 2023 – Aug 2023",

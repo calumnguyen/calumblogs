@@ -5,9 +5,9 @@ import { RecruiterView } from '@/components/home/recruiter-view';
 import { professionalShareImage, siteConfig } from '@/lib/seo-config';
 import type { Metadata } from 'next';
 
-const title = 'Web Engineering & Business Operations';
+const title = 'Restaurant Operations & Team Leadership';
 const description =
-  'Explore Calum Nguyen’s work on web platforms, internal CRMs, and restaurant operations, including case studies on labor costs and food safety.';
+  'Explore Calum Nguyen’s work as a restaurant general manager, from profit and loss and team training to case studies on labor costs and food safety.';
 const shareTitle = `${title} | ${siteConfig.name}`;
 
 export const metadata: Metadata = {

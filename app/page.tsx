@@ -11,9 +11,9 @@ import { AUDIENCE_COOKIE, isAudience } from "@/lib/audience";
 import { siteQuotes } from "@/lib/site-pieces";
 import type { Metadata } from "next";
 
-const title = "Calum Nguyen | Web Engineering & Operations";
+const title = "Calum Nguyen | General Manager at El Pollo Loco";
 const description =
-  "Calum Nguyen, CTO at Lumina Trading LLC, builds web platforms and internal tools for small companies. Explore his work in engineering and operations.";
+  "Calum Nguyen is a General Manager at El Pollo Loco in California. His work includes restaurant operations, profit and loss, staff training, and team development.";
 
 export const metadata: Metadata = {
   title,

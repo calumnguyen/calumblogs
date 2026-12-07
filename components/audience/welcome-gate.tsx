@@ -119,7 +119,7 @@ export function WelcomeGate({ onChoose, quotes }: WelcomeGateProps): React.JSX.E
           className="mx-auto mt-2 max-w-md text-base leading-relaxed sm:text-lg"
           style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}
         >
-          I build web platforms and internal tools for small companies.
+          I’m a General Manager at El Pollo Loco, where I lead restaurant teams and oversee day-to-day operations.
         </p>
         <Link
           href="/work"

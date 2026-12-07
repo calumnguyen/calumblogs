@@ -20,10 +20,10 @@ import {
 import { EditorialReveal } from '@/components/botanical/editorial-reveal';
 
 const FACTS: { value: string; label: string }[] = [
-  { value: '8+', label: 'companies running on infrastructure he built' },
   { value: '50+', label: 'staff led as a general manager, P&L owner' },
   { value: '3', label: 'working languages: English, Vietnamese, French' },
   { value: "USC '22", label: 'Philosophy, Politics & Law · French' },
+  { value: '8+', label: 'companies running on infrastructure he built' },
 ];
 
 interface Industry {
@@ -41,7 +41,7 @@ const INDUSTRIES: Industry[] = [
     name: 'Quick Service Restaurants',
     where: "El Pollo Loco, Lee's Sandwiches, McDonald's",
     detail:
-      'Calum worked his way from shift manager to general manager. At El Pollo Loco, he managed four locations in total, led more than 50 employees, and improved service times.',
+      'Calum worked his way from shift manager to general manager. At El Pollo Loco, his responsibilities include daily service, food safety, and staff development.',
     credentials: [
       { name: 'ServSafe Food Protection Manager', detail: 'Jan 2023 to Jan 2028 · ID 23189657' },
     ],
@@ -95,7 +95,7 @@ const EXPERTISE: { title: string; detail: string }[] = [
   {
     title: 'Reading a restaurant P&L',
     detail:
-      'At El Pollo Loco, he was responsible for profit and loss and the cost of goods sold across the four stores he managed over time. At Lee’s Sandwiches, he studied how sales, labor costs, and overtime varied by store.',
+      'At El Pollo Loco, he oversees profit and loss, including food and labor costs. At Lee’s Sandwiches, he studied how sales, labor costs, and overtime varied by store.',
   },
   {
     title: 'Developing managers and store teams',
@@ -150,7 +150,7 @@ export function RecruiterView(): React.JSX.Element {
           <br />
           <EditorialReveal as="span" delay={0.26} className="italic">
             <span style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
-              Web engineering &amp; business operations
+              Restaurant operations &amp; team leadership
             </span>
           </EditorialReveal>
         </h1>
@@ -160,10 +160,10 @@ export function RecruiterView(): React.JSX.Element {
           className="max-w-2xl text-base sm:text-lg leading-relaxed"
         >
           <span style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
-            As CTO at Lumina Trading LLC, Calum builds travel authorization
-            portals and internal tools, including the company’s CRM. He
-            previously managed restaurants in California, where he was
-            responsible for profit and loss, staffing, and training.
+            Calum is a General Manager at El Pollo Loco in California. He
+            manages the restaurant’s profit and loss, leads day-to-day service,
+            and coaches managers and store teams. His projects in restaurant
+            technology grew out of that work.
           </span>
         </EditorialReveal>
 

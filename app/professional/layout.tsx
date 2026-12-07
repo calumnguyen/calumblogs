@@ -1,26 +1,24 @@
 import type { Metadata } from "next";
-import { siteConfig } from "@/lib/seo-config";
+import { professionalShareImage, siteConfig } from "@/lib/seo-config";
+
+const description =
+  "Calum Nguyen’s career timeline, led by his role as General Manager at El Pollo Loco, with experience in restaurant operations, staff training, and technology.";
 
 export const metadata: Metadata = {
   title: "Professional Experience",
-  description: "Professional experience and career timeline showcasing roles in technology, management, and operations across various industries.",
+  description,
+  keywords: null,
   openGraph: {
     title: "Professional Experience | Calum Nguyen",
-    description: "Professional experience and career timeline showcasing roles in technology, management, and operations across various industries.",
+    description,
     url: `${siteConfig.url}/professional`,
-    images: [
-      {
-        url: `${siteConfig.url}/professional/LuminaTradingLOGO.png`,
-        width: 1200,
-        height: 630,
-        alt: "Professional Experience",
-      },
-    ],
+    images: [professionalShareImage],
   },
   twitter: {
+    card: "summary",
     title: "Professional Experience | Calum Nguyen",
-    description: "Professional experience and career timeline showcasing roles in technology, management, and operations across various industries.",
-    images: [`${siteConfig.url}/professional/LuminaTradingLOGO.png`],
+    description,
+    images: [professionalShareImage],
   },
   alternates: {
     canonical: `${siteConfig.url}/professional`,
