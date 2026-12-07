@@ -3,7 +3,7 @@ import { SiteFooter } from "@/components/editorial/site-footer";
 import { HomeClient } from "@/components/home/home-client";
 import {
   siteConfig,
-  generateOrganizationSchema,
+  professionalShareImage,
   generateWebSiteSchema,
 } from "@/lib/seo-config";
 import { cookies } from "next/headers";
@@ -11,26 +11,27 @@ import { AUDIENCE_COOKIE, isAudience } from "@/lib/audience";
 import { siteQuotes } from "@/lib/site-pieces";
 import type { Metadata } from "next";
 
+const title = "Calum Nguyen | Web Engineering & Operations";
+const description =
+  "Calum Nguyen, CTO at Lumina Trading LLC, builds web platforms and internal tools for small companies. Explore his work in engineering and operations.";
+
 export const metadata: Metadata = {
-  title: "memento-mori · Calum Nguyen",
-  description: siteConfig.description,
+  title,
+  description,
+  keywords: null,
   openGraph: {
-    title: `${siteConfig.name} · memento-mori`,
-    description: siteConfig.description,
+    type: "website",
+    siteName: siteConfig.name,
+    title,
+    description,
     url: siteConfig.url,
-    images: [
-      {
-        url: siteConfig.ogImage,
-        width: 1200,
-        height: 630,
-        alt: `${siteConfig.name} · memento-mori`,
-      },
-    ],
+    images: [professionalShareImage],
   },
   twitter: {
-    title: `${siteConfig.name} · memento-mori`,
-    description: siteConfig.description,
-    images: [siteConfig.ogImage],
+    card: "summary",
+    title,
+    description,
+    images: [professionalShareImage],
   },
   alternates: {
     canonical: siteConfig.url,
@@ -43,17 +44,10 @@ export default async function Home(): Promise<React.JSX.Element> {
   const saved = (await cookies()).get(AUDIENCE_COOKIE)?.value;
   const initialAudience = isAudience(saved) ? saved : null;
 
-  const organizationSchema = generateOrganizationSchema();
-  const websiteSchema = generateWebSiteSchema();
+  const websiteSchema = generateWebSiteSchema(description);
 
   return (
     <div className="min-h-screen flex flex-col">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(organizationSchema),
-        }}
-      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

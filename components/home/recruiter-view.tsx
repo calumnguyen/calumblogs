@@ -150,7 +150,7 @@ export function RecruiterView(): React.JSX.Element {
           <br />
           <EditorialReveal as="span" delay={0.26} className="italic">
             <span style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
-              builds the systems small companies run on.
+              Web engineering &amp; business operations
             </span>
           </EditorialReveal>
         </h1>
@@ -160,10 +160,10 @@ export function RecruiterView(): React.JSX.Element {
           className="max-w-2xl text-base sm:text-lg leading-relaxed"
         >
           <span style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}>
-            CTO at Lumina Trading LLC, building and running the digital
-            infrastructure for 8+ companies. His experience running restaurants,
-            from managing the P&amp;L to hiring and training staff, shapes the
-            software he builds for people doing the work.
+            As CTO at Lumina Trading LLC, Calum builds travel authorization
+            portals and internal tools, including the company’s CRM. He
+            previously managed restaurants in California, where he was
+            responsible for profit and loss, staffing, and training.
           </span>
         </EditorialReveal>
 

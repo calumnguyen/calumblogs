@@ -3,12 +3,28 @@ import { SiteFooter } from "@/components/editorial/site-footer";
 import { DossierView } from "@/components/about/dossier-view";
 import { allCaseStudies } from "@/lib/case-studies";
 import { getPieceSettings } from "@/lib/piece-settings";
+import { professionalShareImage, siteConfig } from "@/lib/seo-config";
 import type { Metadata } from "next";
 
+const title = "Professional Background & Education";
+const description =
+  "Calum Nguyen’s professional background, including his education at USC, restaurant management in California, and web engineering projects.";
+const shareTitle = `${title} | ${siteConfig.name}`;
+
 export const metadata: Metadata = {
-  title: "About & Dossier",
-  description:
-    "Education at USC, professional experience, and web engineering projects by Calum Nguyen.",
+  title,
+  description,
+  keywords: null,
+  alternates: { canonical: "/about" },
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    url: "/about",
+    title: shareTitle,
+    description,
+    images: [professionalShareImage],
+  },
+  twitter: { card: "summary", title: shareTitle, description, images: [professionalShareImage] },
 };
 
 export default async function AboutPage(): Promise<React.JSX.Element> {

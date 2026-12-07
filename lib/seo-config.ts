@@ -45,6 +45,13 @@ export const siteConfig = {
   ],
 };
 
+export const professionalShareImage = {
+  url: "/botanical/anthurium-work.png",
+  width: 720,
+  height: 720,
+  alt: "Anthurium leaves",
+};
+
 export const generateMetadata = {
   metadataBase: new URL(siteConfig.url),
   
@@ -83,50 +90,17 @@ export const generateMetadata = {
 };
 
 // Structured Data Helpers
-export const generateOrganizationSchema = (): Record<string, unknown> => ({
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: siteConfig.name,
-  url: siteConfig.url,
-  logo: `${siteConfig.url}/icon-transparent.png`,
-  description: siteConfig.description,
-  founder: siteConfig.authors.map(author => ({
-    "@type": "Person",
-    name: author.name,
-    jobTitle: author.title,
-    url: author.linkedin,
-    description: author.bio,
-  })),
-  sameAs: [
-    siteConfig.links.twitter,
-    siteConfig.links.linkedin,
-    siteConfig.authors[0]?.linkedin,
-    siteConfig.authors[0]?.github,
-  ].filter(Boolean),
-  address: {
-    "@type": "PostalAddress",
-    addressCountry: "US",
-  },
-  contactPoint: {
-    "@type": "ContactPoint",
-    contactType: "Customer Service",
-    availableLanguage: ["English"],
-  },
-});
-
-export const generateWebSiteSchema = (): Record<string, unknown> => ({
+export const generateWebSiteSchema = (description: string): Record<string, unknown> => ({
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: siteConfig.name,
   url: siteConfig.url,
-  description: siteConfig.description,
+  description,
   publisher: {
-    "@type": "Organization",
+    "@type": "Person",
     name: siteConfig.name,
-    logo: {
-      "@type": "ImageObject",
-      url: `${siteConfig.url}/icon-transparent.png`,
-    },
+    url: `${siteConfig.url}/about`,
+    sameAs: [siteConfig.links.linkedin],
   },
 });
 

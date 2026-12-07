@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowRight, Heart } from 'lucide-react';
 import {
@@ -64,7 +65,7 @@ interface WelcomeGateProps {
   quotes?: QuoteLine[];
 }
 
-/** The first thing a new visitor sees: one line of writing, one question. */
+/** Introduce Calum before visitors choose which part of the site to explore. */
 export function WelcomeGate({ onChoose, quotes }: WelcomeGateProps): React.JSX.Element {
   // Tapping the crush card: hearts burst out, then the page moves on.
   const [smitten, setSmitten] = useState(false);
@@ -107,6 +108,28 @@ export function WelcomeGate({ onChoose, quotes }: WelcomeGateProps): React.JSX.E
         )}
       </motion.p>
 
+      <header className="mb-7 text-center sm:mb-9">
+        <h1
+          className="text-4xl font-normal leading-tight tracking-tight sm:text-5xl"
+          style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+        >
+          Calum Nguyen
+        </h1>
+        <p
+          className="mx-auto mt-2 max-w-md text-base leading-relaxed sm:text-lg"
+          style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-soft)' }}
+        >
+          I build web platforms and internal tools for small companies.
+        </p>
+        <Link
+          href="/work"
+          className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium underline underline-offset-4"
+          style={{ fontFamily: 'var(--font-ui)', color: 'var(--accent)' }}
+        >
+          Explore my work <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Link>
+      </header>
+
       <RotatingQuote size="lg" quotes={quotes} />
 
       <VineDivider variant="sprig" className="hidden sm:flex mt-6 opacity-75" />
@@ -120,13 +143,13 @@ export function WelcomeGate({ onChoose, quotes }: WelcomeGateProps): React.JSX.E
       >
         <div className="mb-4 sm:mb-5 flex items-center gap-4">
           <span className="h-px flex-1" style={{ backgroundColor: 'var(--border)' }} />
-          <h1
+          <h2
             id="who-heading"
             className="text-[13px] font-medium"
             style={{ fontFamily: 'var(--font-ui)', color: 'var(--ink-soft)' }}
           >
             Before you come in, what brings you here?
-          </h1>
+          </h2>
           <span className="h-px flex-1" style={{ backgroundColor: 'var(--border)' }} />
         </div>
 
