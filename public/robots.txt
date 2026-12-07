@@ -1,11 +1,11 @@
-# robots.txt for Lumina Trading LLC
+# robots.txt for calumnguyen.com
 # Allow all search engines to crawl and index the site
 
 User-agent: *
 Allow: /
 
 # Sitemap location
-Sitemap: https://luminatradingllc.com/sitemap.xml
+Sitemap: https://www.calumnguyen.com/sitemap.xml
 
 # Allow search engines to crawl images
 User-agent: Googlebot-Image

@@ -98,7 +98,6 @@ export default function RootLayout({
   return (
     <html lang="en" data-variant="midnight" suppressHydrationWarning>
       <head>
-        <link rel="canonical" href={siteConfig.url} />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var p=new URLSearchParams(window.location.search).get('v');var s=window.localStorage.getItem('calum-demo-variant');var v=(p==='2'||p==='paper')?'paper':(p==='1'||p==='midnight')?'midnight':(s==='paper'?'paper':'midnight');document.documentElement.dataset.variant=v;}catch(e){}})();`,

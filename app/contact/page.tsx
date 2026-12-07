@@ -7,6 +7,7 @@ import { findSharedPiece } from '@/lib/site-pieces';
 export const metadata: Metadata = {
   title: 'Contact',
   description: 'Send Calum Nguyen a private message and read his replies in your inbox on this website.',
+  alternates: { canonical: '/contact' },
 };
 
 export default async function ContactPage({

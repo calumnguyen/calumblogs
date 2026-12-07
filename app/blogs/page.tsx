@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { SiteHeader } from "@/components/editorial/site-header";
 import { SiteFooter } from "@/components/editorial/site-footer";
 import { ReaderView } from "@/components/home/reader-view";
@@ -6,6 +7,10 @@ import { siteLiterary, siteQuotes } from "@/lib/site-pieces";
 import { getPieceSettings } from "@/lib/piece-settings";
 
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/blogs" },
+};
 
 export default async function BlogsPage(): Promise<React.JSX.Element> {
   // Case studies live on /work; the technical archive on /about.
