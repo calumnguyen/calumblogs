@@ -10,6 +10,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Off the clock",
   description: "What Calum is listening to, playing, and looking forward to.",
+  robots: { index: false, follow: true },
   alternates: { canonical: "/hobbies" },
 };
 
