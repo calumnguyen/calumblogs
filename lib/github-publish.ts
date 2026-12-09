@@ -5,6 +5,11 @@
  * Needs GITHUB_CONTENT_TOKEN (a fine-grained token with Contents: read & write
  * on this repo only). Optional: GITHUB_CONTENT_REPO ("owner/name") and
  * GITHUB_CONTENT_BRANCH (defaults to the branch this deployment was built from).
+ *
+ * Vercel won't build a commit whose author isn't on the Vercel team, and the
+ * commits here are authored by whoever owns the token. So after each content
+ * commit we also call a Vercel Deploy Hook (VERCEL_DEPLOY_HOOK_URL), which
+ * builds the branch's latest commit regardless of who wrote it.
  */
 
 export interface PublishTarget {
@@ -95,4 +100,21 @@ export async function deleteFile(
   if (!res.ok) throw new Error(`GitHub delete failed (${String(res.status)})`);
   const data = (await res.json()) as { commit?: { html_url?: string } };
   return { commitUrl: data.commit?.html_url ?? null };
+}
+
+/**
+ * Asks Vercel to rebuild through the deploy hook. Never throws: the commit
+ * already landed, so a missed hook only means waiting for the next deploy.
+ */
+export async function requestRedeploy(): Promise<boolean> {
+  const hook = env("VERCEL_DEPLOY_HOOK_URL");
+  if (!hook?.startsWith("https://api.vercel.com/")) return false;
+  try {
+    const res = await fetch(hook, { method: "POST", cache: "no-store" });
+    if (!res.ok) console.error(`[publish] Deploy hook answered ${String(res.status)}`);
+    return res.ok;
+  } catch (error) {
+    console.error("[publish] Deploy hook failed", error);
+    return false;
+  }
 }

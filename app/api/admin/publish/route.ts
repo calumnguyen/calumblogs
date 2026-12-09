@@ -10,6 +10,7 @@ import {
   deleteFile,
   existingSha,
   publishTarget,
+  requestRedeploy,
 } from "@/lib/github-publish";
 import { getPieceSettings, hasPieceStorage, savePieceSettings } from "@/lib/piece-settings";
 
@@ -72,7 +73,8 @@ export async function POST(request: Request): Promise<NextResponse> {
       sha,
     );
     await syncSwitches(slug, mdx);
-    return NextResponse.json({ ok: true, path, commitUrl, updated: Boolean(sha) });
+    const redeploying = await requestRedeploy();
+    return NextResponse.json({ ok: true, path, commitUrl, updated: Boolean(sha), redeploying });
   } catch (error) {
     console.error("[publish]", error);
     return NextResponse.json(
@@ -113,7 +115,8 @@ export async function DELETE(request: Request): Promise<NextResponse> {
     }
     const { commitUrl } = await deleteFile(target, path, `content: delete ${slug}`, sha);
     revalidatePath("/", "layout");
-    return NextResponse.json({ ok: true, commitUrl });
+    const redeploying = await requestRedeploy();
+    return NextResponse.json({ ok: true, commitUrl, redeploying });
   } catch (error) {
     console.error("[publish] delete", error);
     return NextResponse.json({ error: "GitHub didn’t accept that. Try again in a moment." }, { status: 502 });
