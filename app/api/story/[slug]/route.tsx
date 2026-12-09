@@ -4,7 +4,6 @@ import { ImageResponse } from 'next/og';
 import { allProjects } from 'contentlayer/generated';
 import { isVisible, readPieceSettings } from '@/lib/piece-settings';
 import { siteConfig } from '@/lib/seo-config';
-import { toWritingSummary } from '@/lib/writings';
 
 /*
  * A 1080×1920 story card for a public piece, made to be shared into an
@@ -16,54 +15,80 @@ import { toWritingSummary } from '@/lib/writings';
 const W = 1080;
 const H = 1920;
 
-const KIND_LABEL: Record<string, string> = {
-  poem: 'A poem',
-  note: 'A note',
-  essay: 'An essay',
-  'case-study': 'A case study',
-  archive: 'From the archive',
-};
-
 const dir = join(process.cwd(), 'assets/story');
 type Fonts = NonNullable<NonNullable<ConstructorParameters<typeof ImageResponse>[1]>['fonts']>;
 let assets: Promise<{ fonts: Fonts }> | null = null;
 
+/*
+ * Each face in three subsets, each under its own family name, listed in
+ * fontFamily as a fallback chain.
+ */
+const FACES: { name: string; file: string; weight: 400 | 500 | 700; style: 'normal' | 'italic' }[] = [
+  { name: 'Spectral', file: 'spectral-{s}-500-italic.woff', weight: 500, style: 'italic' },
+  { name: 'Spectral', file: 'spectral-{s}-400-normal.woff', weight: 400, style: 'normal' },
+  { name: 'Spectral', file: 'spectral-{s}-400-italic.woff', weight: 400, style: 'italic' },
+  { name: 'Spectral', file: 'spectral-{s}-700-normal.woff', weight: 700, style: 'normal' },
+  { name: 'Spectral', file: 'spectral-{s}-700-italic.woff', weight: 700, style: 'italic' },
+  { name: 'UI', file: 'be-vietnam-pro-{s}-500-normal.woff', weight: 500, style: 'normal' },
+];
+// Vietnamese first: it alone covers every Vietnamese letter, so a word never
+// gets split across faces (or handed to the UI font) halfway through.
+const SUBSETS = [
+  { subset: 'vietnamese', suffix: ' Vi' },
+  { subset: 'latin', suffix: '' },
+  { subset: 'latin-ext', suffix: ' Ext' },
+];
+/** A family plus its subsets, for fontFamily. */
+const stack = (name: string): string => SUBSETS.map(({ suffix }) => `'${name}${suffix}'`).join(', ');
+const SERIF = stack('Spectral');
+const SANS = stack('UI');
+
 function loadAssets(): NonNullable<typeof assets> {
   assets ??= (async () => {
-    const read = (file: string): Promise<Buffer> => readFile(join(dir, file));
-    const [titleLatin, titleVi, bodyLatin, bodyVi, uiLatin, uiVi] = await Promise.all([
-      read('spectral-latin-500-italic.woff'),
-      read('spectral-vietnamese-500-italic.woff'),
-      read('spectral-latin-400-normal.woff'),
-      read('spectral-vietnamese-400-normal.woff'),
-      read('be-vietnam-pro-latin-500-normal.woff'),
-      read('be-vietnam-pro-vietnamese-500-normal.woff'),
-    ]);
-    return {
-      fonts: [
-        { name: 'Spectral', data: titleLatin, weight: 500, style: 'italic' },
-        { name: 'Spectral', data: titleVi, weight: 500, style: 'italic' },
-        { name: 'Spectral', data: bodyLatin, weight: 400, style: 'normal' },
-        { name: 'Spectral', data: bodyVi, weight: 400, style: 'normal' },
-        { name: 'UI', data: uiLatin, weight: 500, style: 'normal' },
-        { name: 'UI', data: uiVi, weight: 500, style: 'normal' },
-      ],
-    };
+    const fonts = await Promise.all(
+      FACES.flatMap((face) =>
+        SUBSETS.map(async ({ subset, suffix }) => ({
+          name: `${face.name}${suffix}`,
+          weight: face.weight,
+          style: face.style,
+          data: await readFile(join(dir, face.file.replace('{s}', subset))),
+        })),
+      ),
+    );
+    return { fonts };
   })();
   return assets;
 }
 
-/** The piece as plain lines; '' marks a paragraph break. */
+/*
+ * Bold, italic, underline and highlight survive onto the card as private-use
+ * marks around the text, so lengths and cuts work on the visible text alone.
+ */
+const B = ['\uE001', '\uE002'] as const;
+const I = ['\uE003', '\uE004'] as const;
+const U = ['\uE005', '\uE006'] as const;
+const M = ['\uE007', '\uE008'] as const;
+const MARKS = /[\uE001-\uE008]/g;
+
+const visible = (line: string): string => line.replace(MARKS, '');
+
+/** The piece as lines with format marks; '' marks a paragraph break. */
 function linesOf(raw: string): string[] {
   const text = raw
     .replace(/\r/g, '')
+    .replace(MARKS, '')
     .replace(/^import .*$/gm, '')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/<u>([\s\S]*?)<\/u>/g, `${U[0]}$1${U[1]}`)
+    .replace(/<mark>([\s\S]*?)<\/mark>/g, `${M[0]}$1${M[1]}`)
     .replace(/<\/?[A-Za-z][^>]*>/g, '')
+    .replace(/^\s*([-*_]\s*){3,}$/gm, '')
     .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+/gm, '')
-    .replace(/(\*\*|__|\*|_|~~|`)(?=\S)([\s\S]*?\S)\1/g, '$2')
-    .replace(/^\s*([-*_]\s*){3,}$/gm, '');
+    .replace(/(\*\*|__)(?=\S)([^\n]*?\S)\1/g, `${B[0]}$2${B[1]}`)
+    .replace(/\*(?=\S)([^*\n]*?\S)\*/g, `${I[0]}$1${I[1]}`)
+    .replace(/(^|[^\p{L}\p{N}])_(?=\S)([^_\n]*?\S)_(?![\p{L}\p{N}])/gu, `$1${I[0]}$2${I[1]}`)
+    .replace(/(~~|`)(?=\S)([^\n]*?\S)\1/g, '$2');
   const out: string[] = [];
   for (const line of text.split('\n')) {
     const t = line.trim();
@@ -81,7 +106,73 @@ const TEXT_H = 1180;
 function heightAt(lines: string[], size: number): number {
   const perLine = Math.floor(TEXT_W / (size * 0.47));
   const lh = size * 1.5;
-  return lines.reduce((h, l) => h + (l ? Math.max(1, Math.ceil(l.length / perLine)) * lh : size * 0.8), 0);
+  return lines.reduce((h, l) => h + (l ? Math.max(1, Math.ceil(visible(l).length / perLine)) * lh : size * 0.8), 0);
+}
+
+/** The start of a line holding `chars` visible characters, marks kept. */
+function cutVisible(line: string, chars: number): string {
+  let seen = 0;
+  let i = 0;
+  for (; i < line.length && seen < chars; i++) if (!/[\uE001-\uE008]/.test(line[i] ?? '')) seen++;
+  return line.slice(0, i);
+}
+
+interface Run {
+  text: string;
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+  mark: boolean;
+}
+
+/** Splits a marked line into runs of one style each. */
+function runsOf(line: string): Run[] {
+  const runs: Run[] = [];
+  const state = { bold: false, italic: false, underline: false, mark: false };
+  let text = '';
+  const flush = (): void => {
+    if (text) runs.push({ text, ...state });
+    text = '';
+  };
+  for (const ch of line) {
+    const turn =
+      ch === B[0] || ch === B[1]
+        ? 'bold'
+        : ch === I[0] || ch === I[1]
+          ? 'italic'
+          : ch === U[0] || ch === U[1]
+            ? 'underline'
+            : ch === M[0] || ch === M[1]
+              ? 'mark'
+              : null;
+    if (!turn) {
+      text += ch;
+      continue;
+    }
+    flush();
+    state[turn] = ch === B[0] || ch === I[0] || ch === U[0] || ch === M[0];
+  }
+  flush();
+  return runs;
+}
+
+/**
+ * The card renderer can't mix styles inside one run of text, so each word is
+ * its own box (keeping its own styled pieces) and the line wraps word by word.
+ */
+function wordsOf(runs: Run[]): Run[][] {
+  const words: Run[][] = [];
+  let word: Run[] = [];
+  for (const run of runs) {
+    run.text.split(/(\s+)/).forEach((piece) => {
+      if (/^\s+$/.test(piece)) {
+        if (word.length) words.push(word);
+        word = [];
+      } else if (piece) word.push({ ...run, text: piece });
+    });
+  }
+  if (word.length) words.push(word);
+  return words;
 }
 
 /** The largest size that fits the whole piece; past that, cut and point to the site. */
@@ -102,7 +193,7 @@ function fit(lines: string[]): { lines: string[]; size: number; cut: boolean } {
     const perLine = Math.floor(TEXT_W / (size * 0.47));
     const chars = Math.floor(room / (size * 1.5)) * perLine;
     if (line && chars > 20) {
-      const part = line.slice(0, chars);
+      const part = cutVisible(line, chars);
       kept.push(`${part.slice(0, Math.max(part.lastIndexOf(' '), chars - 20)).replace(/[\s,.;:–-]+$/, '')}…`);
     }
     break;
@@ -124,7 +215,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   if (!isVisible(doc, settings)) {
     return new Response('Not found', { status: 404 });
   }
-  const summary = toWritingSummary(doc);
   const { fonts } = await loadAssets();
   const body = fit(linesOf(doc.body.raw));
   const site = siteConfig.url.replace(/^https?:\/\//, '');
@@ -162,7 +252,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
           <span
             style={{
               marginLeft: 14,
-              fontFamily: 'Spectral',
+              fontFamily: SERIF,
               fontStyle: 'italic',
               fontWeight: 500,
               fontSize: 34,
@@ -174,20 +264,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
         </div>
         <span
           style={{
-            marginTop: 30,
-            fontFamily: 'UI',
-            fontSize: 24,
-            letterSpacing: 4,
-            textTransform: 'uppercase',
-            color: '#a8422b',
-          }}
-        >
-          {`${KIND_LABEL[summary.kind] ?? 'A piece'} by Calum Nguyen`}
-        </span>
-        <span
-          style={{
-            marginTop: 14,
-            fontFamily: 'Spectral',
+            marginTop: 34,
+            fontFamily: SERIF,
             fontStyle: 'italic',
             fontWeight: 500,
             fontSize: titleSize,
@@ -200,22 +278,63 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
         <div style={{ display: 'flex', flexDirection: 'column', marginTop: 30 }}>
           {body.lines.map((line, i) =>
             line ? (
-              <span key={i} style={{ fontFamily: 'Spectral', fontSize: body.size, lineHeight: 1.5, color: '#3a332c' }}>
-                {line}
-              </span>
+              <div
+                key={i}
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'baseline',
+                  columnGap: body.size * 0.26,
+                  fontFamily: SERIF,
+                  fontSize: body.size,
+                  lineHeight: 1.5,
+                  color: '#3a332c',
+                }}
+              >
+                {wordsOf(runsOf(line)).map((word, j) => (
+                  <span key={j} style={{ display: 'flex', alignItems: 'baseline' }}>
+                    {word.map((run, k) => (
+                      <span
+                        key={k}
+                        style={{
+                          fontWeight: run.bold ? 700 : 400,
+                          fontStyle: run.italic ? 'italic' : 'normal',
+                          textDecoration: run.underline ? 'underline' : 'none',
+                          backgroundColor: run.mark ? 'rgba(232,180,90,0.45)' : 'transparent',
+                          color: run.bold ? '#1d1a16' : '#3a332c',
+                        }}
+                      >
+                        {run.text}
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </div>
             ) : (
               <span key={i} style={{ height: body.size * 0.8 }} />
             ),
           )}
         </div>
+        <span
+          style={{
+            marginTop: 30,
+            fontFamily: SERIF,
+            fontStyle: 'italic',
+            fontWeight: 500,
+            fontSize: 40,
+            color: '#a8422b',
+          }}
+        >
+          gôn
+        </span>
         {body.cut ? (
-          <span style={{ marginTop: 28, fontFamily: 'UI', fontSize: 24, letterSpacing: 1, color: '#a8422b' }}>
+          <span style={{ marginTop: 28, fontFamily: SANS, fontSize: 24, letterSpacing: 1, color: '#a8422b' }}>
             {`Keep reading at ${site}`}
           </span>
         ) : null}
       </div>
       <span
-        style={{ marginTop: 56, fontFamily: 'UI', fontSize: 30, letterSpacing: 2, color: 'rgba(236,230,220,0.72)' }}
+        style={{ marginTop: 56, fontFamily: SANS, fontSize: 30, letterSpacing: 2, color: 'rgba(236,230,220,0.72)' }}
       >
         {site}
       </span>
