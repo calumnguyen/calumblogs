@@ -8,8 +8,8 @@ import { toWritingSummary } from '@/lib/writings';
 
 /*
  * A 1080×1920 story card for a public piece, made to be shared into an
- * Instagram or Facebook story: the still life like album art, the title, a
- * few lines, the site. Crush letters aren't in the public library, so they
+ * Instagram or Facebook story: the words lead. The whole piece when it fits,
+ * smaller type for longer ones, and a pointer to the site past that. Crush letters aren't in the public library, so they
  * can never get one.
  */
 
@@ -26,22 +26,20 @@ const KIND_LABEL: Record<string, string> = {
 
 const dir = join(process.cwd(), 'assets/story');
 type Fonts = NonNullable<NonNullable<ConstructorParameters<typeof ImageResponse>[1]>['fonts']>;
-let assets: Promise<{ fonts: Fonts; art: string }> | null = null;
+let assets: Promise<{ fonts: Fonts }> | null = null;
 
 function loadAssets(): NonNullable<typeof assets> {
   assets ??= (async () => {
     const read = (file: string): Promise<Buffer> => readFile(join(dir, file));
-    const [titleLatin, titleVi, bodyLatin, bodyVi, uiLatin, uiVi, art] = await Promise.all([
+    const [titleLatin, titleVi, bodyLatin, bodyVi, uiLatin, uiVi] = await Promise.all([
       read('spectral-latin-500-italic.woff'),
       read('spectral-vietnamese-500-italic.woff'),
       read('spectral-latin-400-normal.woff'),
       read('spectral-vietnamese-400-normal.woff'),
       read('be-vietnam-pro-latin-500-normal.woff'),
       read('be-vietnam-pro-vietnamese-500-normal.woff'),
-      read('art.jpg'),
     ]);
     return {
-      art: `data:image/jpeg;base64,${art.toString('base64')}`,
       fonts: [
         { name: 'Spectral', data: titleLatin, weight: 500, style: 'italic' },
         { name: 'Spectral', data: titleVi, weight: 500, style: 'italic' },
@@ -55,17 +53,62 @@ function loadAssets(): NonNullable<typeof assets> {
   return assets;
 }
 
-function excerptOf(text: string, max = 170): string {
-  const flat = text
-    .replace(/\s*\n+\s*/g, ' / ')
-    .replace(/\s*\/\s*/g, ' / ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    // The renderer drops a plain space before a word set in the Vietnamese subset.
-    .replace(/ \/ /g, ' /\u00a0');
-  if (flat.length <= max) return flat;
-  const cut = flat.slice(0, max);
-  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 20)).replace(/[\s/,.;:–-]+$/, '')}…`;
+/** The piece as plain lines; '' marks a paragraph break. */
+function linesOf(raw: string): string[] {
+  const text = raw
+    .replace(/\r/g, '')
+    .replace(/^import .*$/gm, '')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/<\/?[A-Za-z][^>]*>/g, '')
+    .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+/gm, '')
+    .replace(/(\*\*|__|\*|_|~~|`)(?=\S)([\s\S]*?\S)\1/g, '$2')
+    .replace(/^\s*([-*_]\s*){3,}$/gm, '');
+  const out: string[] = [];
+  for (const line of text.split('\n')) {
+    const t = line.trim();
+    if (t) out.push(t);
+    else if (out.length && out[out.length - 1] !== '') out.push('');
+  }
+  while (out[out.length - 1] === '') out.pop();
+  return out;
+}
+
+const TEXT_W = 768;
+const TEXT_H = 1180;
+
+/** Rough height of the lines at a size, wrapped to the card. */
+function heightAt(lines: string[], size: number): number {
+  const perLine = Math.floor(TEXT_W / (size * 0.47));
+  const lh = size * 1.5;
+  return lines.reduce((h, l) => h + (l ? Math.max(1, Math.ceil(l.length / perLine)) * lh : size * 0.8), 0);
+}
+
+/** The largest size that fits the whole piece; past that, cut and point to the site. */
+function fit(lines: string[]): { lines: string[]; size: number; cut: boolean } {
+  for (const size of [46, 42, 38, 35, 32, 30, 28, 26]) {
+    if (heightAt(lines, size) <= TEXT_H) return { lines, size, cut: false };
+  }
+  const size = 28;
+  const budget = TEXT_H - size * 1.5 * 2;
+  const kept: string[] = [];
+  for (const line of lines) {
+    if (heightAt([...kept, line], size) <= budget) {
+      kept.push(line);
+      continue;
+    }
+    // Fill what room is left with the start of this line.
+    const room = budget - heightAt(kept, size);
+    const perLine = Math.floor(TEXT_W / (size * 0.47));
+    const chars = Math.floor(room / (size * 1.5)) * perLine;
+    if (line && chars > 20) {
+      const part = line.slice(0, chars);
+      kept.push(`${part.slice(0, Math.max(part.lastIndexOf(' '), chars - 20)).replace(/[\s,.;:–-]+$/, '')}…`);
+    }
+    break;
+  }
+  while (kept[kept.length - 1] === '') kept.pop();
+  return { lines: kept, size, cut: true };
 }
 
 const MARK = `data:image/svg+xml;utf8,${encodeURIComponent(
@@ -82,101 +125,101 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     return new Response('Not found', { status: 404 });
   }
   const summary = toWritingSummary(doc);
-  const { fonts, art } = await loadAssets();
-  const excerpt = excerptOf(summary.excerpt ?? summary.description);
+  const { fonts } = await loadAssets();
+  const body = fit(linesOf(doc.body.raw));
   const site = siteConfig.url.replace(/^https?:\/\//, '');
-  const titleSize = doc.title.length > 60 ? 64 : doc.title.length > 32 ? 76 : 92;
+  const titleSize = doc.title.length > 60 ? 56 : doc.title.length > 32 ? 66 : 80;
 
   return new ImageResponse(
-    (
+    <div
+      style={{
+        width: W,
+        height: H,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#100e0c',
+        backgroundImage:
+          'radial-gradient(circle at 50% 18%, rgba(201,90,62,0.38), rgba(16,14,12,0) 55%), radial-gradient(circle at 20% 92%, rgba(120,140,100,0.22), rgba(16,14,12,0) 45%)',
+      }}
+    >
       <div
         style={{
-          width: W,
-          height: H,
+          width: 880,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: '#100e0c',
-          backgroundImage:
-            'radial-gradient(circle at 50% 18%, rgba(201,90,62,0.38), rgba(16,14,12,0) 55%), radial-gradient(circle at 20% 92%, rgba(120,140,100,0.22), rgba(16,14,12,0) 45%)',
+          backgroundColor: '#f8f3ea',
+          borderRadius: 44,
+          padding: 56,
+          maxHeight: 1640,
+          boxShadow: '0 40px 120px rgba(0,0,0,0.55)',
         }}
       >
-        <div
-          style={{
-            width: 880,
-            display: 'flex',
-            flexDirection: 'column',
-            backgroundColor: '#f8f3ea',
-            borderRadius: 44,
-            padding: 56,
-            boxShadow: '0 40px 120px rgba(0,0,0,0.55)',
-          }}
-        >
+        <div style={{ display: 'flex', alignItems: 'center' }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={art} width={768} height={531} style={{ borderRadius: 26, objectFit: 'cover' }} alt="" />
-          <div style={{ display: 'flex', alignItems: 'center', marginTop: 44 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={MARK} width={44} height={44} alt="" />
-            <span
-              style={{
-                marginLeft: 14,
-                fontFamily: 'Spectral',
-                fontStyle: 'italic',
-                fontWeight: 500,
-                fontSize: 34,
-                color: '#1d1a16',
-              }}
-            >
-              memento-mori
-            </span>
-          </div>
+          <img src={MARK} width={44} height={44} alt="" />
           <span
             style={{
-              marginTop: 34,
-              fontFamily: 'UI',
-              fontSize: 24,
-              letterSpacing: 4,
-              textTransform: 'uppercase',
-              color: '#a8422b',
-            }}
-          >
-            {`${KIND_LABEL[summary.kind] ?? 'A piece'} by Calum Nguyen`}
-          </span>
-          <span
-            style={{
-              marginTop: 14,
+              marginLeft: 14,
               fontFamily: 'Spectral',
               fontStyle: 'italic',
               fontWeight: 500,
-              fontSize: titleSize,
-              lineHeight: 1.12,
+              fontSize: 34,
               color: '#1d1a16',
             }}
           >
-            {doc.title}
+            memento-mori
           </span>
-          {excerpt ? (
-            <span
-              style={{
-                marginTop: 26,
-                fontFamily: 'Spectral',
-                fontSize: 34,
-                lineHeight: 1.5,
-                color: '#5a5047',
-              }}
-            >
-              {excerpt}
-            </span>
-          ) : null}
         </div>
         <span
-          style={{ marginTop: 56, fontFamily: 'UI', fontSize: 30, letterSpacing: 2, color: 'rgba(236,230,220,0.72)' }}
+          style={{
+            marginTop: 30,
+            fontFamily: 'UI',
+            fontSize: 24,
+            letterSpacing: 4,
+            textTransform: 'uppercase',
+            color: '#a8422b',
+          }}
         >
-          {site}
+          {`${KIND_LABEL[summary.kind] ?? 'A piece'} by Calum Nguyen`}
         </span>
+        <span
+          style={{
+            marginTop: 14,
+            fontFamily: 'Spectral',
+            fontStyle: 'italic',
+            fontWeight: 500,
+            fontSize: titleSize,
+            lineHeight: 1.12,
+            color: '#1d1a16',
+          }}
+        >
+          {doc.title}
+        </span>
+        <div style={{ display: 'flex', flexDirection: 'column', marginTop: 30 }}>
+          {body.lines.map((line, i) =>
+            line ? (
+              <span key={i} style={{ fontFamily: 'Spectral', fontSize: body.size, lineHeight: 1.5, color: '#3a332c' }}>
+                {line}
+              </span>
+            ) : (
+              <span key={i} style={{ height: body.size * 0.8 }} />
+            ),
+          )}
+        </div>
+        {body.cut ? (
+          <span style={{ marginTop: 28, fontFamily: 'UI', fontSize: 24, letterSpacing: 1, color: '#a8422b' }}>
+            {`Keep reading at ${site}`}
+          </span>
+        ) : null}
       </div>
-    ),
+      <span
+        style={{ marginTop: 56, fontFamily: 'UI', fontSize: 30, letterSpacing: 2, color: 'rgba(236,230,220,0.72)' }}
+      >
+        {site}
+      </span>
+    </div>,
     {
       width: W,
       height: H,
